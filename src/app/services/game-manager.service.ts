@@ -1341,9 +1341,6 @@ export class GameManager {
                 this.t.translateLS(playerLeader.signetDescription),
               );
             }
-            if (playerLeader.customSignetAIFunction) {
-              playerLeader.customSignetAIFunction(player, gameState, this.getUsableGameCommands());
-            }
           }
         }
       }
