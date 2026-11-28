@@ -1,4 +1,4 @@
-import { IntrigueCard } from '../models/intrigue';
+import { IntrigueCard } from 'src/app/types/intrigue';
 
 export const intrigues: IntrigueCard[] = [
   {

@@ -7,11 +7,11 @@ import {
   Faction,
   LanguageType,
   StructuredEffect,
-} from '../models';
-import { GameState } from '../models/ai';
-import { Conflict } from '../models/conflict';
-import { CustomCard } from '../models/imperium-card';
-import { Player } from '../models/player';
+} from 'src/app/types';
+import { GameState } from 'src/app/types/ai';
+import { Conflict } from 'src/app/types/conflict';
+import { CustomCard } from 'src/app/types/imperium-card';
+import { Player } from 'src/app/types/player';
 import { TechTileDeckCard } from '../services/tech-tiles.service';
 import { gameContentCustomExpert } from './game-content';
 

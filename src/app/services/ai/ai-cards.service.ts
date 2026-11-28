@@ -12,10 +12,10 @@ import {
   isStructuredRewardEffect,
   playerCanPayCosts,
 } from 'src/app/helpers/rewards';
-import { ActionField, EffectReward } from 'src/app/models';
-import { GameState } from 'src/app/models/ai';
-import { IntrigueDeckCard } from 'src/app/models/intrigue';
-import { Player } from 'src/app/models/player';
+import { ActionField, EffectReward } from 'src/app/types';
+import { GameState } from 'src/app/types/ai';
+import { IntrigueDeckCard } from 'src/app/types/intrigue';
+import { Player } from 'src/app/types/player';
 import { ImperiumDeckCard, ImperiumRowPlot } from '../cards.service';
 import { ImperiumRowModifier } from '../game-modifier.service';
 import { AIEffectEvaluationService } from './ai.effect-evaluation.service';

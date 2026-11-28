@@ -6,7 +6,7 @@ import { TranslateService } from 'src/app/services/translate-service';
   selector: 'dune-event-card',
   templateUrl: './event-card.component.html',
   styleUrls: ['./event-card.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class EventCardComponent {

@@ -2,10 +2,10 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import * as htmlToImage from 'html-to-image';
 import { ConfirmDialogComponent } from 'src/app/components/confirm-dialog/confirm-dialog.component';
-import { ActiveFactionType } from 'src/app/models';
-import { ImperiumPlot } from 'src/app/models/imperium-plot';
 import { PlotConfiguratorService } from 'src/app/services/configurators/plot-configurator.service';
 import { TranslateService } from 'src/app/services/translate-service';
+import { ActiveFactionType } from 'src/app/types';
+import { ImperiumPlot } from 'src/app/types/imperium-plot';
 import { DialogPlotEditorComponent } from './dialog-plot-editor/dialog-plot-editor.component';
 
 @Component({

@@ -3,12 +3,12 @@ import { Subscription } from 'rxjs';
 
 import { getTechTileCostModifier } from 'src/app/helpers/game-modifiers';
 
-import { LanguageString } from 'src/app/models';
-import { TechTileCard } from 'src/app/models/tech-tile';
 import { GameManager } from 'src/app/services/game-manager.service';
 import { GameModifiersService, TechTileModifier } from 'src/app/services/game-modifier.service';
 import { TechTileDeckCard, TechTilesService } from 'src/app/services/tech-tiles.service';
 import { TranslateService } from 'src/app/services/translate-service';
+import { LanguageString } from 'src/app/types';
+import { TechTileCard } from 'src/app/types/tech-tile';
 
 @Component({
   selector: 'dune-tech-tiles',

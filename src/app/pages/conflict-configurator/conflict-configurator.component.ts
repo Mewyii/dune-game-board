@@ -3,13 +3,13 @@ import { MatDialog } from '@angular/material/dialog';
 import * as htmlToImage from 'html-to-image';
 import { Subscription } from 'rxjs';
 import { ConfirmDialogComponent } from 'src/app/components/confirm-dialog/confirm-dialog.component';
-import { EffectRewardType } from 'src/app/models';
-import { Conflict } from 'src/app/models/conflict';
 import {
   ConflictConfiguratorEntry,
   ConflictConfiguratorService,
 } from 'src/app/services/configurators/conflict-configurator.service';
 import { TranslateService } from 'src/app/services/translate-service';
+import { EffectRewardType } from 'src/app/types';
+import { Conflict } from 'src/app/types/conflict';
 import { DialogConflictEditorComponent } from './dialog-conflict-editor/dialog-conflict-editor.component';
 
 interface ConflictRewardSummary {

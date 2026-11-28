@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 
-import { EffectRewardType } from 'src/app/models';
+import { EffectRewardType } from 'src/app/types';
 
 interface HomeworldUpgrade {
   rewardType: EffectRewardType;
@@ -12,7 +12,7 @@ interface HomeworldUpgrade {
   selector: 'dune-homeworld-tile',
   templateUrl: './homeworld-tile.component.html',
   styleUrls: ['./homeworld-tile.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class HomeworldTileComponent implements OnInit {
@@ -35,3 +35,4 @@ export class HomeworldTileComponent implements OnInit {
     return Math.floor(Math.random() * 360) + 1;
   }
 }
+

@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, Input, OnDestroy, OnInit, inject } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { AppMode, VictoryPointReward } from 'src/app/constants/board-settings';
-import { EffectReward } from 'src/app/models';
 import { AIManager } from 'src/app/services/ai/ai.manager';
 import { EffectsService } from 'src/app/services/game-effects.service';
+import { EffectReward } from 'src/app/types';
 
 import { PlayerScoreManager } from 'src/app/services/player-score-manager.service';
 import { PlayersService } from 'src/app/services/players.service';

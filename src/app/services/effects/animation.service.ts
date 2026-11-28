@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import type { ISourceOptions } from '@tsparticles/engine';
 import { cloneDeep } from 'lodash';
 import { BehaviorSubject } from 'rxjs';
-import { LanguageString } from 'src/app/models';
+import { LanguageString } from 'src/app/types';
 import { RoundService } from '../round.service';
 import { fire, spice } from './constants';
 import { welcome } from './constants/welcome';

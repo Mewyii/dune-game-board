@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, Input, OnChanges, OnInit, SimpleChanges, inject } from '@angular/core';
 import { Leader } from 'src/app/constants/leaders';
-import { LanguageString } from 'src/app/models';
 import { TranslateService } from 'src/app/services/translate-service';
+import { LanguageString } from 'src/app/types';
 
 @Component({
   selector: 'dune-leader-card',
   templateUrl: './leader-card.component.html',
   styleUrls: ['./leader-card.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class LeaderCardComponent implements OnInit, OnChanges {

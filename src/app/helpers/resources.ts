@@ -1,4 +1,4 @@
-import { Effect, EffectRewardType, Resource, ResourceType, resourceTypes } from '../models';
+import { Effect, EffectRewardType, Resource, ResourceType, resourceTypes } from 'src/app/types';
 
 export function isResourceArray(rewards: Effect[]): rewards is Resource[] {
   for (const reward of rewards) {

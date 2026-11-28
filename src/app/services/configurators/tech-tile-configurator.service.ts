@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { cloneDeep } from 'lodash';
 import { BehaviorSubject } from 'rxjs';
 import { techTiles } from 'src/app/constants/tech-tiles';
-import { TechTileCard } from 'src/app/models/tech-tile';
+import { TechTileCard } from 'src/app/types/tech-tile';
 import { GameStatePersistenceService } from '../persistence/game-state-persistence.service';
 
 @Injectable({

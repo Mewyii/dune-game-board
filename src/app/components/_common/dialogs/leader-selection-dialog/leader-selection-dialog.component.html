@@ -1,0 +1,42 @@
+<div class="dialog-header">
+  <h1 mat-dialog-title>
+    @if (player) {
+      <span class="player-color" [style.background-color]="player.color"></span>
+    }
+    {{ t.translate('leaderSelectionDialogTitle', false, data.playerId) }}
+  </h1>
+  <button
+    class="minimize-button"
+    mat-mini-fab
+    color="accent"
+    (click)="onMinimizeClicked()"
+    [matTooltip]="t.translate('commonMinimizeDialog')"
+  >
+    <mat-icon>minimize</mat-icon>
+  </button>
+</div>
+<div mat-dialog-content class="leader-viewer">
+  <div class="browse-button" (click)="onBrowseLeadersClicked('previous')">
+    <mat-icon>navigate_before</mat-icon>
+  </div>
+  @if (leader && leader.type === 'new') {
+    <dune-leader-card [leader]="leader"></dune-leader-card>
+  }
+  <div class="browse-button" (click)="onBrowseLeadersClicked('next')">
+    <mat-icon>navigate_next</mat-icon>
+  </div>
+</div>
+<div mat-dialog-actions class="leader-actions">
+  <button mat-fab color="accent" (click)="onRandomLeaderClicked()" [matTooltip]="t.translate('leadersTooltipRandomize')">
+    <mat-icon>shuffle</mat-icon>
+  </button>
+  <button
+    mat-fab
+    color="accent"
+    [disabled]="!leader"
+    (click)="onConfirmClicked()"
+    [matTooltip]="t.translate('leadersTooltipLockIn')"
+  >
+    <mat-icon>check</mat-icon>
+  </button>
+</div>

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { cloneDeep } from 'lodash';
+import { TranslateService } from 'src/app/services/translate-service';
 import {
   activeFactionTypes,
   combatUnitTypes,
@@ -18,9 +19,8 @@ import {
   nonFactionActionTypes,
   passiveFactionTypes,
   resourceTypes,
-} from 'src/app/models';
-import { ImperiumCard } from 'src/app/models/imperium-card';
-import { TranslateService } from 'src/app/services/translate-service';
+} from 'src/app/types';
+import { ImperiumCard } from 'src/app/types/imperium-card';
 
 @Component({
   selector: 'dune-dialog-card-editor',

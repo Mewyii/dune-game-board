@@ -3,8 +3,6 @@ import { MatDialogRef } from '@angular/material/dialog';
 import { compact } from 'lodash';
 import { isFactionType } from 'src/app/helpers/faction-types';
 
-import { ActionField, EffectRewardType } from 'src/app/models';
-import { Player } from 'src/app/models/player';
 import { AIManager } from 'src/app/services/ai/ai.manager';
 import { AudioManager } from 'src/app/services/audio-manager.service';
 import { BoardSpacesService } from 'src/app/services/board-spaces.service';
@@ -18,6 +16,8 @@ import { PlayersService } from 'src/app/services/players.service';
 import { RoundService } from 'src/app/services/round.service';
 import { SettingsService } from 'src/app/services/settings.service';
 import { TranslateService } from 'src/app/services/translate-service';
+import { ActionField, EffectRewardType } from 'src/app/types';
+import { Player } from 'src/app/types/player';
 
 @Component({
   selector: 'dune-additional-player-actions-dialog',

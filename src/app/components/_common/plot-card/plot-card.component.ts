@@ -1,15 +1,15 @@
 import { ChangeDetectionStrategy, Component, Input, SimpleChanges, inject } from '@angular/core';
 
-import { FactionType } from 'src/app/models';
-import { ImperiumPlot } from 'src/app/models/imperium-plot';
 import { SettingsService } from 'src/app/services/settings.service';
 import { TranslateService } from 'src/app/services/translate-service';
+import { FactionType } from 'src/app/types';
+import { ImperiumPlot } from 'src/app/types/imperium-plot';
 
 @Component({
   selector: 'dune-plot-card',
   templateUrl: './plot-card.component.html',
   styleUrl: './plot-card.component.scss',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class PlotCardComponent {

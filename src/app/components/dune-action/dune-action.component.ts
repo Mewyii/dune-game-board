@@ -9,8 +9,6 @@ import { getFieldIsBlocked, getModifiedCostsForField, getModifiedRewardsForField
 import { isResourceType } from 'src/app/helpers/resources';
 
 import { getFlattenedEffectRewardArray } from 'src/app/helpers/rewards';
-import { ActionField, EffectType } from 'src/app/models';
-import { Player, PlayerTurnState } from 'src/app/models/player';
 import { AudioManager } from 'src/app/services/audio-manager.service';
 import { BoardSpacesService } from 'src/app/services/board-spaces.service';
 import { CardsService } from 'src/app/services/cards.service';
@@ -21,6 +19,8 @@ import { PlayerResourcesService, Resources } from 'src/app/services/player-resou
 import { PlayerScoreManager } from 'src/app/services/player-score-manager.service';
 import { PlayersService } from 'src/app/services/players.service';
 import { TranslateService } from 'src/app/services/translate-service';
+import { ActionField, EffectType } from 'src/app/types';
+import { Player, PlayerTurnState } from 'src/app/types/player';
 
 @Component({
   selector: 'app-dune-action',

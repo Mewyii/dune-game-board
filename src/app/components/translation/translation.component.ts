@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import { LanguageType } from 'src/app/models';
 import { SettingsService } from 'src/app/services/settings.service';
 import { TranslateService } from 'src/app/services/translate-service';
+import { LanguageType } from 'src/app/types';
 import { NotificationComponent } from '../notification/notification.component';
 
 @Component({

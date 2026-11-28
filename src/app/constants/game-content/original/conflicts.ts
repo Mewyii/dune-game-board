@@ -1,4 +1,4 @@
-import { Conflict } from '../../../models/conflict';
+import { Conflict } from 'src/app/types/conflict';
 
 export const conflictsOriginal: Conflict[] = [
   // LVL 1

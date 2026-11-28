@@ -1,17 +1,17 @@
 import { inject, Injectable } from '@angular/core';
 import { cloneDeep, shuffle } from 'lodash';
 import { BehaviorSubject, distinctUntilChanged, map } from 'rxjs';
+import { ActionType, FactionType, StructuredEffect } from 'src/app/types';
+import { ImperiumCard } from 'src/app/types/imperium-card';
+import { ImperiumPlot } from 'src/app/types/imperium-plot';
 import { CardAcquiringPlacementType } from '../constants/board-settings';
 import { imperiumCardsGameAdjustments } from '../constants/imperium-cards-game-adjustments';
 import { shuffleMultipleTimes } from '../helpers/common';
 import { getStructuredEffectArrayInfos } from '../helpers/rewards';
-import { ActionType, FactionType, StructuredEffect } from '../models';
-import { ImperiumCard } from '../models/imperium-card';
-import { ImperiumPlot } from '../models/imperium-plot';
 import { CardConfiguratorService } from './configurators/card-configurator.service';
+import { GameStatePersistenceService } from './persistence/game-state-persistence.service';
 import { PlayersService } from './players.service';
 import { SettingsService } from './settings.service';
-import { GameStatePersistenceService } from './persistence/game-state-persistence.service';
 
 export interface ImperiumDeckCard extends ImperiumCard {
   id: string;

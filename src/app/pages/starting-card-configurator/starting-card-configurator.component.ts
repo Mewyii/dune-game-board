@@ -3,10 +3,10 @@ import { MatDialog } from '@angular/material/dialog';
 import * as htmlToImage from 'html-to-image';
 import { Subscription } from 'rxjs';
 import { ConfirmDialogComponent } from 'src/app/components/confirm-dialog/confirm-dialog.component';
-import { ActionType, ActiveFactionType } from 'src/app/models';
-import { ImperiumCard } from 'src/app/models/imperium-card';
 import { CardConfiguratorService } from 'src/app/services/configurators/card-configurator.service';
 import { TranslateService } from 'src/app/services/translate-service';
+import { ActionType, ActiveFactionType } from 'src/app/types';
+import { ImperiumCard } from 'src/app/types/imperium-card';
 import { DialogCardEditorComponent } from '../card-configurator/dialog-card-editor/dialog-card-editor.component';
 
 @Component({

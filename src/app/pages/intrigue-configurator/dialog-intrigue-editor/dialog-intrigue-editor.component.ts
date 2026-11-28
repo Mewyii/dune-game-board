@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, ViewChild, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { IntrigueCard } from 'src/app/models/intrigue';
 import { TranslateService } from 'src/app/services/translate-service';
+import { IntrigueCard } from 'src/app/types/intrigue';
 import { IntrigueEditorComponent } from '../intrigue-editor/intrigue-editor.component';
 
 @Component({

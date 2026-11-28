@@ -1,10 +1,10 @@
 import { inject, Injectable } from '@angular/core';
 import { cloneDeep } from 'lodash';
 import { BehaviorSubject, distinctUntilChanged, map } from 'rxjs';
-import { ResourceType } from '../models';
-import { Player } from '../models/player';
-import { SettingsService } from './settings.service';
+import { ResourceType } from 'src/app/types';
+import { Player } from 'src/app/types/player';
 import { GameStatePersistenceService } from './persistence/game-state-persistence.service';
+import { SettingsService } from './settings.service';
 
 export type Resources = {
   [key in ResourceType]: number;

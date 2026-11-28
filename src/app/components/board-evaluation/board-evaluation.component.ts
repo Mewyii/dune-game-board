@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { isActiveFactionType } from 'src/app/helpers/faction-types';
-import { Effect } from 'src/app/models';
 import { BoardSpacesService } from 'src/app/services/board-spaces.service';
+import { Effect } from 'src/app/types';
 
 interface FieldValue {
   fieldId: string;

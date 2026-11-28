@@ -1,4 +1,4 @@
-import { EffectType } from '../models';
+import { EffectType } from 'src/app/types';
 
 export const EFFECT_TYPE_PATHS: Record<EffectType, string> = {
   solari: 'assets/images/reward-markers/marker_coin.png',

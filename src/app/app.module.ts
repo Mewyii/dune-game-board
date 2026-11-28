@@ -41,6 +41,7 @@ import { BoardSpaceSelectorDialogComponent } from './components/_common/dialogs/
 import { CombatUnitsSelectorDialogComponent } from './components/_common/dialogs/combat-units-selector-dialog/combat-units-selector-dialog.component';
 import { ConflictsPreviewDialogComponent } from './components/_common/dialogs/conflicts-preview-dialog/conflicts-preview-dialog.component';
 import { FactionSelectorDialogComponent } from './components/_common/dialogs/faction-selector-dialog/faction-selector-dialog.component';
+import { LeaderSelectionDialogComponent } from './components/_common/dialogs/leader-selection-dialog/leader-selection-dialog.component';
 import { GameSummaryDialogComponent } from './components/_common/dialogs/game-summary-dialog/game-summary-dialog.component';
 import { ImperiumCardsPreviewDialogComponent } from './components/_common/dialogs/imperium-cards-preview-dialog/imperium-cards-preview-dialog.component';
 import { IntriguesPreviewDialogComponent } from './components/_common/dialogs/intrigues-preview-dialog/intrigues-preview-dialog.component';
@@ -172,6 +173,7 @@ import { SafeUrlPipe } from './pipes/safe-url';
     BoardSpaceSelectorDialogComponent,
     TechTileSelectorDialogComponent,
     FactionSelectorDialogComponent,
+    LeaderSelectionDialogComponent,
     CombatUnitsSelectorDialogComponent,
     PlayerRewardChoicesComponent,
     ConflictsPreviewDialogComponent,

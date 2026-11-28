@@ -1,5 +1,5 @@
-import { ActiveFactionType, activeFactionTypes } from 'src/app/models';
 import { PlayerFactionScoreType, PlayerScore } from 'src/app/services/player-score-manager.service';
+import { ActiveFactionType, activeFactionTypes } from 'src/app/types';
 
 export function getMostDesiredFactionScoreType(
   playerId: number,

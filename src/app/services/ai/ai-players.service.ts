@@ -1,11 +1,11 @@
 import { inject, Injectable } from '@angular/core';
 import { cloneDeep } from 'lodash';
 import { BehaviorSubject } from 'rxjs';
-import { AIPersonality } from 'src/app/models/ai';
-import { Player } from 'src/app/models/player';
+import { AIPersonality } from 'src/app/types/ai';
+import { Player } from 'src/app/types/player';
 import { aiPersonalities } from '../../constants/ai';
-import { ViableField } from './ai.field-evaluation.service';
 import { GameStatePersistenceService } from '../persistence/game-state-persistence.service';
+import { ViableField } from './ai.field-evaluation.service';
 
 export interface AIPlayer {
   playerId: number;

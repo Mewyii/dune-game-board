@@ -3,8 +3,7 @@ import { cloneDeep } from 'lodash';
 import { BehaviorSubject } from 'rxjs';
 import { imperiumCards } from 'src/app/constants/imperium-cards';
 import { startingCards } from 'src/app/constants/starting-cards';
-import { ImperiumCard } from 'src/app/models/imperium-card';
-import { TranslateService } from '../translate-service';
+import { ImperiumCard } from 'src/app/types/imperium-card';
 import { GameStatePersistenceService } from '../persistence/game-state-persistence.service';
 
 @Injectable({

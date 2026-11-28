@@ -1,7 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { cloneDeep, compact, flatten, isArray, sum } from 'lodash';
 import { BehaviorSubject } from 'rxjs';
-import { mergeObjects } from '../helpers/common';
 import {
   ActionType,
   ActiveFactionType,
@@ -10,8 +9,9 @@ import {
   EffectRewardType,
   FactionType,
   ResourceType,
-} from '../models';
-import { Player } from '../models/player';
+} from 'src/app/types';
+import { Player } from 'src/app/types/player';
+import { mergeObjects } from '../helpers/common';
 import { GameStatePersistenceService } from './persistence/game-state-persistence.service';
 
 export interface GameModifier {

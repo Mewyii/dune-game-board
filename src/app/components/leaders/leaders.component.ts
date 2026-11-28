@@ -1,15 +1,11 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import { shuffle } from 'lodash';
-import { Subscription } from 'rxjs';
+import { combineLatest, Subscription } from 'rxjs';
 import { House } from 'src/app/constants/minor-houses';
 
 import { leadersGameAdjustments } from 'src/app/constants/leaders-game-adjustments';
 import { techTilesGameAdjustments } from 'src/app/constants/tech-tiles-game-adjustments';
 import { isEffectTimingFullfilled } from 'src/app/helpers/rewards';
-import { EffectRewardType, LanguageString, ResourceType } from 'src/app/models';
-import { Player } from 'src/app/models/player';
-import { TurnInfo } from 'src/app/models/turn-info';
 import { AIManager } from 'src/app/services/ai/ai.manager';
 import { AudioManager } from 'src/app/services/audio-manager.service';
 import { CombatManager, PlayerCombatUnits } from 'src/app/services/combat-manager.service';
@@ -18,14 +14,19 @@ import { GameManager } from 'src/app/services/game-manager.service';
 import { IntriguesService } from 'src/app/services/intrigues.service';
 import { LeaderDeckCard, LeadersService, PlayerLeader } from 'src/app/services/leaders.service';
 import { MinorHousesService, PlayerHouse } from 'src/app/services/minor-houses.service';
+import { GameSessionService } from 'src/app/services/persistence/game-session.service';
 import { PlayerAgent, PlayerAgentsService } from 'src/app/services/player-agents.service';
 import { PlayerResourcesService, Resources } from 'src/app/services/player-resources.service';
+import { hasOpenImmediateEffects, PlayerRewardChoicesService } from 'src/app/services/player-reward-choices.service';
 import { TurnInfoService } from 'src/app/services/player-turn-info.service';
 import { PlayersService } from 'src/app/services/players.service';
 import { RoundPhaseType, RoundService } from 'src/app/services/round.service';
 import { SettingsService } from 'src/app/services/settings.service';
 import { PlayerTechTile, TechTileDeckCard, TechTilesService } from 'src/app/services/tech-tiles.service';
 import { TranslateService } from 'src/app/services/translate-service';
+import { EffectRewardType, LanguageString, ResourceType } from 'src/app/types';
+import { Player } from 'src/app/types/player';
+import { TurnInfo } from 'src/app/types/turn-info';
 import { AdditionalPlayerActionsDialogComponent } from '../_common/dialogs/additional-player-actions-dialog/additional-player-actions-dialog.component';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
 
@@ -54,10 +55,10 @@ export class LeadersComponent implements OnInit, OnDestroy {
   private effectsService = inject(EffectsService);
   private roundService = inject(RoundService);
   private aiManager = inject(AIManager);
+  private playerRewardChoicesService = inject(PlayerRewardChoicesService);
+  private gameSessionService = inject(GameSessionService);
 
   subscriptions: Subscription[] = [];
-
-  leaders: LeaderDeckCard[] = [];
 
   currentRound = 0;
 
@@ -95,11 +96,19 @@ export class LeadersComponent implements OnInit, OnDestroy {
 
   isAIDisabled = false;
 
-  ngOnInit(): void {
-    const leaderDeckSub = this.leadersService.leaderDeck$.subscribe((leaderDeck) => {
-      this.leaders = leaderDeck;
-    });
+  playerIsSessionHost = true;
 
+  canControlActivePlayerTurn = true;
+
+  activePlayerHasOpenImmediateEffects = false;
+
+  /** Players have to choose their leader and resolve their immediate effects before they can end their turn. */
+  get hasActivePlayerOpenDecisions() {
+    const hasLeaderToChoose = !!this.playerLeader && !this.playerLeader.isLockedIn;
+    return hasLeaderToChoose || this.activePlayerHasOpenImmediateEffects;
+  }
+
+  ngOnInit(): void {
     const playerLeadersSub = this.leadersService.playerLeaders$.subscribe((playerLeaders) => {
       this.activeLeader = this.playerLeader?.leader;
 
@@ -186,8 +195,27 @@ export class LeadersComponent implements OnInit, OnDestroy {
       this.activePlayerResources = this.playerResourcesService.getPlayerResources(this.activePlayerId);
     });
 
+    const openImmediateEffectsSub = combineLatest([
+      this.gameManager.activePlayer$,
+      this.playerRewardChoicesService.playersRewardChoices$,
+    ]).subscribe(([activePlayer, playersRewardChoices]) => {
+      const activePlayerRewardChoices = playersRewardChoices.find((x) => x.playerId === activePlayer?.id);
+      this.activePlayerHasOpenImmediateEffects = !activePlayer?.isAI && hasOpenImmediateEffects(activePlayerRewardChoices);
+    });
+
+    const isHostSub = this.gameSessionService.isHost$.subscribe((isHost) => {
+      this.playerIsSessionHost = isHost;
+    });
+
+    const activePlayerTurnControlSub = combineLatest([
+      this.gameManager.activePlayerId$,
+      this.gameSessionService.activeSession$,
+      this.gameSessionService.seats$,
+    ]).subscribe(([activePlayerId]) => {
+      this.canControlActivePlayerTurn = this.gameSessionService.canControlTurnOfPlayer(activePlayerId);
+    });
+
     this.subscriptions.push(
-      leaderDeckSub,
       playerLeadersSub,
       currentRoundPhaseSub,
       activePlayerSub,
@@ -199,57 +227,15 @@ export class LeadersComponent implements OnInit, OnDestroy {
       playersIntriguesSub,
       turnInfosSub,
       playersResourcesSub,
+      openImmediateEffectsSub,
+      isHostSub,
+      activePlayerTurnControlSub,
     );
   }
 
   ngOnDestroy(): void {
     for (const subscription of this.subscriptions) {
       subscription.unsubscribe();
-    }
-  }
-
-  setNextLeader() {
-    this.audioManager.playSound('click-soft');
-    const leaderIndex = this.leaders.findIndex((x) => x.id === this.activeLeader?.id);
-    if (leaderIndex > -1) {
-      if (leaderIndex + 1 < this.leaders.length) {
-        const nextLeader = this.leaders[leaderIndex + 1];
-        this.leadersService.assignLeaderToPlayer(this.activePlayerId, nextLeader.id);
-      } else {
-        const nextLeader = this.leaders[0];
-        this.leadersService.assignLeaderToPlayer(this.activePlayerId, nextLeader.id);
-      }
-    }
-  }
-
-  setPreviousLeader() {
-    this.audioManager.playSound('click-soft');
-    const leaderIndex = this.leaders.findIndex((x) => x.id === this.activeLeader?.id);
-    if (leaderIndex > -1) {
-      if (leaderIndex > 0) {
-        const nextLeader = this.leaders[leaderIndex - 1];
-        this.leadersService.assignLeaderToPlayer(this.activePlayerId, nextLeader.id);
-      } else {
-        const nextLeader = this.leaders[this.leaders.length - 1];
-        this.leadersService.assignLeaderToPlayer(this.activePlayerId, nextLeader.id);
-      }
-    }
-  }
-
-  onSelectRandomLeaderClicked() {
-    const newLeader = shuffle(this.leaders);
-    this.audioManager.playSound('click');
-    this.leadersService.assignLeaderToPlayer(this.activePlayerId, newLeader[0].id);
-  }
-
-  onLockInLeaderClicked() {
-    this.audioManager.playSound('click');
-    if (this.activeLeader) {
-      this.gameManager.lockInLeader(this.activePlayerId, this.activeLeader);
-
-      if (this.activePlayer?.isAI) {
-        this.gameManager.endPlayerTurn(this.activePlayerId);
-      }
     }
   }
 
@@ -425,6 +411,9 @@ export class LeadersComponent implements OnInit, OnDestroy {
   }
 
   onRevealCardsClicked(playerId: number) {
+    if (!this.canControlActivePlayerTurn) {
+      return;
+    }
     this.audioManager.playSound('click-soft');
 
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {
@@ -441,6 +430,9 @@ export class LeadersComponent implements OnInit, OnDestroy {
   }
 
   onEndTurnClicked(playerId: number) {
+    if (this.hasActivePlayerOpenDecisions || !this.canControlActivePlayerTurn) {
+      return;
+    }
     this.audioManager.playSound('click-soft');
     this.isLeaderActive = false;
     this.gameManager.endPlayerTurn(playerId);
@@ -452,6 +444,9 @@ export class LeadersComponent implements OnInit, OnDestroy {
   }
 
   onPassConflictClicked(playerId: number) {
+    if (!this.canControlActivePlayerTurn) {
+      return;
+    }
     this.audioManager.playSound('click-soft');
     this.gameManager.playerPassedConflict(playerId);
   }

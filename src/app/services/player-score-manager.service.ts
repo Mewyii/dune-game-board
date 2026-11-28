@@ -1,14 +1,14 @@
 import { inject, Injectable } from '@angular/core';
 import { cloneDeep } from 'lodash';
 import { BehaviorSubject } from 'rxjs';
-import { ActionType, EffectReward, FactionType } from '../models';
-import { Player } from '../models/player';
+import { ActionType, EffectReward, FactionType } from 'src/app/types';
+import { Player } from 'src/app/types/player';
 import { CombatManager } from './combat-manager.service';
 import { LoggingService } from './log.service';
+import { GameStatePersistenceService } from './persistence/game-state-persistence.service';
 import { PlayerResourcesService } from './player-resources.service';
 import { PlayersService } from './players.service';
 import { SettingsService } from './settings.service';
-import { GameStatePersistenceService } from './persistence/game-state-persistence.service';
 
 export interface PlayerScore {
   playerId: number;

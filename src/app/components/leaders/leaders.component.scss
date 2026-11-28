@@ -1,9 +1,9 @@
 .leader-board {
   background: rgba(64, 50, 40, 0.8);
-  max-width: 900px;
+  max-width: 700px;
   max-height: 1444px;
   color: rgb(240, 223, 200);
-  padding: 32px;
+  padding: 48px;
   box-sizing: border-box;
   border-radius: 5px;
   overflow-y: auto;
@@ -12,7 +12,7 @@
 .leader-container {
   display: flex;
   flex-wrap: wrap;
-  max-width: 900px;
+  max-width: 700px;
   gap: 32px;
   justify-content: center;
   align-items: center;
@@ -68,25 +68,6 @@ dune-leader-card.flipped {
   animation-timing-function: ease-in-out;
   animation-duration: 15s;
   animation-iteration-count: infinite;
-}
-
-.control-button {
-  height: 160px;
-  width: 40px;
-  cursor:
-    url('/assets/images/cursors/pointer.png') 6 6,
-    pointer;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  border-radius: 10px;
-  background: #00000075;
-  transition: 0.5s;
-  z-index: 1;
-}
-
-.control-button:hover {
-  background: #2c2c2c73;
 }
 
 .control-bar {

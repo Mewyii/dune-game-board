@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, Input, OnChanges, OnInit, SimpleChanges, inject } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 
-import { activeFactionTypes } from 'src/app/models';
-import { ImperiumPlot } from 'src/app/models/imperium-plot';
+import { activeFactionTypes } from 'src/app/types';
+import { ImperiumPlot } from 'src/app/types/imperium-plot';
 
 @Component({
   selector: 'dune-plot-editor',

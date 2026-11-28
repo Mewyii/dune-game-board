@@ -1,8 +1,8 @@
 import { Pipe, PipeTransform, inject } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { ActionType, EffectRewardType } from 'src/app/types';
 import { ACTION_TYPE_PATHS } from '../helpers/action-types';
 import { EFFECT_TYPE_PATHS } from '../helpers/reward-types';
-import { ActionType, EffectRewardType } from '../models';
 
 @Pipe({
   name: 'duneSymbols',

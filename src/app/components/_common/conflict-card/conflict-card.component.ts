@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, Input, OnChanges, OnInit, SimpleChanges, inject } from '@angular/core';
-import { Conflict } from 'src/app/models/conflict';
 import { BoardSpacesService } from 'src/app/services/board-spaces.service';
 import { TranslateService } from 'src/app/services/translate-service';
+import { Conflict } from 'src/app/types/conflict';
 
 @Component({
   selector: 'dune-conflict-card',
   templateUrl: './conflict-card.component.html',
   styleUrl: './conflict-card.component.scss',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class ConflictCardComponent implements OnInit, OnChanges {

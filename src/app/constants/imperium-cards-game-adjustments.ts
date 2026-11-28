@@ -1,4 +1,7 @@
 import { shuffle } from 'lodash';
+import { DuneLocation } from 'src/app/types';
+import { CustomEffectFunctionWithGameElement, GameState } from 'src/app/types/ai';
+import { Player } from 'src/app/types/player';
 import {
   BoardSpaceSelectorData,
   BoardSpaceSelectorDialogComponent,
@@ -9,9 +12,6 @@ import {
   CombatUnitsSelectorResult,
 } from '../components/_common/dialogs/combat-units-selector-dialog/combat-units-selector-dialog.component';
 import { getPlayerCombatStrength } from '../helpers/combat';
-import { DuneLocation } from '../models';
-import { CustomEffectFunctionWithGameElement, GameState } from '../models/ai';
-import { Player } from '../models/player';
 import { ImperiumDeckCard } from '../services/cards.service';
 
 export interface ImperiumCardsGameAdjustments {

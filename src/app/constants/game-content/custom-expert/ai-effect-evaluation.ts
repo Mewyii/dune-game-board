@@ -9,10 +9,10 @@ import {
 import { getPlayerCombatStrength, getPlayerdreadnoughtCount } from 'src/app/helpers/combat';
 import { getModifiedLocationTakeoverTroopCosts, getTechTileCostModifier } from 'src/app/helpers/game-modifiers';
 import { getRewardArrayAIInfos } from 'src/app/helpers/rewards';
-import { ActionField, EffectRewardType } from 'src/app/models';
-import { GameState } from 'src/app/models/ai';
-import { Player } from 'src/app/models/player';
 import { TechTileDeckCard } from 'src/app/services/tech-tiles.service';
+import { ActionField, EffectRewardType } from 'src/app/types';
+import { GameState } from 'src/app/types/ai';
+import { Player } from 'src/app/types/player';
 import { AIRewardEffectGameInterface } from '../../board-settings';
 
 export function getRewardEffectEvaluation(

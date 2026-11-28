@@ -1,15 +1,15 @@
 import { ChangeDetectionStrategy, Component, Input, OnChanges, OnInit, SimpleChanges, inject } from '@angular/core';
 
-import { FactionType } from 'src/app/models';
-import { ImperiumCard } from 'src/app/models/imperium-card';
 import { SettingsService } from 'src/app/services/settings.service';
 import { TranslateService } from 'src/app/services/translate-service';
+import { FactionType } from 'src/app/types';
+import { ImperiumCard } from 'src/app/types/imperium-card';
 
 @Component({
   selector: 'dune-imperium-row-card',
   templateUrl: './imperium-row-card.component.html',
   styleUrls: ['./imperium-row-card.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class ImperiumRowCardComponent implements OnInit, OnChanges {

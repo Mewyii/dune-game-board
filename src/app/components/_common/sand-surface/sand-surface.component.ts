@@ -13,7 +13,7 @@ export type SandSurfaceShape = 'none' | 'banner' | 'panel';
   styleUrl: './sand-surface.component.scss',
   standalone: false,
   // Every non-banner shape is an absolutely positioned overlay, so it never takes up space in the host's layout.
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class.shape-banner]': "shape === 'banner'",
     '[class.shape-overlay]': "shape !== 'banner'",

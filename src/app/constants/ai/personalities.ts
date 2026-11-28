@@ -1,4 +1,4 @@
-import { AIPersonality } from 'src/app/models/ai';
+import { AIPersonality } from 'src/app/types/ai';
 
 const fighter: AIPersonality = {
   troop: 1.05,

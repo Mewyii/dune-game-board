@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, ViewChild, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { ImperiumPlot } from 'src/app/models/imperium-plot';
 import { TranslateService } from 'src/app/services/translate-service';
+import { ImperiumPlot } from 'src/app/types/imperium-plot';
 import { PlotEditorComponent } from '../plot-editor/plot-editor.component';
 
 @Component({

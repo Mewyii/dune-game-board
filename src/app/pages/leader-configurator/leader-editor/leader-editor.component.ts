@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input, OnChanges, SimpleChanges, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Leader } from 'src/app/constants/leaders';
 
@@ -15,7 +15,7 @@ import {
   effectTimings,
   FactionType,
   resourceTypes,
-} from 'src/app/models';
+} from 'src/app/types';
 
 @Component({
   selector: 'dune-leader-editor',

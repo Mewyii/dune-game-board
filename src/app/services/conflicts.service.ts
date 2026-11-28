@@ -1,10 +1,10 @@
 import { inject, Injectable } from '@angular/core';
 import { cloneDeep } from 'lodash';
 import { BehaviorSubject } from 'rxjs';
+import { Conflict } from 'src/app/types/conflict';
 import { shuffleMultipleTimes } from '../helpers/common';
-import { Conflict } from '../models/conflict';
-import { SettingsService } from './settings.service';
 import { GameStatePersistenceService } from './persistence/game-state-persistence.service';
+import { SettingsService } from './settings.service';
 
 export interface ConflictDeckCard extends Conflict {
   id: string;

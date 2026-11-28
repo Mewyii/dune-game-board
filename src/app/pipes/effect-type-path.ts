@@ -1,6 +1,6 @@
 import { Pipe, PipeTransform } from '@angular/core';
+import { EffectType } from 'src/app/types';
 import { EFFECT_TYPE_PATHS } from '../helpers/reward-types';
-import { EffectType } from '../models';
 
 @Pipe({
   name: 'effectTypePath',

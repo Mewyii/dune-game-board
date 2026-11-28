@@ -1,9 +1,9 @@
 import { inject, Injectable } from '@angular/core';
 import { cloneDeep, shuffle } from 'lodash';
 import { BehaviorSubject, distinctUntilChanged, map } from 'rxjs';
+import { IntrigueCard, IntrigueDeckCard, IntrigueType, PlayerIntrigueStack } from 'src/app/types/intrigue';
 import { shuffleMultipleTimes } from '../helpers/common';
 import { getStructuredEffectArrayInfos } from '../helpers/rewards';
-import { IntrigueCard, IntrigueDeckCard, IntrigueType, PlayerIntrigueStack } from '../models/intrigue';
 import { IntrigueConfiguratorService } from './configurators/intrigue-configurator.service';
 import { GameStatePersistenceService } from './persistence/game-state-persistence.service';
 

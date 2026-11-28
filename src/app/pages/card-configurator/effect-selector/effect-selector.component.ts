@@ -6,7 +6,7 @@ import {
   effectFactionMultipliers,
   EffectType,
   FactionType,
-} from 'src/app/models';
+} from 'src/app/types';
 
 export interface SimpleEffect {
   type: EffectType;
@@ -65,3 +65,4 @@ export class EffectSelectorComponent {
     this.effects.splice(index, 1);
   }
 }
+

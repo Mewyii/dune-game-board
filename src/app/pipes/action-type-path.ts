@@ -1,6 +1,6 @@
 import { Pipe, PipeTransform } from '@angular/core';
+import { ActionType } from 'src/app/types';
 import { ACTION_TYPE_PATHS } from '../helpers/action-types';
-import { ActionType } from '../models';
 
 @Pipe({
   name: 'actionTypePath',

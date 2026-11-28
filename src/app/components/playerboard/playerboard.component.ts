@@ -2,8 +2,6 @@ import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject } from '@
 import { MatDialog } from '@angular/material/dialog';
 import { Subscription } from 'rxjs';
 
-import { LanguageString } from 'src/app/models';
-import { Player } from 'src/app/models/player';
 import { AudioManager } from 'src/app/services/audio-manager.service';
 import { CardsService } from 'src/app/services/cards.service';
 import { GameManager } from 'src/app/services/game-manager.service';
@@ -11,9 +9,11 @@ import { LeadersService } from 'src/app/services/leaders.service';
 import { MultiplayerLobbyService } from 'src/app/services/multiplayer/multiplayer-lobby.service';
 import { GameSessionService } from 'src/app/services/persistence/game-session.service';
 import { PlayersService } from 'src/app/services/players.service';
-import { RoundService } from 'src/app/services/round.service';
+import { RoundPhaseType, RoundService } from 'src/app/services/round.service';
 import { SettingsService } from 'src/app/services/settings.service';
 import { TranslateService } from 'src/app/services/translate-service';
+import { LanguageString } from 'src/app/types';
+import { Player } from 'src/app/types/player';
 import { GameSummaryDialogComponent } from '../_common/dialogs/game-summary-dialog/game-summary-dialog.component';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
 import { DialogSettingsComponent } from '../dialog-settings/dialog-settings.component';
@@ -43,7 +43,7 @@ export class PlayerboardComponent implements OnInit, OnDestroy {
 
   players: Player[] = [];
   currentRound = 0;
-  currentRoundPhase = '';
+  currentRoundPhase: RoundPhaseType | '' = '';
   canSwitchToCombatPhase = false;
   subTitle = '';
 

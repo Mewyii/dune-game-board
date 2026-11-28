@@ -5,7 +5,7 @@ import { ISourceOptions } from '@tsparticles/engine';
   selector: 'dune-highlighting',
   standalone: false,
   templateUrl: './highlighting.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './highlighting.component.scss',
 })
 export class HighlightingComponent implements OnInit {

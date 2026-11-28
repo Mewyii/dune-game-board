@@ -1,9 +1,9 @@
 import { inject, Injectable } from '@angular/core';
 import { cloneDeep } from 'lodash';
 import { BehaviorSubject, distinctUntilChanged, map } from 'rxjs';
-import { Player, PlayerTurnState } from '../models/player';
-import { SettingsService } from './settings.service';
+import { Player, PlayerTurnState } from 'src/app/types/player';
 import { GameStatePersistenceService } from './persistence/game-state-persistence.service';
+import { SettingsService } from './settings.service';
 
 @Injectable({
   providedIn: 'root',

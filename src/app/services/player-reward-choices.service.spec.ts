@@ -1,7 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { GAME_STATE_STORAGE, GameStateStorage } from './persistence/game-state-storage';
-import { PlayerRewardChoicesService } from './player-reward-choices.service';
+import {
+  getOpenImmediateEffects,
+  hasOpenImmediateEffects,
+  PlayerRewardChoicesService,
+} from './player-reward-choices.service';
 
 describe('PlayerRewardChoicesService', () => {
   let rewardChoicesService: PlayerRewardChoicesService;
@@ -23,6 +27,32 @@ describe('PlayerRewardChoicesService', () => {
       rewardChoicesService.playerRewardChoicesNeedingProcessing$(playerId),
     );
     expect(choicesNeedingProcessing).toBeUndefined();
+  });
+
+  it('reports open immediate effects for a pending card discard', () => {
+    const playerId = 2;
+    rewardChoicesService.addPlayerRewardChoice(playerId, { type: 'card-discard' });
+
+    expect(hasOpenImmediateEffects(rewardChoicesService.getPlayerRewardChoices(playerId))).toBe(true);
+  });
+
+  it('does not report open immediate effects for choices without a dialog', () => {
+    const playerId = 2;
+    rewardChoicesService.addPlayerCustomChoice(playerId, 'Trash a card');
+
+    expect(hasOpenImmediateEffects(rewardChoicesService.getPlayerRewardChoices(playerId))).toBe(false);
+  });
+
+  it('lists pending dialog choices and the conflict pick as open immediate effects', () => {
+    const playerId = 4;
+    rewardChoicesService.addPlayerRewardChoice(playerId, { type: 'intrigue-trash' });
+    rewardChoicesService.addPlayerRewardChoice(playerId, { type: 'water' });
+    rewardChoicesService.setPlayerConflictChoice(playerId, true);
+
+    const playerRewardChoices = rewardChoicesService.getPlayerRewardChoices(playerId);
+    const openEffectTypes = playerRewardChoices ? getOpenImmediateEffects(playerRewardChoices).map((x) => x.choice) : [];
+
+    expect(openEffectTypes).toEqual(['intrigue-trash', 'conflict-pick']);
   });
 });
 

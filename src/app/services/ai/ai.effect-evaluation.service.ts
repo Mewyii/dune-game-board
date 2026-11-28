@@ -26,9 +26,9 @@ import {
   StructuredEffect,
   StructuredEffectCondition,
   StructuredRewardEffect,
-} from 'src/app/models';
-import { GameState } from 'src/app/models/ai';
-import { Player } from 'src/app/models/player';
+} from 'src/app/types';
+import { GameState } from 'src/app/types/ai';
+import { Player } from 'src/app/types/player';
 import { BoardSpacesService } from '../board-spaces.service';
 import { SettingsService } from '../settings.service';
 

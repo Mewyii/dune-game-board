@@ -1,6 +1,6 @@
-import { Injectable, inject } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
+import { LanguageString, LanguageType } from 'src/app/types';
 import { deLocale, enLocale, LocaleType } from '../locales';
-import { LanguageString, LanguageType } from '../models';
 import { SettingsService } from './settings.service';
 
 export type Locale = { [key: string]: string };

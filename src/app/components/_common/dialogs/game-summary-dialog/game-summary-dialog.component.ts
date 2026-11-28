@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { MatDialogRef } from '@angular/material/dialog';
 
-import { Player } from 'src/app/models/player';
 import { LeadersService } from 'src/app/services/leaders.service';
 import { LoggingService } from 'src/app/services/log.service';
 import { PlayerScoreManager } from 'src/app/services/player-score-manager.service';
 import { PlayersService } from 'src/app/services/players.service';
 import { TranslateService } from 'src/app/services/translate-service';
+import { Player } from 'src/app/types/player';
 
 interface PlayerSummary {
   playerId: number;

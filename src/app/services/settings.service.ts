@@ -1,13 +1,13 @@
 import { inject, Injectable } from '@angular/core';
 import { cloneDeep } from 'lodash';
 import { BehaviorSubject, distinctUntilChanged, map } from 'rxjs';
-import { AI, AppMode, GameContent, Settings, boardSettings } from '../constants/board-settings';
+import { ActionField, ActionType, FactionInfluenceReward, FactionType, LanguageType } from 'src/app/types';
+import { Conflict } from 'src/app/types/conflict';
+import { AI, AppMode, boardSettings, GameContent, Settings } from '../constants/board-settings';
 import { gameContentCustomBeginner, gameContentCustomExpert, gameContentOriginal } from '../constants/game-content';
 import { aiCustomBeginner } from '../constants/game-content/custom-beginner/ai';
 import { aiCustomExpert } from '../constants/game-content/custom-expert/ai';
 import { aiOriginal } from '../constants/game-content/original/ai';
-import { ActionField, ActionType, FactionInfluenceReward, FactionType, LanguageType } from '../models';
-import { Conflict } from '../models/conflict';
 import { GameStatePersistenceService } from './persistence/game-state-persistence.service';
 
 @Injectable({

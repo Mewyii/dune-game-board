@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { cloneDeep } from 'lodash';
+import { TranslateService } from 'src/app/services/translate-service';
 import {
   activeFactionTypes,
   combatUnitTypes,
@@ -17,9 +18,8 @@ import {
   nonFactionActionTypes,
   passiveFactionTypes,
   resourceTypes,
-} from 'src/app/models';
-import { TechTileCard } from 'src/app/models/tech-tile';
-import { TranslateService } from 'src/app/services/translate-service';
+} from 'src/app/types';
+import { TechTileCard } from 'src/app/types/tech-tile';
 
 @Component({
   selector: 'dune-dialog-tech-tile-editor',

@@ -3,9 +3,6 @@ import { MatDialog } from '@angular/material/dialog';
 import { Subscription } from 'rxjs';
 
 import { getImperiumCardModifier } from 'src/app/helpers/game-modifiers';
-import { ActiveFactionType } from 'src/app/models';
-import { ImperiumCard } from 'src/app/models/imperium-card';
-import { Player, PlayerTurnState } from 'src/app/models/player';
 import { CardsService, ImperiumDeckCard, ImperiumRowCard, ImperiumRowPlot } from 'src/app/services/cards.service';
 import { GameManager } from 'src/app/services/game-manager.service';
 import { GameModifiersService, ImperiumRowModifier } from 'src/app/services/game-modifier.service';
@@ -15,6 +12,9 @@ import { PlayersService } from 'src/app/services/players.service';
 import { RoundService } from 'src/app/services/round.service';
 import { SettingsService } from 'src/app/services/settings.service';
 import { TranslateService } from 'src/app/services/translate-service';
+import { ActiveFactionType } from 'src/app/types';
+import { ImperiumCard } from 'src/app/types/imperium-card';
+import { Player, PlayerTurnState } from 'src/app/types/player';
 import {
   ImperiumCardSelectorData,
   ImperiumCardsPreviewDialogComponent,

@@ -1,4 +1,4 @@
-import { Player } from 'src/app/models/player';
+import { Player } from 'src/app/types/player';
 import { SessionSeat } from '../persistence/session-api.client';
 import { canStartMultiplayerGame, createLobbySlots, LobbyDevices } from './lobby-slots';
 

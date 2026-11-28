@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { Subscription } from 'rxjs';
 
-import { ActionField } from 'src/app/models';
-import { TurnInfo } from 'src/app/models/turn-info';
 import { GameManager } from 'src/app/services/game-manager.service';
 import { TurnInfoService } from 'src/app/services/player-turn-info.service';
 import { SettingsService } from 'src/app/services/settings.service';
 import { TranslateService } from 'src/app/services/translate-service';
+import { ActionField } from 'src/app/types';
+import { TurnInfo } from 'src/app/types/turn-info';
 
 @Component({
   selector: 'dune-turn-infos',

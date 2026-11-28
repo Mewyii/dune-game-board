@@ -1,9 +1,9 @@
 import { clamp } from 'lodash';
-import { Effect, EffectRewardType, Resource, ResourceType } from 'src/app/models';
-import { GameState } from 'src/app/models/ai';
-import { Player } from 'src/app/models/player';
 import { Resources } from 'src/app/services/player-resources.service';
 import { PlayerScore } from 'src/app/services/player-score-manager.service';
+import { Effect, EffectRewardType, Resource, ResourceType } from 'src/app/types';
+import { GameState } from 'src/app/types/ai';
+import { Player } from 'src/app/types/player';
 
 export function getAccumulatedSpice(gameState: GameState, fieldId: string) {
   const spice = gameState.accumulatedSpiceOnBoardSpaces.find((x) => x.boardSpaceId === fieldId);

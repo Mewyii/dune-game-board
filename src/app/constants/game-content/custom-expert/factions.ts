@@ -1,4 +1,4 @@
-import { Faction } from '../../../models';
+import { Faction } from 'src/app/types';
 
 export const factionsCustomExpert: Faction[] = [
   {

@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
-import { Faction } from 'src/app/models';
+import { Faction } from 'src/app/types';
 
 @Component({
   selector: 'dune-alliance-token',
   templateUrl: './alliance-token.component.html',
   styleUrls: ['./alliance-token.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class AllianceTokenComponent {
@@ -27,3 +27,4 @@ export class AllianceTokenComponent {
   @Input() height: number = 130;
   @Input() customColor: string = '';
 }
+

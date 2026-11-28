@@ -1,5 +1,5 @@
-import { Effect, EffectReward, LanguageString } from '../models';
-import { EffectSizeType } from '../models/imperium-card';
+import { Effect, EffectReward, LanguageString } from 'src/app/types';
+import { EffectSizeType } from 'src/app/types/imperium-card';
 
 export interface Leader {
   name: LanguageString;

@@ -1,6 +1,6 @@
-import { ActionField, EffectRewardType, EffectTimingType, Resource } from 'src/app/models';
-import { Player } from 'src/app/models/player';
 import { GameElement } from 'src/app/services/game-manager.service';
+import { ActionField, EffectRewardType, EffectTimingType, Resource } from 'src/app/types';
+import { Player } from 'src/app/types/player';
 import { CardGameAdjustmentsGameInterface } from './game-commands';
 import { GameState } from './game-state';
 

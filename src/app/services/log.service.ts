@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { cloneDeep } from 'lodash';
 import { BehaviorSubject } from 'rxjs';
-import { ActionField, EffectRewardType } from '../models';
+import { ActionField, EffectRewardType } from 'src/app/types';
 import { GameStatePersistenceService } from './persistence/game-state-persistence.service';
 
 export interface FieldLog {

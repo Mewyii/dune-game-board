@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { ActiveFactionType } from 'src/app/models';
 import { GameManager } from 'src/app/services/game-manager.service';
 import { TranslateService } from 'src/app/services/translate-service';
+import { ActiveFactionType } from 'src/app/types';
 
 export type FactionSelectorMode = 'preview' | 'select';
 

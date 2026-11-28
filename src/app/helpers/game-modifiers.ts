@@ -1,7 +1,7 @@
 import { cloneDeep } from 'lodash';
-import { ActionField, FactionType } from '../models';
-import { ImperiumCard } from '../models/imperium-card';
-import { TechTileCard } from '../models/tech-tile';
+import { ActionField, FactionType } from 'src/app/types';
+import { ImperiumCard } from 'src/app/types/imperium-card';
+import { TechTileCard } from 'src/app/types/tech-tile';
 import { ImperiumDeckCard } from '../services/cards.service';
 import {
   EffectWithModifier,

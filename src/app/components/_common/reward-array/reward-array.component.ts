@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, Input, OnChanges, OnInit, inject } 
 
 import { getSeparatedEffectArrays, isConditionalEffect, isTargetEffect, isTimingEffect } from 'src/app/helpers/rewards';
 import { LocaleType } from 'src/app/locales';
+import { TranslateService } from 'src/app/services/translate-service';
 import {
   Effect,
   EffectActionMultiplierType,
@@ -11,8 +12,7 @@ import {
   EffectTimingConditionChoiceConversionMultiplierTargetOrReward,
   EffectTimingType,
   EffectType,
-} from 'src/app/models';
-import { TranslateService } from 'src/app/services/translate-service';
+} from 'src/app/types';
 
 type MultiplierType = EffectMultiplierType | EffectFactionMultiplierType | EffectActionMultiplierType;
 type TextRewardType =
@@ -128,7 +128,7 @@ export class RewardArrayComponent implements OnInit, OnChanges {
     if (!isTimingEffect(effect) || effect.type === 'timing-combat') {
       return undefined;
     }
-    return { text: `${this.t.translate(timingTranslationKeys[effect.type])}:` };
+    return { text: `${this.t.translate(timingTranslationKeys[effect.type])}` };
   }
 
   public isTimingEffect(effect: EffectTimingConditionChoiceConversionMultiplierTargetOrReward): boolean {
@@ -145,11 +145,11 @@ export class RewardArrayComponent implements OnInit, OnChanges {
     const translationKey = multiplierTranslationKeys[effect.type];
     switch (effect.type) {
       case 'multiplier-connections':
-        return { text: this.t.translate(translationKey, false, `{faction:${effect.faction}}`) };
+        return { text: this.t.translate(translationKey, false, `{faction:${effect.faction}}`) + ':' };
       case 'multiplier-own-agents-on-field-type':
-        return { text: this.t.translate(translationKey, false, `{faction:${effect.action}}`) };
+        return { text: this.t.translate(translationKey, false, `{faction:${effect.action}}`) + ':' };
       default:
-        return { text: this.t.translate(translationKey, true, effect.amount) };
+        return { text: this.t.translate(translationKey, true, effect.amount) + ':' };
     }
   }
 

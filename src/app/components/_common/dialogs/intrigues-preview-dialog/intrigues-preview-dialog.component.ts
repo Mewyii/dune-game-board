@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { IntrigueDeckCard } from 'src/app/models/intrigue';
 import { IntriguesService } from 'src/app/services/intrigues.service';
 import { TranslateService } from 'src/app/services/translate-service';
+import { IntrigueDeckCard } from 'src/app/types/intrigue';
 
 export type IntrigueSelectorMode = 'preview' | 'select';
 

@@ -13,11 +13,11 @@ import {
   isStructuredConversionEffect,
   playerCanPayCosts,
 } from 'src/app/helpers/rewards';
-import { StructuredConversionEffect, StructuredConversionOrRewardEffect } from 'src/app/models';
-import { GameState } from 'src/app/models/ai';
-import { IntrigueDeckCard } from 'src/app/models/intrigue';
-import { Player } from 'src/app/models/player';
-import { StructuredConversionEffectWithGameElement } from 'src/app/models/turn-info';
+import { StructuredConversionEffect, StructuredConversionOrRewardEffect } from 'src/app/types';
+import { GameState } from 'src/app/types/ai';
+import { IntrigueDeckCard } from 'src/app/types/intrigue';
+import { Player } from 'src/app/types/player';
+import { StructuredConversionEffectWithGameElement } from 'src/app/types/turn-info';
 import { AudioManager } from '../audio-manager.service';
 import { BoardSpacesService } from '../board-spaces.service';
 import { CardsService, ImperiumDeckCard, ImperiumRowCard, ImperiumRowPlot } from '../cards.service';

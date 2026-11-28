@@ -1,13 +1,13 @@
 import { inject, Injectable } from '@angular/core';
 import { cloneDeep } from 'lodash';
 import { BehaviorSubject, map } from 'rxjs';
-import { GameState } from 'src/app/models/ai';
+import { StructuredEffect } from 'src/app/types';
+import { GameState } from 'src/app/types/ai';
+import { Player } from 'src/app/types/player';
+import { TechTileCard } from 'src/app/types/tech-tile';
 import { techTilesGameAdjustments } from '../constants/tech-tiles-game-adjustments';
 import { shuffleMultipleTimes } from '../helpers/common';
 import { getStructuredEffectArrayInfos } from '../helpers/rewards';
-import { StructuredEffect } from '../models';
-import { Player } from '../models/player';
-import { TechTileCard } from '../models/tech-tile';
 import { TechTileConfiguratorService } from './configurators/tech-tile-configurator.service';
 import { GameModifiers } from './game-modifier.service';
 import { GameStatePersistenceService } from './persistence/game-state-persistence.service';

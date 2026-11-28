@@ -1,5 +1,5 @@
 import { clamp } from 'lodash';
-import { GameState } from 'src/app/models/ai';
+import { GameState } from 'src/app/types/ai';
 import { PlayerCombatUnits } from '../../services/combat-manager.service';
 import { getPlayerCombatStrength, getPlayerGarrisonStrength } from '../combat';
 

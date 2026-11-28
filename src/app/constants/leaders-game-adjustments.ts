@@ -1,3 +1,6 @@
+import { ActionField, DuneLocation, StructuredConversionEffect, StructuredEffect } from 'src/app/types';
+import { AIAdjustments, CardGameAdjustmentsGameInterface, GameState, TimedFunction } from 'src/app/types/ai';
+import { Player } from 'src/app/types/player';
 import {
   BoardSpaceSelectorData,
   BoardSpaceSelectorDialogComponent,
@@ -13,9 +16,6 @@ import {
 import { getPlayerCombatStrength } from '../helpers/combat';
 import { isResourceType } from '../helpers/resources';
 import { playerCanPayCosts } from '../helpers/rewards';
-import { ActionField, DuneLocation, StructuredConversionEffect, StructuredEffect } from '../models';
-import { AIAdjustments, CardGameAdjustmentsGameInterface, GameState, TimedFunction } from '../models/ai';
-import { Player } from '../models/player';
 import { ImperiumDeckCard, ImperiumRowCard } from '../services/cards.service';
 import {
   FieldCostsModifier,

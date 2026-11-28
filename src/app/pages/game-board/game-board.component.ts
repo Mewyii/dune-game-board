@@ -6,14 +6,14 @@ import {
   MultiplayerDialogComponent,
   MultiplayerDialogData,
 } from 'src/app/components/multiplayer-dialog/multiplayer-dialog.component';
-import { GameSessionService } from 'src/app/services/persistence/game-session.service';
 import { AppMode } from 'src/app/constants/board-settings';
-import { ActionField, DuneLocation, Faction } from 'src/app/models';
 import { dust, sand, ships, stars } from 'src/app/services/effects/constants';
 import { spiceGlitter } from 'src/app/services/effects/constants/spice-glitter';
 import { LocationsService } from 'src/app/services/location-manager.service';
+import { GameSessionService } from 'src/app/services/persistence/game-session.service';
 import { RoundPhaseType, RoundService } from 'src/app/services/round.service';
 import { SettingsService } from 'src/app/services/settings.service';
+import { ActionField, DuneLocation, Faction } from 'src/app/types';
 import { loadFull } from 'tsparticles';
 
 @Component({

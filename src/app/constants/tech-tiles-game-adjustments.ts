@@ -1,3 +1,6 @@
+import { DuneLocation } from 'src/app/types';
+import { CardGameAdjustmentsGameInterface, GameState, TimedFunctionWithGameElement } from 'src/app/types/ai';
+import { Player } from 'src/app/types/player';
 import {
   BoardSpaceSelectorData,
   BoardSpaceSelectorDialogComponent,
@@ -8,9 +11,6 @@ import {
 } from '../components/_common/dialogs/imperium-cards-preview-dialog/imperium-cards-preview-dialog.component';
 import { getPlayerdreadnoughtCount } from '../helpers/combat';
 import { getFlattenedEffectRewardArray } from '../helpers/rewards';
-import { DuneLocation } from '../models';
-import { CardGameAdjustmentsGameInterface, GameState, TimedFunctionWithGameElement } from '../models/ai';
-import { Player } from '../models/player';
 import { ImperiumDeckCard } from '../services/cards.service';
 import { GameModifiers } from '../services/game-modifier.service';
 

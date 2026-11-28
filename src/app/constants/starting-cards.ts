@@ -1,4 +1,4 @@
-import { ImperiumCard } from '../models/imperium-card';
+import { ImperiumCard } from 'src/app/types/imperium-card';
 
 export const startingCards: ImperiumCard[] = [
   {

@@ -4,10 +4,10 @@ import * as htmlToImage from 'html-to-image';
 import { Subscription } from 'rxjs';
 import { ConfirmDialogComponent } from 'src/app/components/confirm-dialog/confirm-dialog.component';
 import { getEffectRewardsAndCosts } from 'src/app/helpers/rewards';
-import { EffectRewardType } from 'src/app/models';
-import { IntrigueCard } from 'src/app/models/intrigue';
 import { IntrigueConfiguratorService } from 'src/app/services/configurators/intrigue-configurator.service';
 import { TranslateService } from 'src/app/services/translate-service';
+import { EffectRewardType } from 'src/app/types';
+import { IntrigueCard } from 'src/app/types/intrigue';
 import { DialogIntrigueEditorComponent } from './dialog-intrigue-editor/dialog-intrigue-editor.component';
 
 @Component({

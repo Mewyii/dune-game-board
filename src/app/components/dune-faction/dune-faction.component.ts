@@ -2,13 +2,13 @@ import { ChangeDetectionStrategy, Component, Input, OnDestroy, OnInit, inject } 
 import { Subscription } from 'rxjs';
 import { AppMode } from 'src/app/constants/board-settings';
 
-import { Faction } from 'src/app/models';
 import { GameManager } from 'src/app/services/game-manager.service';
 import { GameModifiersService } from 'src/app/services/game-modifier.service';
 import { PlayerScoreManager } from 'src/app/services/player-score-manager.service';
 import { PlayersService } from 'src/app/services/players.service';
 import { SettingsService } from 'src/app/services/settings.service';
 import { TranslateService } from 'src/app/services/translate-service';
+import { Faction } from 'src/app/types';
 
 @Component({
   selector: 'app-dune-faction',

@@ -1,8 +1,8 @@
 import { inject, Injectable } from '@angular/core';
 import { cloneDeep } from 'lodash';
 import { BehaviorSubject, distinctUntilChanged, map } from 'rxjs';
-import { Effect, EffectRewardType, EffectType } from '../models';
-import { StructuredChoiceEffectWithGameElement, StructuredConversionEffectWithGameElement } from '../models/turn-info';
+import { Effect, EffectRewardType, EffectType } from 'src/app/types';
+import { StructuredChoiceEffectWithGameElement, StructuredConversionEffectWithGameElement } from 'src/app/types/turn-info';
 import { GameStatePersistenceService } from './persistence/game-state-persistence.service';
 
 export interface PlayerRewardChoice<T> {
@@ -28,6 +28,47 @@ export interface ImmediateEffect {
   id: string;
   playerId: number;
   choice: EffectType | 'conflict-pick';
+}
+
+/** Reward choices of human players that open a dialog and have to be resolved right away. */
+export const immediateEffectTypes: EffectType[] = [
+  'card-discard',
+  'intrigue-trash',
+  'faction-influence-up-choice',
+  'faction-influence-up-twice-choice',
+  'faction-influence-down-choice',
+  'location-control-choice',
+  'card-return-to-hand',
+  'agent-lift',
+  'shield-choice',
+];
+
+export function hasOpenImmediateEffects(playerRewardChoices: PlayerRewardChoices | undefined) {
+  if (!playerRewardChoices) {
+    return false;
+  }
+
+  return getOpenImmediateEffects(playerRewardChoices).length > 0;
+}
+
+export function getOpenImmediateEffects(playerRewardChoices: PlayerRewardChoices): ImmediateEffect[] {
+  const openImmediateEffects: ImmediateEffect[] = playerRewardChoices.rewardChoices
+    .filter((rewardChoice) => isImmediateEffectType(rewardChoice.choice.type))
+    .map((rewardChoice) => ({
+      id: rewardChoice.id,
+      playerId: playerRewardChoices.playerId,
+      choice: rewardChoice.choice.type,
+    }));
+
+  const conflictChoice = playerRewardChoices.conflictChoice;
+  if (conflictChoice) {
+    openImmediateEffects.push({ id: conflictChoice.id, playerId: playerRewardChoices.playerId, choice: 'conflict-pick' });
+  }
+  return openImmediateEffects;
+}
+
+export function isImmediateEffectType(effectType: EffectType) {
+  return immediateEffectTypes.includes(effectType);
 }
 
 @Injectable({
@@ -328,7 +369,7 @@ export class PlayerRewardChoicesService {
     this.playersRewardChoicesNeedingProcessingSubject.next(playersRewardChoicesNeedingProcessing);
   }
 
-  private removePlayerChoiceNeedsProcessing(playerId: number, id: string) {
+  removePlayerChoiceNeedsProcessing(playerId: number, id: string) {
     const playersRewardChoicesNeedingProcessing = this.playersRewardChoicesNeedingProcessing;
     const playerEntry = playersRewardChoicesNeedingProcessing.get(playerId);
     if (playerEntry) {

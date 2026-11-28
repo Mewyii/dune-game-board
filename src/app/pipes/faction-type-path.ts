@@ -1,6 +1,6 @@
 import { Pipe, PipeTransform } from '@angular/core';
+import { FactionType } from 'src/app/types';
 import { FACTION_TYPE_PATHS } from '../helpers/faction-types';
-import { FactionType } from '../models';
 
 @Pipe({
   name: 'factionTypePath',

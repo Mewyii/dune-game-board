@@ -1,4 +1,4 @@
-import { FactionType } from '../models';
+import { FactionType } from 'src/app/types';
 
 export const FACTION_TYPE_PATHS: Record<FactionType, string> = {
   landsraad: 'assets/images/action-types/action_type_diplomacy.png',

@@ -1,6 +1,16 @@
 import { inject, Injectable } from '@angular/core';
 import { cloneDeep, min, shuffle } from 'lodash';
 import { BehaviorSubject, combineLatest, map, Subscription } from 'rxjs';
+import {
+  ActionField,
+  EffectReward,
+  EffectRewardType,
+  EffectTimingType,
+  FactionType,
+  StructuredConversionEffect,
+} from 'src/app/types';
+import { IntrigueDeckCard } from 'src/app/types/intrigue';
+import { Player } from 'src/app/types/player';
 import { hasCustomAgentEffect, hasCustomRevealEffect } from '../helpers/cards';
 import { isActiveFactionType } from '../helpers/faction-types';
 import {
@@ -26,19 +36,11 @@ import {
   isStructuredConversionEffect,
   playerCanPayCosts,
 } from '../helpers/rewards';
-import {
-  ActionField,
-  EffectReward,
-  EffectRewardType,
-  EffectTimingType,
-  FactionType,
-  StructuredConversionEffect,
-} from '../models';
-import { IntrigueDeckCard } from '../models/intrigue';
-import { Player } from '../models/player';
 import { AIManager } from './ai/ai.manager';
 
 import { MatDialog } from '@angular/material/dialog';
+import { CardGameAdjustmentsGameInterface, GameState } from 'src/app/types/ai';
+import { StructuredChoiceEffectWithGameElement, StructuredConversionEffectWithGameElement } from 'src/app/types/turn-info';
 import { CardAcquiringPlacementType } from '../constants/board-settings';
 import { imperiumCardsGameAdjustments } from '../constants/imperium-cards-game-adjustments';
 import { leadersGameAdjustments } from '../constants/leaders-game-adjustments';
@@ -46,8 +48,6 @@ import { techTilesGameAdjustments } from '../constants/tech-tiles-game-adjustmen
 import { getPlayerCombatStrength, getPlayerGarrisonStrength } from '../helpers/combat';
 import { delay } from '../helpers/common';
 import { playerCanEnterCombat } from '../helpers/turn-infos';
-import { CardGameAdjustmentsGameInterface, GameState } from '../models/ai';
-import { StructuredChoiceEffectWithGameElement, StructuredConversionEffectWithGameElement } from '../models/turn-info';
 import { AIBoardSpacesService } from './ai/ai-board-spaces.service';
 import { AICardsService } from './ai/ai-cards.service';
 import { AIConflictService } from './ai/ai-conflict.service';
@@ -67,9 +67,11 @@ import { LeaderDeckCard, LeadersService, PlayerLeader } from './leaders.service'
 import { LocationsService } from './location-manager.service';
 import { LoggingService } from './log.service';
 import { NotificationService } from './notification.service';
+import { GameSessionService } from './persistence/game-session.service';
+import { GameStatePersistenceService } from './persistence/game-state-persistence.service';
 import { PlayerAgentsService } from './player-agents.service';
 import { PlayerResourcesService } from './player-resources.service';
-import { PlayerRewardChoicesService } from './player-reward-choices.service';
+import { isImmediateEffectType, PlayerRewardChoicesService } from './player-reward-choices.service';
 import { PlayerScoreManager } from './player-score-manager.service';
 import { TurnInfoService } from './player-turn-info.service';
 import { PlayersService } from './players.service';
@@ -77,7 +79,6 @@ import { RoundPhaseType, RoundService } from './round.service';
 import { SettingsService } from './settings.service';
 import { TechTileDeckCard, TechTilesService } from './tech-tiles.service';
 import { TranslateService } from './translate-service';
-import { GameStatePersistenceService } from './persistence/game-state-persistence.service';
 
 export interface BaseGameEffect {
   id: string;
@@ -130,6 +131,7 @@ export class GameManager {
   private aIConflictService = inject(AIConflictService);
   private effectEvaluationService = inject(AIEffectEvaluationService);
   private dialog = inject(MatDialog);
+  private gameSessionService = inject(GameSessionService);
 
   private startingPlayerIdSubject = new BehaviorSubject<number>(0);
   startingPlayerId$ = this.startingPlayerIdSubject.asObservable();
@@ -162,7 +164,7 @@ export class GameManager {
                 const player = this.playersService.getPlayer(playerId);
                 if (player) {
                   if (!player.isAI) {
-                    this.resolvePlayerRewardChoices(player);
+                    this.resolvePlayerRewardChoicesOnThisDevice(player);
                   } else {
                     this.aiResolveRewardChoices(player);
                   }
@@ -1290,9 +1292,16 @@ export class GameManager {
       if (player.isAI) {
         this.aiResolveRewardChoices(player);
       } else {
-        this.resolvePlayerRewardChoices(player);
+        this.resolvePlayerRewardChoicesOnThisDevice(player);
       }
     }
+  }
+
+  private resolvePlayerRewardChoicesOnThisDevice(player: Player) {
+    if (!this.gameSessionService.isPlayerDecidedOnThisDevice(player.id)) {
+      return;
+    }
+    this.resolvePlayerRewardChoices(player);
   }
 
   private resolvePlayerRewardChoices(player: Player) {
@@ -1309,6 +1318,12 @@ export class GameManager {
     for (const rewardChoice of playerRewardChoices.rewardChoices) {
       const choiceType = rewardChoice.choice.type;
       const choiceAmount = rewardChoice.choice.amount ?? 1;
+
+      // Immediate effects stay open until the player resolves their dialog in the ImmediateEffectsComponent.
+      if (isImmediateEffectType(choiceType)) {
+        this.playerRewardChoicesService.removePlayerChoiceNeedsProcessing(player.id, rewardChoice.id);
+        continue;
+      }
 
       if (choiceType === 'signet-ring') {
         for (let i = 0; i < choiceAmount; i++) {
@@ -1339,7 +1354,7 @@ export class GameManager {
   }
 
   aiResolveRewardChoices(player: Player, depth = 0) {
-    if (depth > 2) {
+    if (depth > 2 || !this.gameSessionService.playerIsSessionHost) {
       return;
     }
 
@@ -2057,7 +2072,7 @@ export class GameManager {
   async executeAITurn(playerId: number) {
     const player = this.playersService.getPlayer(playerId);
 
-    if (!player || player.turnState === 'done') {
+    if (!player || player.turnState === 'done' || !this.gameSessionService.playerIsSessionHost) {
       return;
     }
 

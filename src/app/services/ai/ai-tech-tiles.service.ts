@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
-import { GameState } from 'src/app/models/ai';
-import { Player } from 'src/app/models/player';
+import { GameState } from 'src/app/types/ai';
+import { Player } from 'src/app/types/player';
 import { PlayerTechTile, TechTileDeckCard } from '../tech-tiles.service';
 import { AIEffectEvaluationService } from './ai.effect-evaluation.service';
 

@@ -1,5 +1,13 @@
 import { Injectable, inject } from '@angular/core';
 import { flatten } from 'lodash';
+import { ActionType, EffectReward } from 'src/app/types';
+import {
+  GameState,
+  PlayerGameElementFactions,
+  PlayerGameElementFieldAccess,
+  PlayerGameElementRewards,
+} from 'src/app/types/ai';
+import { Player } from 'src/app/types/player';
 import { getPlayerdreadnoughtCount } from '../helpers/combat';
 import { isFactionScoreType } from '../helpers/faction-score';
 import {
@@ -9,9 +17,6 @@ import {
   isStructuredConversionEffect,
   isStructuredRewardEffect,
 } from '../helpers/rewards';
-import { ActionType, EffectReward } from '../models';
-import { GameState, PlayerGameElementFactions, PlayerGameElementFieldAccess, PlayerGameElementRewards } from '../models/ai';
-import { Player } from '../models/player';
 import { AIPlayersService } from './ai/ai-players.service';
 import { BoardSpacesService, SpiceAccumulation } from './board-spaces.service';
 import { CardsService } from './cards.service';

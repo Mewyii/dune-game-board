@@ -1,4 +1,4 @@
-import { TurnInfo } from '../models/turn-info';
+import { TurnInfo } from 'src/app/types/turn-info';
 
 export function playerCanEnterCombat(turnInfo?: TurnInfo) {
   if (!turnInfo) {

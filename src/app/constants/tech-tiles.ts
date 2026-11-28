@@ -1,4 +1,4 @@
-import { TechTileCard } from '../models/tech-tile';
+import { TechTileCard } from 'src/app/types/tech-tile';
 
 export const techTiles: TechTileCard[] = [
   {

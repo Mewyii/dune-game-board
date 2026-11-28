@@ -1,7 +1,18 @@
 <div class="container-wrapper">
   <div class="player-hand-container">
     <div class="action-container left">
-      @if (playerIntrigues && playerIntrigues.length > 0 && cardsShown === 'hand' && activePlayer?.isAI) {
+      @if (isHandViewSwitchable) {
+        <div class="hand-view-switch">
+          <div class="shown-player-color" [style.background-color]="shownPlayer?.color"></div>
+          <mat-slide-toggle
+            class="hand-view-toggle"
+            [checked]="handView === 'active'"
+            (change)="onHandViewToggled($event.checked)"
+            [matTooltip]="t.translate('playerHandTooltipShowActivePlayerHand')"
+          ></mat-slide-toggle>
+        </div>
+      }
+      @if (playerIntrigues && playerIntrigues.length > 0 && cardsShown === 'hand' && canControlShownAIPlayer) {
         <div
           class="draw-card-button"
           (click)="onAITrashIntrigueClicked()"
@@ -30,18 +41,16 @@
                 [left]="-60"
               ></dune-highlighting>
             }
-            @if (!activePlayer?.isAI) {
+            @if (!areShownCardsHidden) {
               <dune-intrigue-card
                 [card]="intrigue"
                 [class]="intrigue.id === activeIntrigueId ? 'active' : ''"
               ></dune-intrigue-card>
             }
-            @if (activePlayer?.isAI) {
-              <div
-                [class]="'intrigue-card background' + (intrigue.id === activeIntrigueId ? ' active' : '')"
-              ></div>
+            @if (areShownCardsHidden) {
+              <div [class]="'intrigue-card background' + (intrigue.id === activeIntrigueId ? ' active' : '')"></div>
             }
-            @if (intrigue.id === activeIntrigueId) {
+            @if (intrigue.id === activeIntrigueId && canManageShownCards) {
               <div class="intrigue-action-container">
                 <button
                   class="card-activate-button"
@@ -78,24 +87,13 @@
             (mouseleave)="hoveredCardId = ''"
           >
             @if (plot.id === activeCardId || plot.id === hoveredCardId) {
-              <dune-highlighting
-                [id]="plot.id"
-                [width]="420"
-                [height]="570"
-                [bottom]="-70"
-                [left]="-80"
-              ></dune-highlighting>
+              <dune-highlighting [id]="plot.id" [width]="420" [height]="570" [bottom]="-70" [left]="-80"></dune-highlighting>
             }
-            @if (!activePlayer?.isAI || revealPlots) {
-              <dune-plot-card
-                [plot]="plot"
-                [class]="plot.id === activeCardId ? 'active' : ''"
-              ></dune-plot-card>
+            @if (!areShownCardsHidden || revealPlots) {
+              <dune-plot-card [plot]="plot" [class]="plot.id === activeCardId ? 'active' : ''"></dune-plot-card>
             }
-            @if (activePlayer?.isAI && !revealPlots) {
-              <div
-                [class]="'imperium-card background' + (plot.id === activeCardId ? ' active' : '')"
-              ></div>
+            @if (areShownCardsHidden && !revealPlots) {
+              <div [class]="'imperium-card background' + (plot.id === activeCardId ? ' active' : '')"></div>
             }
             @if (plot.id === activeCardId) {
               <div class="card-action-container"></div>
@@ -116,7 +114,7 @@
             (mouseenter)="setCardHover(handCard.id)"
             (mouseleave)="hoveredCardId = ''"
           >
-            @if (activePlayer?.isAI && activePlayer?.turnState !== 'reveal' && handCard.id !== playedPlayerCardId) {
+            @if (areShownCardsHidden && shownPlayer?.turnState !== 'reveal' && handCard.id !== playedPlayerCardId) {
               <div [class]="'imperium-card background' + (handCard.id === activeCardId ? ' active' : '')"></div>
             } @else {
               @if (handCard.id === activeCardId || handCard.id === hoveredCardId) {
@@ -135,11 +133,13 @@
                 "
                 [card]="handCard"
               ></dune-imperium-row-card>
-              @if (handCard.id === activeCardId) {
+              @if (handCard.id === activeCardId && canManageShownCards) {
                 <div class="card-action-container">
-                  @if (activePlayer?.turnState === 'agent-placement' && handCard.id !== playedPlayerCardId) {
+                  @if (
+                    isShownPlayerActive && shownPlayer?.turnState === 'agent-placement' && handCard.id !== playedPlayerCardId
+                  ) {
                     <button
-                        class="card-activate-button"
+                      class="card-activate-button"
                       mat-fab
                       [color]="'accent'"
                       (click)="onPlayCardClicked(handCard)"
@@ -150,7 +150,7 @@
                   }
                   @if (handCard.id === playedPlayerCardId) {
                     <button
-                        class="card-activate-button"
+                      class="card-activate-button"
                       mat-fab
                       [color]="'accent'"
                       (click)="onUnPlayCardClicked(handCard.id)"
@@ -197,7 +197,7 @@
               [class]="card.id === activeCardId ? 'active' : ''"
               [card]="card"
             ></dune-imperium-row-card>
-            @if (card.id === activeCardId) {
+            @if (card.id === activeCardId && canManageShownCards) {
               <div class="card-action-container">
                 <button
                   class="card-activate-button"
@@ -224,16 +224,12 @@
       }
     </div>
     <div class="action-container">
-      @if (cardsShown === 'hand') {
-        <div
-          class="draw-card-button"
-          (click)="onDrawCardClicked()"
-          [matTooltip]="t.translate('playerHandTooltipDrawCard')"
-        >
+      @if (cardsShown === 'hand' && canManageShownCards) {
+        <div class="draw-card-button" (click)="onDrawCardClicked()" [matTooltip]="t.translate('playerHandTooltipDrawCard')">
           <img class="draw-card-icon" [src]="'card-draw' | effectTypePath" />
         </div>
       }
-      @if (cardsShown === 'hand') {
+      @if (cardsShown === 'hand' && canManageShownCards) {
         <div
           class="draw-card-button"
           (click)="onAddFoldspaceToHandClicked()"
@@ -242,7 +238,7 @@
           <img class="draw-card-icon" [src]="'foldspace' | effectTypePath" />
         </div>
       }
-      @if (cardsShown === 'hand' && activePlayer?.isAI) {
+      @if (cardsShown === 'hand' && canControlShownAIPlayer) {
         <div
           class="draw-card-button"
           (click)="onAIDiscardCardClicked()"
@@ -251,7 +247,7 @@
           <img class="draw-card-icon" [src]="'card-discard' | effectTypePath" />
         </div>
       }
-      @if (cardsShown === 'hand' && activePlayer?.isAI) {
+      @if (cardsShown === 'hand' && canControlShownAIPlayer) {
         <div
           class="draw-card-button"
           (click)="onAITrashCardFromHandClicked()"
@@ -260,7 +256,7 @@
           <img class="draw-card-icon" [src]="'card-trash' | effectTypePath" />
         </div>
       }
-      @if (cardsShown === 'discard' && activePlayer?.isAI) {
+      @if (cardsShown === 'discard' && canControlShownAIPlayer) {
         <div
           class="draw-card-button"
           (click)="onAITrashCardFromDiscardPileClicked()"
@@ -269,7 +265,7 @@
           <img class="draw-card-icon" [src]="'card-trash' | effectTypePath" />
         </div>
       }
-      @if (cardsShown === 'discard' && activePlayer?.isAI) {
+      @if (cardsShown === 'discard' && canControlShownAIPlayer) {
         <button
           mat-mini-fab
           [color]="'accent'"
@@ -279,7 +275,7 @@
           <mat-icon>arrow_upward</mat-icon>
         </button>
       }
-      @if (cardsShown === 'discard') {
+      @if (cardsShown === 'discard' && canManageShownCards) {
         <button
           mat-mini-fab
           [color]="'accent'"
@@ -289,7 +285,7 @@
           <mat-icon>redo</mat-icon>
         </button>
       }
-      @if (cardsShown === 'deck') {
+      @if (cardsShown === 'deck' && canManageShownCards) {
         <button
           mat-mini-fab
           [color]="'accent'"
@@ -299,7 +295,7 @@
           <mat-icon>visibility</mat-icon>
         </button>
       }
-      @if (cardsShown === 'deck') {
+      @if (cardsShown === 'deck' && canManageShownCards) {
         <button
           mat-mini-fab
           [color]="'accent'"

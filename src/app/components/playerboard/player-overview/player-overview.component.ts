@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, Input, OnDestroy, OnInit, inject } 
 import { MatSlideToggleChange } from '@angular/material/slide-toggle';
 import { Subscription } from 'rxjs';
 
-import { Player } from 'src/app/models/player';
 import { CardsService } from 'src/app/services/cards.service';
 import { GameManager } from 'src/app/services/game-manager.service';
 import { IntriguesService } from 'src/app/services/intrigues.service';
@@ -11,6 +10,7 @@ import { GameSessionService } from 'src/app/services/persistence/game-session.se
 import { PlayerAgentsService } from 'src/app/services/player-agents.service';
 import { PlayerResourcesService, Resources } from 'src/app/services/player-resources.service';
 import { TranslateService } from 'src/app/services/translate-service';
+import { Player } from 'src/app/types/player';
 
 @Component({
   selector: 'dune-player-overview',

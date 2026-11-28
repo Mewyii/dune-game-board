@@ -1,4 +1,4 @@
-import { ActionField } from '../../../models';
+import { ActionField } from 'src/app/types';
 
 export const ixCustomBeginner: ActionField = {
   title: { de: 'aufrüstung', en: 'upgrade' },

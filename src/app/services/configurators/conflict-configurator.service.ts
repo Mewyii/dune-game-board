@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { cloneDeep } from 'lodash';
 import { BehaviorSubject } from 'rxjs';
-import { Conflict } from 'src/app/models/conflict';
+import { Conflict } from 'src/app/types/conflict';
 import { SettingsService } from '../settings.service';
 
 export interface ConflictConfiguratorEntry {

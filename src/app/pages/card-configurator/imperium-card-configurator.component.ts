@@ -5,10 +5,10 @@ import { Subscription } from 'rxjs';
 import { ConfirmDialogComponent } from 'src/app/components/confirm-dialog/confirm-dialog.component';
 
 import { getEffectRewardsAndCosts, getFlattenedEffectRewardArray, isRewardEffect } from 'src/app/helpers/rewards';
-import { ActionType, ActiveFactionType, EffectRewardType } from 'src/app/models';
-import { ImperiumCard } from 'src/app/models/imperium-card';
 import { CardConfiguratorService } from 'src/app/services/configurators/card-configurator.service';
 import { TranslateService } from 'src/app/services/translate-service';
+import { ActionType, ActiveFactionType, EffectRewardType } from 'src/app/types';
+import { ImperiumCard } from 'src/app/types/imperium-card';
 import { DialogCardEditorComponent } from './dialog-card-editor/dialog-card-editor.component';
 
 @Component({

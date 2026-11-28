@@ -1,4 +1,4 @@
-import { ImperiumPlot } from '../models/imperium-plot';
+import { ImperiumPlot } from 'src/app/types/imperium-plot';
 
 export const imperiumPlots: ImperiumPlot[] = [
   {

@@ -2,11 +2,6 @@
   <div class="leader-board">
     <div class="leader-container">
       <div class="leader-viewer">
-        @if (!playerLeader.isLockedIn) {
-          <div class="control-button" (click)="setPreviousLeader()">
-            <mat-icon>navigate_before</mat-icon>
-          </div>
-        }
         @if (activeLeader.type === 'new') {
           <dune-leader-card
             [class.active]="isLeaderActive"
@@ -20,82 +15,55 @@
             <div class="leader-marker" [style.background-color]="activePlayer?.color"></div>
           }
         </div>
-        @if (!playerLeader.isLockedIn || isLeaderActive) {
+        @if (playerLeader.isLockedIn && isLeaderActive) {
           <div class="leader-action-container">
-            @if (!playerLeader.isLockedIn) {
-              <button
-                class="buy-button"
-                mat-fab
-                [color]="'accent'"
-                (click)="onLockInLeaderClicked()"
-                [matTooltip]="t.translate('leadersTooltipLockIn')"
-              >
-                <mat-icon>check</mat-icon>
-              </button>
-              <button
-                class="buy-button"
-                mat-fab
-                [color]="'accent'"
-                (click)="onSelectRandomLeaderClicked()"
-                [matTooltip]="t.translate('leadersTooltipRandomize')"
-              >
-                <mat-icon>shuffle</mat-icon>
-              </button>
-            } @else {
-              @if (!playerLeader.isFlipped) {
-                @if (playerLeader.hasActiveEffect) {
-                  <button
-                    class="tech-flip-button"
-                    mat-fab
-                    [color]="'accent'"
-                    (click)="onActivateLeaderClicked(playerLeader, 'effect')"
-                  >
-                    <mat-icon>flash_on</mat-icon>
-                    @if (playerLeader.hasActiveFunction) {
-                      <mat-icon style="position: absolute; top: 10px; right: 4px">arrow_drop_up</mat-icon>
-                    }
-                  </button>
-                }
-                @if (playerLeader.hasActiveFunction) {
-                  <button
-                    class="tech-flip-button"
-                    mat-fab
-                    [color]="'accent'"
-                    (click)="onActivateLeaderClicked(playerLeader, 'function')"
-                  >
-                    <mat-icon>flash_on</mat-icon>
-                    @if (playerLeader.hasActiveEffect) {
-                      <mat-icon style="position: absolute; top: 14px; right: 4px">arrow_drop_down</mat-icon>
-                    }
-                  </button>
-                }
-              } @else {
+            @if (!playerLeader.isFlipped) {
+              @if (playerLeader.hasActiveEffect) {
                 <button
-                  class="buy-button"
+                  class="tech-flip-button"
                   mat-fab
                   [color]="'accent'"
-                  (click)="onHealLeaderClicked()"
-                  [matTooltip]="t.translate('leadersTooltipHeal')"
+                  (click)="onActivateLeaderClicked(playerLeader, 'effect')"
                 >
-                  <mat-icon>favorite_border</mat-icon>
+                  <mat-icon>flash_on</mat-icon>
+                  @if (playerLeader.hasActiveFunction) {
+                    <mat-icon style="position: absolute; top: 10px; right: 4px">arrow_drop_up</mat-icon>
+                  }
                 </button>
               }
+              @if (playerLeader.hasActiveFunction) {
+                <button
+                  class="tech-flip-button"
+                  mat-fab
+                  [color]="'accent'"
+                  (click)="onActivateLeaderClicked(playerLeader, 'function')"
+                >
+                  <mat-icon>flash_on</mat-icon>
+                  @if (playerLeader.hasActiveEffect) {
+                    <mat-icon style="position: absolute; top: 14px; right: 4px">arrow_drop_down</mat-icon>
+                  }
+                </button>
+              }
+            } @else {
               <button
                 class="buy-button"
                 mat-fab
                 [color]="'accent'"
-                (click)="onFlipLeaderClicked()"
-                [matTooltip]="t.translate('leadersTooltipFlip')"
+                (click)="onHealLeaderClicked()"
+                [matTooltip]="t.translate('leadersTooltipHeal')"
               >
-                <mat-icon>refresh</mat-icon>
+                <mat-icon>favorite_border</mat-icon>
               </button>
             }
-          </div>
-        }
-
-        @if (!playerLeader.isLockedIn) {
-          <div class="control-button" (click)="setNextLeader()">
-            <mat-icon>navigate_next</mat-icon>
+            <button
+              class="buy-button"
+              mat-fab
+              [color]="'accent'"
+              (click)="onFlipLeaderClicked()"
+              [matTooltip]="t.translate('leadersTooltipFlip')"
+            >
+              <mat-icon>refresh</mat-icon>
+            </button>
           </div>
         }
       </div>
@@ -119,34 +87,40 @@
             <div class="info-container">
               @if (currentRoundPhase === 'select leaders' || currentRound) {
                 <button
-                    mat-fab
+                  mat-fab
                   color="accent"
                   (click)="onEndTurnClicked(activePlayer.id)"
                   [matTooltip]="t.translate('leadersTooltipEndTurn')"
-                  [disabled]="activePlayer.isAI && (activePlayer.turnState === 'reveal' || turnInfos?.aiStatus === 'working')"
+                  [disabled]="
+                    !canControlActivePlayerTurn ||
+                    hasActivePlayerOpenDecisions ||
+                    (activePlayer.isAI && (activePlayer.turnState === 'reveal' || turnInfos?.aiStatus === 'working'))
+                  "
                 >
                   <mat-icon>keyboard_arrow_right</mat-icon>
                 </button>
               }
-              @if (activePlayer.isAI) {
+              @if (activePlayer.isAI && playerIsSessionHost) {
                 <button
                   mat-fab
                   [color]="'accent'"
                   (click)="onAiActionClicked(activePlayer.id)"
                   [matTooltip]="t.translate('leadersTooltipAIAction')"
                   [disabled]="isAIDisabled"
-                  >
+                >
                   <mat-icon>hourglass_empty</mat-icon>
                 </button>
               }
               @if (!activePlayer.isAI && currentRoundPhase === 'agent-placement') {
                 <button
-                    mat-fab
+                  mat-fab
                   [color]="'accent'"
                   (click)="onRevealCardsClicked(activePlayer.id)"
                   [matTooltip]="t.translate('leadersTooltipReveal')"
                   [disabled]="
-                    activePlayer.turnState !== 'agent-placement' || (turnInfos && turnInfos.fieldsVisitedThisTurn.length > 0)
+                    !canControlActivePlayerTurn ||
+                    activePlayer.turnState !== 'agent-placement' ||
+                    (turnInfos && turnInfos.fieldsVisitedThisTurn.length > 0)
                   "
                 >
                   <mat-icon>hdr_strong</mat-icon>
@@ -154,11 +128,11 @@
               }
               @if (!activePlayer.isAI && currentRoundPhase === 'combat') {
                 <button
-                    mat-fab
+                  mat-fab
                   [color]="'accent'"
                   (click)="onPassConflictClicked(activePlayer.id)"
                   [matTooltip]="t.translate('leadersTooltipPass')"
-                  [disabled]="activePlayer.turnState === 'done'"
+                  [disabled]="!canControlActivePlayerTurn || activePlayer.turnState === 'done'"
                 >
                   <mat-icon>fast_forward</mat-icon>
                 </button>
@@ -167,7 +141,7 @@
             <div class="info-container right">
               @if (currentRound) {
                 <button
-                    mat-fab
+                  mat-fab
                   color="accent"
                   (click)="onShowAdditionalPlayerActionsClicked()"
                   [matTooltip]="t.translate('leadersTooltipShowAdditionalPlayerActions')"
@@ -354,10 +328,7 @@
               <div class="info-container right">
                 <div [style.width]="'max-content'">
                   @if (activePlayer.isAI) {
-                    <mat-slide-toggle
-                          [color]="'accent'"
-                      [checked]="showAIDetails"
-                      (change)="showAIDetails = !showAIDetails"
+                    <mat-slide-toggle [color]="'accent'" [checked]="showAIDetails" (change)="showAIDetails = !showAIDetails"
                       >AI Details</mat-slide-toggle
                     >
                   }
@@ -380,7 +351,7 @@
             >
               @if (playerTechTile.techTile.id === activeTechTileId || playerTechTile.techTile.id === hoveredTechTileId) {
                 <dune-highlighting
-                    [id]="playerTechTile.techTile.id"
+                  [id]="playerTechTile.techTile.id"
                   [width]="480"
                   [height]="340"
                   [bottom]="-85"
@@ -388,13 +359,11 @@
                 ></dune-highlighting>
               }
               @if (playerTechTile.isFlipped) {
-                <div
-                    [class]="'tech-tile' + (playerTechTile.techTile.id === activeTechTileId ? ' active' : '')"
-                ></div>
+                <div [class]="'tech-tile' + (playerTechTile.techTile.id === activeTechTileId ? ' active' : '')"></div>
               }
               @if (!playerTechTile.isFlipped) {
                 <dune-tech-tile
-                    [class]="playerTechTile.techTile.id === activeTechTileId ? ' active' : ''"
+                  [class]="playerTechTile.techTile.id === activeTechTileId ? ' active' : ''"
                   [card]="playerTechTile.techTile"
                 ></dune-tech-tile>
               }
@@ -403,7 +372,7 @@
                   @if (!playerTechTile.isFlipped) {
                     @if (playerTechTile.hasActiveEffect) {
                       <button
-                            class="tech-flip-button"
+                        class="tech-flip-button"
                         mat-fab
                         [color]="'accent'"
                         (click)="onActivateTechClicked(playerTechTile.techTile, 'effect')"
@@ -416,7 +385,7 @@
                     }
                     @if (playerTechTile.hasActiveFunction) {
                       <button
-                            class="tech-flip-button"
+                        class="tech-flip-button"
                         mat-fab
                         [color]="'accent'"
                         (click)="onActivateTechClicked(playerTechTile.techTile, 'function')"

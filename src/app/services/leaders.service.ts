@@ -1,12 +1,18 @@
 import { inject, Injectable } from '@angular/core';
-import { cloneDeep, shuffle } from 'lodash';
+import { cloneDeep, sample, shuffle } from 'lodash';
 import { BehaviorSubject } from 'rxjs';
+import { StructuredEffect } from 'src/app/types';
+import { Player } from 'src/app/types/player';
 import { Leader } from '../constants/leaders';
 import { LeaderGameAdjustments, leadersGameAdjustments } from '../constants/leaders-game-adjustments';
 import { getStructuredEffectArrayInfos } from '../helpers/rewards';
-import { StructuredEffect } from '../models';
-import { Player } from '../models/player';
 import { LeaderConfiguratorService } from './configurators/leader.service';
+import {
+  getLeaderInDirection,
+  getLeadersFreeForPlayer,
+  LeaderBrowseDirection,
+  reassignLeadersTakenByLockIn,
+} from './leader-assignment';
 import { GameStatePersistenceService } from './persistence/game-state-persistence.service';
 
 export interface LeaderDeckCard extends Leader, LeaderGameAdjustments {
@@ -111,17 +117,43 @@ export class LeadersService {
     }
   }
 
+  assignNeighbouringLeaderToPlayer(playerId: number, direction: LeaderBrowseDirection) {
+    const currentLeader = this.getLeader(playerId);
+    if (!currentLeader) {
+      return;
+    }
+
+    const neighbouringLeader = getLeaderInDirection(this.leaderDeck, currentLeader.id, direction);
+    if (neighbouringLeader) {
+      this.assignLeaderToPlayer(playerId, neighbouringLeader.id);
+    }
+  }
+
+  assignRandomFreeLeaderToPlayer(playerId: number) {
+    const freeLeaders = getLeadersFreeForPlayer(this.leaderDeck, this.playerLeaders, playerId);
+    const randomLeader = sample(freeLeaders);
+    if (randomLeader) {
+      this.assignLeaderToPlayer(playerId, randomLeader.id);
+    }
+  }
+
+  /** Other players who haven't locked in yet and have the same leader get a new random leader. */
   lockInLeader(playerId: number) {
     const playerLeaders = this.playerLeaders;
     const playerLeaderIndex = playerLeaders.findIndex((x) => x.playerId === playerId);
-
-    if (playerLeaderIndex > -1) {
-      const playerLeader = playerLeaders[playerLeaderIndex];
-      playerLeaders[playerLeaderIndex] = { ...playerLeader, isLockedIn: true };
-
-      this.playerLeadersSubject.next(playerLeaders);
-      this.leaderDeckSubject.next(this.leaderDeck.filter((x) => x.id !== playerLeader.leader.id));
+    if (playerLeaderIndex < 0) {
+      return;
     }
+
+    const playerLeader = playerLeaders[playerLeaderIndex];
+    playerLeaders[playerLeaderIndex] = { ...playerLeader, isLockedIn: true };
+    const remainingLeaderDeck = this.leaderDeck.filter((x) => x.id !== playerLeader.leader.id);
+    const updatedPlayerLeaders = reassignLeadersTakenByLockIn(playerLeaders, remainingLeaderDeck, playerId, (candidates) =>
+      sample(candidates),
+    );
+
+    this.playerLeadersSubject.next(updatedPlayerLeaders);
+    this.leaderDeckSubject.next(remainingLeaderDeck);
   }
 
   flipLeader(playerId: number) {

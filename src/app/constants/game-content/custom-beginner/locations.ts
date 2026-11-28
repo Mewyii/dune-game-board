@@ -1,4 +1,4 @@
-import { DuneLocation } from '../../../models';
+import { DuneLocation } from 'src/app/types';
 
 export const locationsCustomBeginner: DuneLocation[] = [
   {

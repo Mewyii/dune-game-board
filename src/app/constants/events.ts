@@ -1,4 +1,4 @@
-import { LanguageString, StructuredEffect } from '../models';
+import { LanguageString, StructuredEffect } from 'src/app/types';
 import { GameEffects } from '../services/game-manager.service';
 import { GameModifiers } from '../services/game-modifier.service';
 

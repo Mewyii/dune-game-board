@@ -1,5 +1,5 @@
-import { ActionType } from '../models';
-import { ImperiumCard, LanguageStringAndFontSize } from '../models/imperium-card';
+import { ActionType } from 'src/app/types';
+import { ImperiumCard, LanguageStringAndFontSize } from 'src/app/types/imperium-card';
 import { CardFactionAndFieldAccess, ImperiumDeckCard } from '../services/cards.service';
 
 interface HasCustomRevealEffect<T> {
@@ -25,7 +25,7 @@ export function isImperiumDeckCard(card: ImperiumCard | ImperiumDeckCard): card 
 }
 
 export function hasCustomAgentEffect<T extends ImperiumCard | ImperiumDeckCard>(
-  card: T
+  card: T,
 ): card is T & HasCustomAgentEffect<T> {
   if (card.customAgentEffect && card.customAgentEffect.en) {
     return true;
@@ -35,7 +35,7 @@ export function hasCustomAgentEffect<T extends ImperiumCard | ImperiumDeckCard>(
 }
 
 export function hasCustomRevealEffect<T extends ImperiumCard | ImperiumDeckCard>(
-  card: T
+  card: T,
 ): card is T & HasCustomRevealEffect<T> {
   if (card.customRevealEffect && card.customRevealEffect.en) {
     return true;

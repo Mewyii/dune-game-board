@@ -1,4 +1,4 @@
-import { Effect } from '../models';
+import { Effect } from 'src/app/types';
 import { PlayerFactionScoreType } from '../services/player-score-manager.service';
 
 export function getFactionScoreTypeFromReward(reward: Effect): PlayerFactionScoreType | undefined {

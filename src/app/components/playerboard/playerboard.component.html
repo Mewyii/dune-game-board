@@ -121,7 +121,7 @@
       }
     }
   </div>
-  @if (currentRound === 0) {
+  @if (currentRound === 0 && currentRoundPhase === 'none') {
     <div class="players-control-bar">
       <div class="font-scifi">
         {{ t.translate('playerboardHeading') }}

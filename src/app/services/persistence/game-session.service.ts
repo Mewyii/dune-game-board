@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { BehaviorSubject, combineLatest, map } from 'rxjs';
 import { appVersion } from 'src/app/constants/version';
-import { GameSessionSynchronizer, SessionSyncStatus } from './game-session-synchronizer.service';
+import { GameSessionSynchronizer } from './game-session-synchronizer.service';
 import { GameStatePersistenceService, GameStateSnapshot } from './game-state-persistence.service';
 import { GAME_STATE_STORAGE } from './game-state-storage';
 import { SessionApiClient, SessionApiError, SessionSeat } from './session-api.client';
@@ -63,8 +63,7 @@ export class GameSessionService {
     return this.synchronizer.seats;
   }
 
-  /** Only the host runs the AI players. */
-  get isHost() {
+  get playerIsSessionHost() {
     return this.isHostOfSession(this.activeSession);
   }
 
@@ -73,6 +72,24 @@ export class GameSessionService {
       return true;
     }
     return this.getPlayerIdsSeatedOnThisDevice(this.synchronizer.seats).includes(playerId);
+  }
+
+  /** Decisions of unseated players, e.g. AI players, are made by the host. */
+  isPlayerDecidedOnThisDevice(playerId: number) {
+    if (!this.activeSession) {
+      return true;
+    }
+
+    const seat = this.synchronizer.seats.find((sessionSeat) => sessionSeat.playerId === playerId);
+    if (!seat) {
+      return this.playerIsSessionHost;
+    }
+    return seat.deviceId === this.deviceId;
+  }
+
+  /** The host may also end turns of other players, e.g. if a player lost the connection. */
+  canControlTurnOfPlayer(playerId: number) {
+    return this.playerIsSessionHost || this.isPlayerDecidedOnThisDevice(playerId);
   }
 
   createInviteLink(sessionCode: string) {

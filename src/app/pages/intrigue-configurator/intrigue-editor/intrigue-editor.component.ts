@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input, OnChanges, OnInit, SimpleChanges, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { MatSelectChange } from '@angular/material/select';
 
@@ -10,8 +10,8 @@ import {
   effectRewards,
   effectTargets,
   resourceTypes,
-} from 'src/app/models';
-import { IntrigueCard, intriguesTypes, IntrigueType } from 'src/app/models/intrigue';
+} from 'src/app/types';
+import { IntrigueCard, intriguesTypes, IntrigueType } from 'src/app/types/intrigue';
 
 @Component({
   selector: 'dune-intrigue-editor',

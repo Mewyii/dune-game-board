@@ -1,8 +1,8 @@
 import { inject, Injectable } from '@angular/core';
 import { cloneDeep } from 'lodash';
 import { BehaviorSubject } from 'rxjs';
+import { TurnInfo } from 'src/app/types/turn-info';
 import { mergeObjects } from '../helpers/common';
-import { TurnInfo } from '../models/turn-info';
 import { GameStatePersistenceService } from './persistence/game-state-persistence.service';
 
 @Injectable({

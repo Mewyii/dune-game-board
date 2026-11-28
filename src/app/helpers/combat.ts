@@ -1,4 +1,4 @@
-import { GameState } from '../models/ai';
+import { GameState } from 'src/app/types/ai';
 import { PlayerCombatUnits } from '../services/combat-manager.service';
 
 export function getPlayerCombatStrength(player: PlayerCombatUnits, gamestate: Pick<GameState, 'gameSettings'>) {

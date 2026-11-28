@@ -13,9 +13,9 @@ import {
   isRewardEffect,
   playerCanPayCosts,
 } from 'src/app/helpers/rewards';
-import { ActionField, ActionType, EffectReward, FactionInfluence } from 'src/app/models';
-import { GameState } from 'src/app/models/ai';
-import { Player } from 'src/app/models/player';
+import { ActionField, ActionType, EffectReward, FactionInfluence } from 'src/app/types';
+import { GameState } from 'src/app/types/ai';
+import { Player } from 'src/app/types/player';
 import { BoardSpacesService } from '../board-spaces.service';
 import { LeaderDeckCard } from '../leaders.service';
 import { Resources } from '../player-resources.service';

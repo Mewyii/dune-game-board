@@ -38,9 +38,9 @@ import {
   StructuredEffectCondition,
   StructuredEffectTiming,
   StructuredRewardEffect,
-} from '../models';
-import { GameState } from '../models/ai';
-import { Player } from '../models/player';
+} from 'src/app/types';
+import { GameState } from 'src/app/types/ai';
+import { Player } from 'src/app/types/player';
 import { GameElement } from '../services/game-manager.service';
 import { getPlayerCombatStrength, getPlayerdreadnoughtCount } from './combat';
 import { getFactionScoreTypeFromCost } from './faction-score';

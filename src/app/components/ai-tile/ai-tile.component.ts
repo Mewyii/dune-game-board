@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, Input, OnInit, inject } from '@angular/core';
 import { aiPersonalities } from 'src/app/constants/ai';
-import { Player } from 'src/app/models/player';
 import { AIPlayer, AIPlayersService } from 'src/app/services/ai/ai-players.service';
 import { AIManager } from 'src/app/services/ai/ai.manager';
 import { GameManager } from 'src/app/services/game-manager.service';
 import { TranslateService } from 'src/app/services/translate-service';
+import { Player } from 'src/app/types/player';
 
 @Component({
   selector: 'dune-ai-tile',

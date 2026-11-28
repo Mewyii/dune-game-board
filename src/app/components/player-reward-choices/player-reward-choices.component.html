@@ -1,20 +1,39 @@
 <div class="reward-choices-container">
+  @for (minimizedDialog of minimizedDialogs$ | async; track minimizedDialog.id) {
+    <div
+      class="reward-choice minimized-dialog"
+      (click)="onMinimizedDialogClicked(minimizedDialog)"
+      [matTooltip]="t.translate('commonRestoreDialog')"
+    >
+      <mat-icon>open_in_full</mat-icon>
+      {{ minimizedDialog.title }}
+    </div>
+  }
   @if (playerRewardChoices) {
     @for (rewardsChoice of playerRewardChoices.rewardsChoices; track rewardsChoice.id) {
-      <div class="rewards-choice" (click)="onRewardsChoiceClicked(rewardsChoice.id)">
+      <div
+        class="rewards-choice"
+        [class.read-only]="!isActivePlayerDecidedHere"
+        (click)="onRewardsChoiceClicked(rewardsChoice.id)"
+      >
         @for (reward of rewardsChoice.choice; track $index) {
           <dune-reward-array [rewards]="rewardsChoice.choice" [textColor]="'white'"></dune-reward-array>
         }
       </div>
     }
-    @for (rewardChoice of playerRewardChoices.rewardChoices; track rewardChoice.id) {
-      <div class="reward-choice" (click)="onRewardChoiceClicked(rewardChoice.id)">
+    @for (rewardChoice of rewardChoicesWithoutDialog; track rewardChoice.id) {
+      <div
+        class="reward-choice"
+        [class.read-only]="!isActivePlayerDecidedHere"
+        (click)="onRewardChoiceClicked(rewardChoice.id)"
+      >
         <dune-reward-array [rewards]="[rewardChoice.choice]" [textColor]="'white'"></dune-reward-array>
       </div>
     }
     @for (rewardChoice of playerRewardChoices.customChoices; track $index) {
       <div
         class="reward-choice"
+        [class.read-only]="!isActivePlayerDecidedHere"
         [innerHTML]="rewardChoice.choice | duneSymbols: '22px'"
         (click)="onCustomChoiceClicked(rewardChoice.id)"
       ></div>
@@ -22,6 +41,7 @@
     @for (effectOption of playerRewardChoices.eitherOrEffectChoices; track effectOption.id; let idx = $index) {
       <div
         [class]="'rewards-choice ' + (activeEffectId === 'option' + idx ? 'active' : '')"
+        [class.read-only]="!isActivePlayerDecidedHere"
         (click)="setEffectActive('option' + idx)"
       >
         @if (isStructuredConversionEffect(effectOption.choice.effectLeft)) {
@@ -74,6 +94,7 @@
     @for (effectConversion of playerRewardChoices.conversionEffectChoices; track effectConversion.id; let idx = $index) {
       <div
         [class]="'rewards-choice ' + (activeEffectId === 'conversion' + idx ? 'active' : '')"
+        [class.read-only]="!isActivePlayerDecidedHere"
         (click)="setEffectActive('conversion' + idx)"
       >
         <dune-player-effect-conversion [effectConversion]="effectConversion.choice"></dune-player-effect-conversion>
@@ -82,7 +103,12 @@
             <button class="tech-buy-button" mat-fab [color]="'accent'" (click)="onConvertEffectClicked(effectConversion)">
               <mat-icon>check</mat-icon>
             </button>
-            <button class="tech-buy-button" mat-fab [color]="'accent'" (click)="onDenyConversionClicked(effectConversion.id)">
+            <button
+              class="tech-buy-button"
+              mat-fab
+              [color]="'accent'"
+              (click)="onDenyConversionClicked(effectConversion.id)"
+            >
               <mat-icon>clear</mat-icon>
             </button>
           </div>
@@ -93,6 +119,7 @@
   @if (deployableUnits && !activePlayer?.isAI) {
     <div
       [class]="'reward-choice ' + (activeEffectId === 'deployableUnits' ? 'active' : '')"
+      [class.read-only]="!isActivePlayerDecidedHere"
       (click)="setEffectActive('deployableUnits')"
     >
       <div [innerHTML]="t.translate('commonEffectRewardUnitInsert', true, deployableUnits)"></div>
@@ -101,6 +128,7 @@
   @if (deployableTroops && !activePlayer?.isAI) {
     <div
       [class]="'reward-choice ' + (activeEffectId === 'deployableTroops' ? 'active' : '')"
+      [class.read-only]="!isActivePlayerDecidedHere"
       (click)="setEffectActive('deployableTroops')"
     >
       <div [innerHTML]="t.translate('commonEffectRewardTroopInsert', true, deployableTroops)"></div>
@@ -118,6 +146,7 @@
   @if (deployableDreadnoughts && !activePlayer?.isAI) {
     <div
       [class]="'reward-choice ' + (activeEffectId === 'deployableDreadnoughts' ? 'active' : '')"
+      [class.read-only]="!isActivePlayerDecidedHere"
       (click)="setEffectActive('deployableDreadnoughts')"
     >
       <div [innerHTML]="t.translate('commonEffectRewardDreadnoughtInsert', true, deployableDreadnoughts)"></div>

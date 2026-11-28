@@ -1,10 +1,10 @@
 import { inject, Injectable } from '@angular/core';
 import { cloneDeep } from 'lodash';
 import { BehaviorSubject, distinctUntilChanged, map } from 'rxjs';
-import { DuneLocation } from '../models';
+import { DuneLocation } from 'src/app/types';
+import { GameStatePersistenceService } from './persistence/game-state-persistence.service';
 import { PlayersService } from './players.service';
 import { SettingsService } from './settings.service';
-import { GameStatePersistenceService } from './persistence/game-state-persistence.service';
 
 export interface OwnedLocation {
   locationId: string;

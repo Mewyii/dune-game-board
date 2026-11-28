@@ -3,9 +3,9 @@ import { MatDialog } from '@angular/material/dialog';
 import * as htmlToImage from 'html-to-image';
 import { Subscription } from 'rxjs';
 import { ConfirmDialogComponent } from 'src/app/components/confirm-dialog/confirm-dialog.component';
-import { TechTileCard } from 'src/app/models/tech-tile';
 import { TechTileConfiguratorService } from 'src/app/services/configurators/tech-tile-configurator.service';
 import { TranslateService } from 'src/app/services/translate-service';
+import { TechTileCard } from 'src/app/types/tech-tile';
 import { DialogTechTileEditorComponent } from './dialog-tech-tile-editor/dialog-tech-tile-editor.component';
 
 @Component({

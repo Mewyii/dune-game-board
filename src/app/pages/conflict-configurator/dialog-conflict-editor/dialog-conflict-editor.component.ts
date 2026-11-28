@@ -1,10 +1,10 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { cloneDeep } from 'lodash';
 import { Subscription } from 'rxjs';
-import { ActionType, combatUnitTypes, effectRewards, EffectRewardType, FactionType, resourceTypes } from 'src/app/models';
-import { Conflict } from 'src/app/models/conflict';
 import { BoardSpacesService } from 'src/app/services/board-spaces.service';
+import { ActionType, combatUnitTypes, effectRewards, EffectRewardType, FactionType, resourceTypes } from 'src/app/types';
+import { Conflict } from 'src/app/types/conflict';
 
 @Component({
   selector: 'dune-dialog-conflict-editor',

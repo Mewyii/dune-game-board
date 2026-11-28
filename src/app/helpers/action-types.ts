@@ -1,4 +1,4 @@
-import { ActionType } from '../models';
+import { ActionType } from 'src/app/types';
 
 export const ACTION_TYPE_PATHS: Record<ActionType, string> = {
   landsraad: 'assets/images/action-types/action_type_diplomacy.png',

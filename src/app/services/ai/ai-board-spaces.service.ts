@@ -1,9 +1,9 @@
 import { Injectable, inject } from '@angular/core';
 import { sum } from 'lodash';
 import { getModifiedLocationTakeoverTroopCosts } from 'src/app/helpers/game-modifiers';
-import { DuneLocation } from 'src/app/models';
-import { GameState } from 'src/app/models/ai';
-import { Player } from 'src/app/models/player';
+import { DuneLocation } from 'src/app/types';
+import { GameState } from 'src/app/types/ai';
+import { Player } from 'src/app/types/player';
 import { BoardSpacesService } from '../board-spaces.service';
 import { LocationsService } from '../location-manager.service';
 import { PlayerResourcesService } from '../player-resources.service';

@@ -1,11 +1,11 @@
 import { inject, Injectable } from '@angular/core';
 import { cloneDeep } from 'lodash';
 import { BehaviorSubject } from 'rxjs';
+import { Player } from 'src/app/types/player';
 import { getPlayerdreadnoughtCount } from '../helpers/combat';
-import { Player } from '../models/player';
 import { LoggingService } from './log.service';
-import { SettingsService } from './settings.service';
 import { GameStatePersistenceService } from './persistence/game-state-persistence.service';
+import { SettingsService } from './settings.service';
 
 export interface PlayerCombatUnits {
   playerId: number;

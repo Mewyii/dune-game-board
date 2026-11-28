@@ -8,9 +8,9 @@ import {
 } from 'src/app/helpers/ai';
 import { getPlayerCombatStrength, getPlayerdreadnoughtCount } from 'src/app/helpers/combat';
 import { getModifiedLocationTakeoverTroopCosts } from 'src/app/helpers/game-modifiers';
-import { ActionField, EffectRewardType } from 'src/app/models';
-import { GameState } from 'src/app/models/ai';
-import { Player } from 'src/app/models/player';
+import { ActionField, EffectRewardType } from 'src/app/types';
+import { GameState } from 'src/app/types/ai';
+import { Player } from 'src/app/types/player';
 import { AIRewardEffectGameInterface } from '../../board-settings';
 
 export function getRewardEffectEvaluation(

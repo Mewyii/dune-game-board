@@ -1,4 +1,4 @@
-import { Effect, LanguageString } from '../models';
+import { Effect, LanguageString } from 'src/app/types';
 
 export interface House {
   name: LanguageString;

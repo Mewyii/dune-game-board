@@ -3,7 +3,6 @@ import { Subscription } from 'rxjs';
 import { boardSettings } from 'src/app/constants/board-settings';
 
 import { playerCanEnterCombat } from 'src/app/helpers/turn-infos';
-import { Player } from 'src/app/models/player';
 import { AudioManager } from 'src/app/services/audio-manager.service';
 import { CombatManager, PlayerCombatUnits } from 'src/app/services/combat-manager.service';
 import { EffectsService } from 'src/app/services/game-effects.service';
@@ -11,6 +10,7 @@ import { GameManager } from 'src/app/services/game-manager.service';
 import { TurnInfoService } from 'src/app/services/player-turn-info.service';
 import { PlayersService } from 'src/app/services/players.service';
 import { SettingsService } from 'src/app/services/settings.service';
+import { Player } from 'src/app/types/player';
 
 export interface CombatScore {
   playerId: number;

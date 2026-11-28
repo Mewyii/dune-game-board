@@ -10,13 +10,13 @@ import {
   inject,
 } from '@angular/core';
 import { Subscription } from 'rxjs';
-import { DuneLocation } from 'src/app/models';
+import { DuneLocation } from 'src/app/types';
 
-import { Player } from 'src/app/models/player';
 import { GameManager } from 'src/app/services/game-manager.service';
 import { LeadersService } from 'src/app/services/leaders.service';
 import { LocationsService } from 'src/app/services/location-manager.service';
 import { PlayersService } from 'src/app/services/players.service';
+import { Player } from 'src/app/types/player';
 
 @Component({
   selector: 'dune-location',

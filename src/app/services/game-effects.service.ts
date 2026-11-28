@@ -1,4 +1,11 @@
 import { Injectable, inject } from '@angular/core';
+import {
+  EffectPlayerTurnTiming,
+  EffectReward,
+  StructuredChoiceEffect,
+  StructuredConversionEffect,
+  StructuredEffect,
+} from 'src/app/types';
 import { getRandomElementFromArray } from '../helpers/common';
 import { getFactionScoreTypeFromCost, getFactionScoreTypeFromReward } from '../helpers/faction-score';
 import { getFactionInfluenceModifier } from '../helpers/game-modifiers';
@@ -16,16 +23,9 @@ import {
   isStructuredConversionEffect,
   isStructuredRewardEffect,
 } from '../helpers/rewards';
-import {
-  EffectPlayerTurnTiming,
-  EffectReward,
-  StructuredChoiceEffect,
-  StructuredConversionEffect,
-  StructuredEffect,
-} from '../models';
 
-import { GameState } from '../models/ai';
-import { Player } from '../models/player';
+import { GameState } from 'src/app/types/ai';
+import { Player } from 'src/app/types/player';
 import { AudioManager } from './audio-manager.service';
 import { BoardSpacesService } from './board-spaces.service';
 import { CardsService } from './cards.service';

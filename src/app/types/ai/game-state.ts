@@ -1,10 +1,5 @@
 import { GameContent } from 'src/app/constants/board-settings';
 import { DuneEvent } from 'src/app/constants/events';
-import { ActionField, ActionType, ActiveFactionType, DuneLocation, EffectRewardType } from 'src/app/models';
-import { Conflict } from 'src/app/models/conflict';
-import { IntrigueDeckCard, PlayerIntrigueStack } from 'src/app/models/intrigue';
-import { Player } from 'src/app/models/player';
-import { TurnInfo } from 'src/app/models/turn-info';
 import { SpiceAccumulation } from 'src/app/services/board-spaces.service';
 import {
   ImperiumDeckCard,
@@ -22,6 +17,11 @@ import { Resources } from 'src/app/services/player-resources.service';
 import { PlayerFactionScoreType, PlayerScore } from 'src/app/services/player-score-manager.service';
 import { RoundPhaseType } from 'src/app/services/round.service';
 import { TechTileDeckCard } from 'src/app/services/tech-tiles.service';
+import { ActionField, ActionType, ActiveFactionType, DuneLocation, EffectRewardType } from 'src/app/types';
+import { Conflict } from 'src/app/types/conflict';
+import { IntrigueDeckCard, PlayerIntrigueStack } from 'src/app/types/intrigue';
+import { Player } from 'src/app/types/player';
+import { TurnInfo } from 'src/app/types/turn-info';
 
 export type PlayerGameElementRewards = { [key in EffectRewardType]: number };
 export type PlayerGameElementFactions = { [key in ActiveFactionType]: number };

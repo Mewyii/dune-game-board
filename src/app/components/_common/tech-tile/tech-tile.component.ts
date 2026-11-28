@@ -1,14 +1,14 @@
 import { ChangeDetectionStrategy, Component, Input, OnChanges, OnInit, SimpleChanges, inject } from '@angular/core';
 
-import { TechTileCard } from 'src/app/models/tech-tile';
 import { SettingsService } from 'src/app/services/settings.service';
 import { TranslateService } from 'src/app/services/translate-service';
+import { TechTileCard } from 'src/app/types/tech-tile';
 
 @Component({
   selector: 'dune-tech-tile',
   templateUrl: './tech-tile.component.html',
   styleUrl: './tech-tile.component.scss',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
 export class TechTileComponent implements OnInit, OnChanges {

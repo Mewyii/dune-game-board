@@ -2,8 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { cloneDeep } from 'lodash';
 import { BehaviorSubject } from 'rxjs';
 import { imperiumPlots } from 'src/app/constants/imperium-plots';
-import { ImperiumPlot } from 'src/app/models/imperium-plot';
-import { TranslateService } from '../translate-service';
+import { ImperiumPlot } from 'src/app/types/imperium-plot';
 import { GameStatePersistenceService } from '../persistence/game-state-persistence.service';
 
 @Injectable({
