@@ -1977,7 +1977,7 @@ export class GameManager {
       trashPlayerTechTile: (playerId, techTile) => this.trashPlayerTechTile(playerId, techTile),
       discardPlayerHandCard: (playerId, card) => this.cardsService.discardPlayerHandCard(playerId, card),
       returnDiscardedPlayerCardToHand: (playerId, card) => this.returnDiscardedPlayerCardToHand(playerId, card),
-      addPlayerRewardChoice: (playerId, reward) => this.playerRewardChoicesService.addPlayerRewardChoice(playerId, reward),
+      addPlayerRewardChoice: (playerId, reward) => this.effectsService.addPlayerRewardChoiceIfResolvable(playerId, reward),
       addPlayerConversionChoice: (playerId, reward) =>
         this.playerRewardChoicesService.addPlayerConversionChoice(playerId, reward),
       removePlayerRewardChoice: (playerId, id) => this.playerRewardChoicesService.removePlayerRewardChoice(playerId, id),

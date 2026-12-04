@@ -74,7 +74,7 @@ export class LocationsService {
     const ownedLocationIndex = ownedLocations.findIndex((x) => x.locationId === locationId);
     if (ownedLocationIndex > -1) {
       const ownedLocation = ownedLocations[ownedLocationIndex];
-      ownedLocations[ownedLocationIndex] = { ...ownedLocation, playerId };
+      ownedLocations[ownedLocationIndex] = { ...ownedLocation, playerId, isShielded: false };
     } else {
       ownedLocations.push({ locationId, playerId, isShielded: false });
     }

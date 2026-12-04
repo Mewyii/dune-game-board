@@ -16,6 +16,8 @@ export class AudioPlayerComponent implements OnInit, OnDestroy {
 
   public showAudioSelection = false;
   public autoplayMusic = false;
+  public musicVolume = 0.9;
+  public effectsVolume = 0.3;
 
   subscriptions: Subscription[] = [];
 
@@ -34,5 +36,21 @@ export class AudioPlayerComponent implements OnInit, OnDestroy {
 
   onAutoplayMusicClicked() {
     this.settingsService.setAutoplayMusic(!this.autoplayMusic);
+  }
+
+  onMusicVolumeChange(event: Event): void {
+    if (!(event.target instanceof HTMLInputElement)) {
+      return;
+    }
+
+    this.musicVolume = Number(event.target.value);
+  }
+
+  onEffectsVolumeChange(event: Event): void {
+    if (!(event.target instanceof HTMLInputElement)) {
+      return;
+    }
+
+    this.effectsVolume = Number(event.target.value);
   }
 }

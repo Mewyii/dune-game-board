@@ -211,6 +211,12 @@ export const enLocale = {
   multiplayerErrorSeatTaken: 'This seat is already taken.',
   multiplayerErrorConnection: 'The server is not reachable. Please check your internet connection.',
   multiplayerErrorUnknown: 'Something went wrong ({0}).',
+  effectSelectorTitle: 'Effects',
+  effectSelectorEffectType: 'Effect Type',
+  effectSelectorAmount: 'Amount',
+  effectSelectorFaction: 'Faction',
+  effectSelectorAction: 'Action',
+  effectSelectorInsertEffectAbove: 'Insert effect above',
 };
 
 export type Locale = typeof enLocale;

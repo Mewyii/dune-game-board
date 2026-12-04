@@ -5,7 +5,7 @@
 
 ## General
 
-- Follow the clean code principles.
+- Always follow the clean code principles.
 
 ## Project structure
 

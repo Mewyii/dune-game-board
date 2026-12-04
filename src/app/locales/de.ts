@@ -216,4 +216,10 @@ export const deLocale: Locale = {
   multiplayerErrorSeatTaken: 'Dieser Platz ist bereits belegt.',
   multiplayerErrorConnection: 'Der Server ist nicht erreichbar. Bitte prüfe deine Internetverbindung.',
   multiplayerErrorUnknown: 'Etwas ist schiefgelaufen ({0}).',
+  effectSelectorTitle: 'Effekte',
+  effectSelectorEffectType: 'Effekttyp',
+  effectSelectorAmount: 'Anzahl',
+  effectSelectorFaction: 'Fraktion',
+  effectSelectorAction: 'Aktion',
+  effectSelectorInsertEffectAbove: 'Effekt darüber einfügen',
 };

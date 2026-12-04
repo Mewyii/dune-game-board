@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, Input } from '@angular/core';
+import { TranslateService } from 'src/app/services/translate-service';
 import {
   ActionType,
   effectActionMultipliers,
@@ -23,11 +24,13 @@ export interface SimpleEffect {
   standalone: false,
 })
 export class EffectSelectorComponent {
+  t = inject(TranslateService);
+
   @Input() effects!: SimpleEffect[];
   @Input() effectTypes: EffectType[] = [];
   @Input() factions: FactionType[] = [];
   @Input() actions: ActionType[] = [];
-  @Input() title: string = 'Effects';
+  @Input() title: string = this.t.translate('effectSelectorTitle');
 
   effectRequiresFaction(type: EffectType) {
     return effectFactionConditions.some((x) => x === type) || effectFactionMultipliers.some((x) => x === type);
@@ -48,6 +51,18 @@ export class EffectSelectorComponent {
   }
 
   onAddEffectClicked() {
+    this.effects.push(this.createNewEffect());
+  }
+
+  onInsertEffectAboveClicked(index: number) {
+    this.effects.splice(index, 0, this.createNewEffect());
+  }
+
+  onRemoveEffectClicked(index: number) {
+    this.effects.splice(index, 1);
+  }
+
+  private createNewEffect(): SimpleEffect {
     const newEffect: SimpleEffect = {
       type: this.effectTypes[0],
       amount: undefined,
@@ -58,11 +73,6 @@ export class EffectSelectorComponent {
     if (this.effectRequiresAction(newEffect.type)) {
       newEffect.action = undefined;
     }
-    this.effects.push(newEffect);
-  }
-
-  onRemoveEffectClicked(index: number) {
-    this.effects.splice(index, 1);
+    return newEffect;
   }
 }
-

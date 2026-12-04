@@ -23,7 +23,7 @@ export class DuneSymbolsPipe implements PipeTransform {
         if (!amountMatch) {
           const resource = part.substring(10, part.length - 1) as EffectRewardType;
           const resourceImgPath = EFFECT_TYPE_PATHS[resource] ?? '';
-          return `<img style="min-width: ${iconSize};height: ${iconSize};object-fit:scale-down; vertical-align: middle;filter:drop-shadow(0px 0px 1px rgba(0, 0, 0, 1));" src="${resourceImgPath}"/>`;
+          return `<img style="min-width: ${iconSize};height: ${iconSize};object-fit:scale-down; vertical-align: middle;filter:drop-shadow(0px 0px 1px rgba(0, 0, 0, 0.8));" src="${resourceImgPath}"/>`;
         } else {
           const amount = amountMatch[0].substring(8, amountMatch[0].length - 1);
           const amountNumber = parseInt(amount);
@@ -32,7 +32,7 @@ export class DuneSymbolsPipe implements PipeTransform {
           const ratioFix = Math.ceil(iconSizeNumber / 3);
 
           return `<div style="position:relative;display:inline-flex;color:white;width:min-content;vertical-align:middle;height: ${iconSize}">
-            <img style="min-width: ${iconSize};height: ${iconSize};object-fit:scale-down; vertical-align: middle;filter:drop-shadow(0px 0px 1px rgba(0, 0, 0, 1));" src="${resourceImgPath}"/>
+            <img style="min-width: ${iconSize};height: ${iconSize};object-fit:scale-down; vertical-align: middle;filter:drop-shadow(0px 0px 1px rgba(0, 0, 0, 0.8));" src="${resourceImgPath}"/>
             <div style="position:absolute;top:0px;left:0px;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:${
               iconSizeNumber - ratioFix
             }px;filter:drop-shadow(0px 0px 1px rgb(0, 0, 0));">
@@ -49,7 +49,7 @@ export class DuneSymbolsPipe implements PipeTransform {
 
         return `<img style="min-width:${Math.ceil(iconSizeNumber - ratioFix / 3)}px;height:${Math.ceil(
           iconSizeNumber - ratioFix / 2,
-        )}px;object-fit:scale-down; vertical-align: middle;filter:drop-shadow(0px 0px 1px rgba(0, 0, 0, 1));" src="${factionImgPath}"/>`;
+        )}px;object-fit:scale-down; vertical-align: middle;filter:drop-shadow(0px 0px 1px rgba(0, 0, 0, 0.8));" src="${factionImgPath}"/>`;
       }
 
       // Wenn es kein Platzhalter war, also reiner Text

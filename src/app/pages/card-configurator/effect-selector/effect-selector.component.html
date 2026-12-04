@@ -6,11 +6,8 @@
   @for (effect of effects; track $index; let index = $index) {
     <div class="effect-row">
       <mat-form-field class="big-text-field flex">
-        <mat-label>Effect Type</mat-label>
-        <mat-select
-          [(ngModel)]="effect.type"
-          (selectionChange)="onTypeChanged(effect)"
-        >
+        <mat-label>{{ t.translate('effectSelectorEffectType') }}</mat-label>
+        <mat-select [(ngModel)]="effect.type" (selectionChange)="onTypeChanged(effect)">
           <mat-select-trigger>
             <div class="reward-container">
               <img class="reward" [src]="effect.type | effectTypePath" />
@@ -28,20 +25,17 @@
         </mat-select>
       </mat-form-field>
       <mat-form-field class="small-text-field">
-        <mat-label>Amount</mat-label>
+        <mat-label>{{ t.translate('effectSelectorAmount') }}</mat-label>
         <input matInput [(ngModel)]="effect.amount" type="number" />
       </mat-form-field>
       @if (effectRequiresFaction(effect.type)) {
         <mat-form-field class="small-text-field">
-          <mat-label>Faction</mat-label>
+          <mat-label>{{ t.translate('effectSelectorFaction') }}</mat-label>
           <mat-select [(ngModel)]="effect.faction">
             <mat-select-trigger>
               <div class="reward-container">
                 @if (effect.faction) {
-                  <img
-                    class="reward"
-                    [src]="effect.faction | factionTypePath"
-                  />
+                  <img class="reward" [src]="effect.faction | factionTypePath" />
                 }
                 <span class="reward-label">{{ effect.faction }}</span>
               </div>
@@ -59,7 +53,7 @@
       }
       @if (effectRequiresAction(effect.type)) {
         <mat-form-field class="small-text-field">
-          <mat-label>Action</mat-label>
+          <mat-label>{{ t.translate('effectSelectorAction') }}</mat-label>
           <mat-select [(ngModel)]="effect.action">
             <mat-select-trigger>
               <div class="reward-container">
@@ -80,12 +74,16 @@
           </mat-select>
         </mat-form-field>
       }
+      <button mat-mini-fab color="accent" (click)="onRemoveEffectClicked(index)">
+        <mat-icon>delete</mat-icon>
+      </button>
       <button
         mat-mini-fab
         color="accent"
-        (click)="onRemoveEffectClicked(index)"
+        [title]="t.translate('effectSelectorInsertEffectAbove')"
+        (click)="onInsertEffectAboveClicked(index)"
       >
-        <mat-icon>delete</mat-icon>
+        <mat-icon>keyboard_arrow_down</mat-icon>
       </button>
     </div>
   }

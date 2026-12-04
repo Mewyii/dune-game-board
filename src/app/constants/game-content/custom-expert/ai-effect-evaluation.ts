@@ -139,19 +139,31 @@ export function getRewardEffectEvaluation(
       return 3.5 + 0.1 * (gameState.currentRound - 1);
     case 'faction-influence-up-emperor':
       return gameState.playerScore.emperor < gameState.gameSettings.factionInfluenceMaxScore
-        ? 2.75 - 0.1 * gameState.playerScore.emperor - (playerHasUncontestedAlliance(gameState, 'emperor') ? 1.5 : 0)
+        ? 2.5 +
+            0.05 * (gameState.currentRound - 1) -
+            0.1 * gameState.playerScore.emperor -
+            (playerHasUncontestedAlliance(gameState, 'emperor') ? 2 : 0)
         : 0;
     case 'faction-influence-up-guild':
       return gameState.playerScore.guild < gameState.gameSettings.factionInfluenceMaxScore
-        ? 2.75 - 0.1 * gameState.playerScore.guild - (playerHasUncontestedAlliance(gameState, 'guild') ? 1.5 : 0)
+        ? 2.5 +
+            0.05 * (gameState.currentRound - 1) -
+            0.1 * gameState.playerScore.guild -
+            (playerHasUncontestedAlliance(gameState, 'guild') ? 2 : 0)
         : 0;
     case 'faction-influence-up-bene':
       return gameState.playerScore.bene < gameState.gameSettings.factionInfluenceMaxScore
-        ? 2.75 - 0.1 * gameState.playerScore.bene - (playerHasUncontestedAlliance(gameState, 'bene') ? 1.5 : 0)
+        ? 2.5 +
+            0.05 * (gameState.currentRound - 1) -
+            0.1 * gameState.playerScore.bene -
+            (playerHasUncontestedAlliance(gameState, 'bene') ? 2 : 0)
         : 0;
     case 'faction-influence-up-fremen':
       return gameState.playerScore.fremen < gameState.gameSettings.factionInfluenceMaxScore
-        ? 2.75 - 0.1 * gameState.playerScore.fremen - (playerHasUncontestedAlliance(gameState, 'fremen') ? 1.5 : 0)
+        ? 2.5 +
+            0.05 * (gameState.currentRound - 1) -
+            0.1 * gameState.playerScore.fremen -
+            (playerHasUncontestedAlliance(gameState, 'fremen') ? 2 : 0)
         : 0;
     case 'faction-influence-up-twice-choice':
       return 7 + 0.2 * (gameState.currentRound - 1);
@@ -182,6 +194,8 @@ export function getRewardEffectEvaluation(
       return 9 + 0.25 * (gameState.currentRound - 1);
     case 'location-control-choice':
       return 9 + 0.25 * (gameState.currentRound - 1);
+    case 'shield-choice':
+      return 3.5 - 0.1 * (gameState.currentRound - 1);
     case 'loose-troop':
       return -1.6 + 0.1 * (gameState.currentRound - 1);
     case 'trash-self':
@@ -435,7 +449,7 @@ export function getRewardEffectEvaluationForTurnState(
         (noOneHasMoreInfluence(player, gameState, 'emperor') ? 0.05 * gameState.currentRound : 0) +
         (playerCanGetAllianceThisTurn(player, gameState, 'emperor') ? 1 : 0) +
         (playerAllianceIsContested(gameState, 'emperor') ? 1 : 0) -
-        (gameState.enemyScore.some((x) => x.emperor >= gameState.gameSettings.factionInfluenceMaxScore) ? 2 : 0)
+        (gameState.enemyScore.some((x) => x.emperor >= gameState.gameSettings.factionInfluenceMaxScore) ? 3 : 0)
       );
     case 'faction-influence-up-guild':
       return (
@@ -444,7 +458,7 @@ export function getRewardEffectEvaluationForTurnState(
         (noOneHasMoreInfluence(player, gameState, 'guild') ? 0.05 * gameState.currentRound : 0) +
         (playerCanGetAllianceThisTurn(player, gameState, 'guild') ? 1 : 0) +
         (playerAllianceIsContested(gameState, 'guild') ? 1 : 0) -
-        (gameState.enemyScore.some((x) => x.guild >= gameState.gameSettings.factionInfluenceMaxScore) ? 2 : 0)
+        (gameState.enemyScore.some((x) => x.guild >= gameState.gameSettings.factionInfluenceMaxScore) ? 3 : 0)
       );
     case 'faction-influence-up-bene':
       return (
@@ -453,7 +467,7 @@ export function getRewardEffectEvaluationForTurnState(
         (noOneHasMoreInfluence(player, gameState, 'bene') ? 0.05 * gameState.currentRound : 0) +
         (playerCanGetAllianceThisTurn(player, gameState, 'bene') ? 1 : 0) +
         (playerAllianceIsContested(gameState, 'bene') ? 1 : 0) -
-        (gameState.enemyScore.some((x) => x.bene >= gameState.gameSettings.factionInfluenceMaxScore) ? 2 : 0)
+        (gameState.enemyScore.some((x) => x.bene >= gameState.gameSettings.factionInfluenceMaxScore) ? 3 : 0)
       );
     case 'faction-influence-up-fremen':
       return (
@@ -462,7 +476,7 @@ export function getRewardEffectEvaluationForTurnState(
         (noOneHasMoreInfluence(player, gameState, 'fremen') ? 0.05 * gameState.currentRound : 0) +
         (playerCanGetAllianceThisTurn(player, gameState, 'fremen') ? 1 : 0) +
         (playerAllianceIsContested(gameState, 'fremen') ? 1 : 0) -
-        (gameState.enemyScore.some((x) => x.fremen >= gameState.gameSettings.factionInfluenceMaxScore) ? 2 : 0)
+        (gameState.enemyScore.some((x) => x.fremen >= gameState.gameSettings.factionInfluenceMaxScore) ? 3 : 0)
       );
     case 'faction-influence-up-twice-choice':
       return value;
@@ -570,6 +584,10 @@ export function getRewardEffectEvaluationForTurnState(
       }
 
       return controllableFreeLocations.length > 0 ? value : controllableEnemyLocations.length > 0 ? value * 0.9 : -3;
+    case 'shield-choice':
+      const shieldablePlayerLocations = gameState.playerLocations.filter((x) => !x.isShielded);
+
+      return shieldablePlayerLocations.length > 0 ? value : 0;
     case 'loose-troop':
       return value + 0.33 * gameState.playerCombatUnits.troopsInGarrison;
     case 'trash-self':

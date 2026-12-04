@@ -1,4 +1,14 @@
-import { AfterViewInit, ChangeDetectionStrategy, Component, Input, OnDestroy, OnInit, inject } from '@angular/core';
+import {
+  AfterViewInit,
+  ChangeDetectionStrategy,
+  Component,
+  Input,
+  OnChanges,
+  OnDestroy,
+  OnInit,
+  SimpleChanges,
+  inject,
+} from '@angular/core';
 import { Subscription } from 'rxjs';
 import { SettingsService } from 'src/app/services/settings.service';
 
@@ -9,7 +19,7 @@ import { SettingsService } from 'src/app/services/settings.service';
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
-export class SoundcloudPlayerComponent implements OnInit, AfterViewInit, OnDestroy {
+export class SoundcloudPlayerComponent implements OnInit, OnChanges, AfterViewInit, OnDestroy {
   private settingsService = inject(SettingsService);
 
   @Input() musicId = 0;
@@ -37,8 +47,18 @@ export class SoundcloudPlayerComponent implements OnInit, AfterViewInit, OnDestr
     this.subscriptions.push(autoPlaySub);
   }
 
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['volume']) {
+      this.widget?.setVolume(this.volume);
+    }
+  }
+
   ngAfterViewInit(): void {
     this.widget = SC.Widget(this.musicId + '');
+    this.widget.bind('ready', () => {
+      this.widget?.setVolume(this.volume);
+    });
+
     if (this.autoplay && this.widget) {
       this.widget.bind('ready', () => {
         if (this.type === 'playlists') {
@@ -53,7 +73,7 @@ export class SoundcloudPlayerComponent implements OnInit, AfterViewInit, OnDestr
           });
         } else {
           this.widget?.play();
-          this.widget?.setVolume(33);
+          this.widget?.setVolume(this.volume);
         }
       });
 
@@ -73,7 +93,7 @@ export class SoundcloudPlayerComponent implements OnInit, AfterViewInit, OnDestr
 
   private waitForSoundsToLoadAndPlayRandomSound() {
     setTimeout(() => {
-      this.widget?.setVolume(33);
+      this.widget?.setVolume(this.volume);
       this.playRandomSound();
     }, 5000);
   }

@@ -17,12 +17,7 @@ import { getPlayerCombatStrength } from '../helpers/combat';
 import { isResourceType } from '../helpers/resources';
 import { playerCanPayCosts } from '../helpers/rewards';
 import { ImperiumDeckCard, ImperiumRowCard } from '../services/cards.service';
-import {
-  FieldCostsModifier,
-  FieldMarkerModifier,
-  FieldRewardsModifier,
-  GameModifiers,
-} from '../services/game-modifier.service';
+import { FieldCostsModifier, FieldRewardsModifier, GameModifiers } from '../services/game-modifier.service';
 import { TechTileDeckCard } from '../services/tech-tiles.service';
 
 export interface LeaderGameAdjustments {
@@ -1543,162 +1538,68 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
   },
   {
     id: 'Eva Moritani',
-    customTimedActivatedFunctions: [
+    customTimedFunctions: [
+      {
+        timing: 'timing-round-start',
+        function: (player: Player, gameState: GameState, game: CardGameAdjustmentsGameInterface) => {
+          const playerSignets = gameState.playerResources.signet;
+          if (playerSignets < 1) {
+            return;
+          }
+          game.addRewardToPlayer(player.id, { type: 'solari', amount: playerSignets });
+        },
+      },
       {
         timing: 'timing-reveal-turn',
         function: (player: Player, gameState: GameState, game: CardGameAdjustmentsGameInterface) => {
-          const playerFieldMarkers = gameState.playerGameModifiers?.fieldMarkers;
-          if (!playerFieldMarkers || playerFieldMarkers.length < 1 || !gameState.playerLeader) {
+          const playerSignets = gameState.playerResources.signet;
+          if (playerSignets < 1) {
             return;
           }
 
-          const selectableLocations: DuneLocation[] = [];
-          for (const fieldMarker of playerFieldMarkers) {
-            const location = gameState.locations.find((x) => x.actionField.title.en === fieldMarker.fieldId);
-            if (location) {
-              for (let i = 0; i < fieldMarker.amount; i++) {
-                selectableLocations.push(location);
-              }
-            }
-          }
+          const exclusiveID = crypto.randomUUID();
+          game.addPlayerConversionChoice(player.id, {
+            type: 'helper-trade',
+            effectCosts: {
+              type: 'reward',
+              effectRewards: [{ type: 'signet' }],
+            },
+            effectConversionRewards: {
+              type: 'reward',
+              effectRewards: [
+                {
+                  type: 'troop',
+                  amount: 2,
+                },
+              ],
+            },
+            exlusiveChoiceOfMultipleEffectsId: exclusiveID,
+          });
 
-          if (playerFieldMarkers.length === 1) {
-            const dialogRef = game.dialog.open(BoardSpaceSelectorDialogComponent, {
-              data: {
-                title: `${game.translation.translateLS(gameState.playerLeader.name)}: ${game.translation.translate('commonEffectLocationChoice')}`,
-                playerId: player.id,
-                locations: selectableLocations,
-                mode: 'select',
-                colorScheme: 'positive',
-              } as BoardSpaceSelectorData,
-              disableClose: true,
-            });
-
-            dialogRef.afterClosed().subscribe((location: DuneLocation) => {
-              game.changeFieldMarkerModifier(player.id, location.actionField.title.en, -1);
-              game.addRewardToPlayer(player.id, { type: 'troop' });
-            });
-          } else {
-            const dialogRef = game.dialog.open(BoardSpaceSelectorDialogComponent, {
-              data: {
-                title: `${game.translation.translateLS(gameState.playerLeader.name)}: 1-2 ${game.translation.translate('commonEffectLocationChoice')}`,
-                playerId: player.id,
-                locations: selectableLocations,
-                mode: 'select',
-                colorScheme: 'positive',
-                minSelected: 1,
-                maxSelected: 2,
-              } as BoardSpaceSelectorData,
-              disableClose: true,
-            });
-
-            dialogRef.afterClosed().subscribe((locations: DuneLocation[]) => {
-              if (locations.length < 2) {
-                game.changeFieldMarkerModifier(player.id, locations[0].actionField.title.en, -1);
-                game.addRewardToPlayer(player.id, { type: 'troop' });
-              } else {
-                for (const location of locations) {
-                  game.changeFieldMarkerModifier(player.id, location.actionField.title.en, -1);
-                }
-                game.addRewardToPlayer(player.id, { type: 'faction-influence-up-choice' });
-                game.resolveRewardChoices();
-              }
+          if (playerSignets > 1) {
+            game.addPlayerConversionChoice(player.id, {
+              type: 'helper-trade',
+              effectCosts: {
+                type: 'reward',
+                effectRewards: [{ type: 'signet', amount: 2 }],
+              },
+              effectConversionRewards: {
+                type: 'reward',
+                effectRewards: [
+                  {
+                    type: 'troop',
+                    amount: 3,
+                  },
+                ],
+              },
+              exlusiveChoiceOfMultipleEffectsId: exclusiveID,
             });
           }
         },
       },
     ],
-    customTimedAIFunctions: [
-      {
-        timing: 'timing-reveal-turn',
-        function: (player: Player, gameState: GameState, game: CardGameAdjustmentsGameInterface) => {
-          const playerFieldMarkers = gameState.playerGameModifiers?.fieldMarkers;
-          if (!playerFieldMarkers || playerFieldMarkers.length < 1) {
-            return;
-          }
-          const singleFieldMarkers: FieldMarkerModifier[] = [];
-          for (const fieldMarker of playerFieldMarkers) {
-            for (let i = 0; i < fieldMarker.amount; i++) {
-              singleFieldMarkers.push(fieldMarker);
-            }
-          }
-
-          if (singleFieldMarkers.length < 2) {
-            if (Math.random() < 0.8) {
-              return;
-            }
-
-            game.changeFieldMarkerModifier(player.id, singleFieldMarkers[0].fieldId, -1);
-            game.addRewardToPlayer(player.id, { type: 'troop' });
-          } else {
-            for (const fieldMarker of singleFieldMarkers.slice(0, 2)) {
-              game.changeFieldMarkerModifier(player.id, fieldMarker.fieldId, -1);
-            }
-            game.addRewardToPlayer(player.id, { type: 'faction-influence-up-choice' });
-            game.resolveRewardChoices();
-          }
-        },
-      },
-    ],
-    customSignetFunction: (player: Player, gameState: GameState, game: CardGameAdjustmentsGameInterface) => {
-      if (player.isAI) return;
-      game.addRewardToPlayer(player.id, { type: 'solari' });
-
-      const possibleNewMarkerLocations = gameState.locations.filter(
-        (x) =>
-          (x.actionField.actionType === 'town' || x.actionField.actionType === 'spice') &&
-          gameState.playerAgentsOnFields.some((y) => y.fieldId === x.actionField.title.en),
-      );
-
-      if (possibleNewMarkerLocations.length < 1 || !gameState.playerLeader) {
-        return;
-      }
-
-      const dialogRef = game.dialog.open(BoardSpaceSelectorDialogComponent, {
-        data: {
-          title: `${game.translation.translateLS(gameState.playerLeader.name)}: ${game.translation.translate('commonEffectLocationChoice')}`,
-          playerId: player.id,
-          locations: possibleNewMarkerLocations,
-          mode: 'select',
-          colorScheme: 'positive',
-        } as BoardSpaceSelectorData,
-        disableClose: true,
-      });
-
-      dialogRef.afterClosed().subscribe((location: DuneLocation) => {
-        const fieldId = location.actionField.title.en;
-        game.changeFieldMarkerModifier(player.id, fieldId, 1);
-        game.addPlayerGameModifiers(player.id, {
-          fieldReward: [{ id: `eva-moritani-labor-camps-${fieldId}`, fieldId: fieldId, rewardType: 'solari', amount: 1 }],
-        });
-        for (const enemy of gameState.enemyPlayers) {
-          game.addPlayerGameModifiers(enemy.id, {
-            fieldReward: [{ id: `eva-moritani-labor-camps-${fieldId}`, fieldId: fieldId, rewardType: 'solari', amount: 1 }],
-          });
-        }
-      });
-    },
-    customSignetAIFunction: (player: Player, gameState: GameState, game: CardGameAdjustmentsGameInterface) => {
-      game.addRewardToPlayer(player.id, { type: 'solari' });
-
-      const spiceOrTownFieldIds = gameState.boardSpaces
-        .filter((x) => x.actionType === 'spice' || x.actionType === 'town')
-        .map((x) => x.title.en);
-      const agentsOnSpiceOrTownFields = gameState.playerAgentsOnFields.filter((x) =>
-        spiceOrTownFieldIds.includes(x.fieldId),
-      );
-      if (agentsOnSpiceOrTownFields.length > 0) {
-        const fieldId = agentsOnSpiceOrTownFields[0].fieldId;
-        game.changeFieldMarkerModifier(player.id, fieldId, 1);
-        game.addPlayerGameModifiers(player.id, {
-          fieldReward: [{ id: 'eva-moritani-labor-camps', fieldId: fieldId, rewardType: 'solari', amount: 1 }],
-        });
-        for (const enemy of gameState.enemyPlayers) {
-          game.addPlayerGameModifiers(enemy.id, {
-            fieldReward: [{ id: 'eva-moritani-labor-camps', fieldId: fieldId, rewardType: 'solari', amount: 1 }],
-          });
-        }
-      }
+    signetTokenOrFieldMarkerValue: (player, gameState, targetBoardSpace) => {
+      return 2.75 - 0.1 * (gameState.currentRound - 1);
     },
   },
   {
@@ -1711,7 +1612,7 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
       fieldEnemyAgentAccess: [
         {
           id: 'dara-enemy-access',
-          actionTypes: ['bene', 'choam', 'emperor', 'fremen', 'guild', 'landsraad', 'spice', 'town'],
+          actionTypes: ['bene', 'emperor', 'fremen', 'guild'],
         },
       ],
       fieldCost: [{ id: 'dara-landsraad-costs', actionType: 'landsraad', costType: 'solari', amount: 2 }],
@@ -1801,23 +1702,77 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
       );
       if (enemyLocation) {
         game.payCostForPlayer(enemyLocation.playerId, { type: 'card-discard' });
-      } else {
-        game.addRewardToPlayer(player.id, { type: 'focus' });
       }
     },
     customTimedFunctions: [
       {
         timing: 'timing-reveal-turn',
         function: (player: Player, gameState: GameState, game: CardGameAdjustmentsGameInterface) => {
-          for (const agentOnField of gameState.playerAgentsOnFields) {
-            const isEnemyLocation = gameState.enemyLocations.some((x) => x.locationId === agentOnField.fieldId);
-            if (isEnemyLocation) {
-              game.addRewardToPlayer(player.id, { type: 'persuasion' });
-            }
-          }
+          const exclusiveID = crypto.randomUUID();
+          game.addPlayerConversionChoice(player.id, {
+            type: 'helper-trade',
+            effectCosts: {
+              type: 'reward',
+              effectRewards: [],
+            },
+            effectConversionRewards: {
+              type: 'reward',
+              effectRewards: [
+                {
+                  type: 'focus',
+                },
+              ],
+            },
+            exlusiveChoiceOfMultipleEffectsId: exclusiveID,
+          });
+
+          game.addPlayerConversionChoice(player.id, {
+            type: 'helper-trade',
+            effectCosts: {
+              type: 'reward',
+              effectRewards: [
+                {
+                  type: 'troop',
+                  amount: 2,
+                },
+              ],
+            },
+            effectConversionRewards: {
+              type: 'reward',
+              effectRewards: [
+                {
+                  type: 'persuasion',
+                  amount: 3,
+                },
+              ],
+            },
+            exlusiveChoiceOfMultipleEffectsId: exclusiveID,
+          });
+
+          game.addPlayerConversionChoice(player.id, {
+            type: 'helper-trade',
+            effectCosts: {
+              type: 'reward',
+              effectRewards: [
+                {
+                  type: 'persuasion',
+                  amount: 9,
+                },
+              ],
+            },
+            effectConversionRewards: {
+              type: 'reward',
+              effectRewards: [
+                {
+                  type: 'victory-point',
+                },
+              ],
+            },
+            exlusiveChoiceOfMultipleEffectsId: exclusiveID,
+          });
         },
       },
     ],
-    signetRingValue: (player, gameState) => 2,
+    signetRingValue: (player, gameState) => 1,
   },
 ];

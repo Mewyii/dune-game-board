@@ -3,33 +3,6 @@ import { TechTileCard } from 'src/app/types/tech-tile';
 export const techTiles: TechTileCard[] = [
   {
     name: {
-      en: 'Personal Shield',
-      de: 'Persönlicher Schild',
-    },
-    costs: 1,
-    imageUrl: '/assets/images/action-backgrounds/personal_shield.png',
-    effectSize: 'large',
-    imagePosition: 'bottom',
-    buyEffects: [],
-    effects: [
-      {
-        type: 'trash-self',
-      },
-      {
-        type: 'helper-trade',
-      },
-      {
-        type: 'leader-heal',
-      },
-    ],
-    customEffect: {
-      en: '',
-      de: '',
-      fontSize: 'small',
-    },
-  },
-  {
-    name: {
       en: 'Poison Snoopers',
       de: 'Giftschnüffler',
     },
@@ -69,6 +42,34 @@ export const techTiles: TechTileCard[] = [
     customEffect: {
       en: '<b>Reveal turn:</b> <br>{resource:tech-tile-flip} {resource:helper-trade}Place {resource:spice} on a {faction:spice} board space of your choice.',
       de: '<b>Aufdeckzug:</b> <br>{resource:tech-tile-flip} {resource:helper-trade}Lege {resource:spice} auf ein {faction:spice}-Feld deiner Wahl.',
+      fontSize: 'small',
+    },
+  },
+  {
+    name: {
+      en: 'Personal Shield',
+      de: 'Persönlicher Schild',
+    },
+    costs: 2,
+    imageUrl: '/assets/images/action-backgrounds/personal_shield.png',
+    effectSize: 'large',
+    imagePosition: 'bottom',
+    buyEffects: [],
+    effects: [
+      {
+        type: 'trash-self',
+      },
+      {
+        type: 'helper-trade',
+      },
+      {
+        type: 'leader-heal',
+        amount: 2,
+      },
+    ],
+    customEffect: {
+      en: '',
+      de: '',
       fontSize: 'small',
     },
   },
@@ -362,34 +363,6 @@ export const techTiles: TechTileCard[] = [
   },
   {
     name: {
-      en: 'Axolotl-Tanks',
-      de: 'Axolotl-Tanks',
-    },
-    costs: 3,
-    imageUrl: '/assets/images/action-backgrounds/axolotl_tanks.png',
-    effectSize: 'large',
-    imagePosition: 'bottom',
-    buyEffects: [],
-    effects: [
-      {
-        type: 'trash-self',
-      },
-      {
-        type: 'helper-trade',
-      },
-      {
-        type: 'leader-heal',
-        amount: 2,
-      },
-    ],
-    customEffect: {
-      en: '',
-      de: '',
-      fontSize: 'small',
-    },
-  },
-  {
-    name: {
       en: 'Improved projectile rifles',
       de: 'Verbesserte Projektilwaffen',
     },
@@ -407,6 +380,72 @@ export const techTiles: TechTileCard[] = [
       },
       {
         type: 'sword',
+      },
+    ],
+    customEffect: {
+      en: '',
+      de: '',
+      fontSize: 'small',
+    },
+  },
+  {
+    name: {
+      en: 'Imperial Barracks',
+      de: 'Imperiale Kaserne',
+    },
+    faction: 'emperor',
+    costs: 3,
+    imageUrl: '/assets/images/action-backgrounds/troops_3.png',
+    effectSize: 'medium',
+    imagePosition: 'bottom',
+    buyEffects: [],
+    effects: [
+      {
+        type: 'timing-reveal-turn',
+      },
+      {
+        type: 'tech-tile-flip',
+      },
+      {
+        type: 'solari',
+        amount: 2,
+      },
+      {
+        type: 'helper-trade',
+      },
+      {
+        type: 'troop',
+      },
+      {
+        type: 'troop',
+      },
+    ],
+    customEffect: {
+      en: '',
+      de: '',
+      fontSize: 'medium',
+    },
+  },
+  {
+    name: {
+      en: 'Axolotl-Tanks',
+      de: 'Axolotl-Tanks',
+    },
+    costs: 4,
+    imageUrl: '/assets/images/action-backgrounds/axolotl_tanks.png',
+    effectSize: 'large',
+    imagePosition: 'bottom',
+    buyEffects: [],
+    effects: [
+      {
+        type: 'trash-self',
+      },
+      {
+        type: 'helper-trade',
+      },
+      {
+        type: 'leader-heal',
+        amount: 3,
       },
     ],
     customEffect: {
@@ -451,6 +490,9 @@ export const techTiles: TechTileCard[] = [
       {
         type: 'sword',
       },
+      {
+        type: 'sword',
+      },
     ],
     customEffect: {
       en: '',
@@ -465,11 +507,26 @@ export const techTiles: TechTileCard[] = [
     },
     costs: 4,
     imageUrl: '/assets/images/action-backgrounds/arrakeen_6.png',
-    effectSize: 'large',
+    effectSize: 'medium',
     imagePosition: 'top',
     buyEffects: [],
     effects: [
       {
+        type: 'timing-round-start',
+      },
+      {
+        type: 'trash-self',
+      },
+      {
+        type: 'helper-trade',
+      },
+      {
+        type: 'shield-choice',
+      },
+      {
+        type: 'helper-separator',
+      },
+      {
         type: 'timing-reveal-turn',
       },
       {
@@ -486,44 +543,6 @@ export const techTiles: TechTileCard[] = [
       },
       {
         type: 'sword',
-      },
-    ],
-    customEffect: {
-      en: '',
-      de: '',
-      fontSize: 'medium',
-    },
-  },
-  {
-    name: {
-      en: 'Imperial Barracks',
-      de: 'Imperiale Kaserne',
-    },
-    faction: 'emperor',
-    costs: 4,
-    imageUrl: '/assets/images/action-backgrounds/troops_3.png',
-    effectSize: 'large',
-    imagePosition: 'bottom',
-    buyEffects: [],
-    effects: [
-      {
-        type: 'timing-reveal-turn',
-      },
-      {
-        type: 'tech-tile-flip',
-      },
-      {
-        type: 'solari',
-        amount: 2,
-      },
-      {
-        type: 'helper-trade',
-      },
-      {
-        type: 'troop',
-      },
-      {
-        type: 'troop',
       },
     ],
     customEffect: {
@@ -609,6 +628,38 @@ export const techTiles: TechTileCard[] = [
     customEffect: {
       en: '<b>Aufdeckzug:</b> <br>Wenn du einen Agenten auf einem <br>{faction:spice}-Feld hast: {resource:persuasion;amount:1} {resource:focus}',
       de: '<b>Aufdeckzug:</b> <br>Wenn du einen Agenten auf einem <br>{faction:spice}-Feld hast: {resource:persuasion;amount:1} {resource:focus}',
+      fontSize: 'small',
+    },
+  },
+  {
+    name: {
+      en: 'Ornithoper Squadron',
+      de: 'Ornithopterstaffel',
+    },
+    costs: 4,
+    imageUrl: '/assets/images/action-backgrounds/ornithopters.png',
+    effectSize: 'small',
+    imagePosition: 'top',
+    buyEffects: [
+      {
+        type: 'troop',
+      },
+    ],
+    effects: [
+      {
+        type: 'tech-tile-flip',
+      },
+      {
+        type: 'helper-trade',
+      },
+      {
+        type: 'troop-insert-or-retreat',
+        amount: 2,
+      },
+    ],
+    customEffect: {
+      en: '',
+      de: '',
       fontSize: 'small',
     },
   },
@@ -712,38 +763,6 @@ export const techTiles: TechTileCard[] = [
       en: 'Access to {faction:spice} board spaces costs {resource:water} less.',
       de: 'Der Zugang zu {faction:spice}-Feldern kostet {resource:water} weniger.',
       fontSize: 'medium',
-    },
-  },
-  {
-    name: {
-      en: 'Ornithoper Squadron',
-      de: 'Ornithopterstaffel',
-    },
-    costs: 5,
-    imageUrl: '/assets/images/action-backgrounds/ornithopters.png',
-    effectSize: 'small',
-    imagePosition: 'top',
-    buyEffects: [
-      {
-        type: 'troop',
-      },
-    ],
-    effects: [
-      {
-        type: 'tech-tile-flip',
-      },
-      {
-        type: 'helper-trade',
-      },
-      {
-        type: 'troop-insert-or-retreat',
-        amount: 2,
-      },
-    ],
-    customEffect: {
-      en: '',
-      de: '',
-      fontSize: 'small',
     },
   },
   {
@@ -861,6 +880,7 @@ export const techTiles: TechTileCard[] = [
     buyEffects: [
       {
         type: 'solari',
+        amount: 2,
       },
     ],
     effects: [
@@ -1058,6 +1078,9 @@ export const techTiles: TechTileCard[] = [
       {
         type: 'sword',
       },
+      {
+        type: 'sword',
+      },
     ],
     customEffect: {
       en: '<b>Turn start:</b><br>{resource:tech-tile-flip} {resource:solari;amount:2}{resource:helper-trade} Each opponent retreats one of his {resource:dreadnought}.',
@@ -1134,6 +1157,9 @@ export const techTiles: TechTileCard[] = [
       {
         type: 'sword',
       },
+      {
+        type: 'sword',
+      },
     ],
     customEffect: {
       en: '',
@@ -1164,7 +1190,7 @@ export const techTiles: TechTileCard[] = [
       de: 'Sietch',
     },
     faction: 'fremen',
-    costs: 10,
+    costs: 9,
     imageUrl: '/assets/images/action-backgrounds/desert_4.png',
     effectSize: 'medium',
     imagePosition: 'top',
@@ -1223,7 +1249,7 @@ export const techTiles: TechTileCard[] = [
       de: 'Gilden-Bank',
     },
     faction: 'guild',
-    costs: 10,
+    costs: 9,
     imageUrl: '/assets/images/action-backgrounds/arrakeen_13.png',
     effectSize: 'medium',
     imagePosition: 'center',
@@ -1395,6 +1421,9 @@ export const techTiles: TechTileCard[] = [
     effectSize: 'medium',
     imagePosition: 'top',
     buyEffects: [
+      {
+        type: 'troop',
+      },
       {
         type: 'troop',
       },

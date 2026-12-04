@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import {
+  Effect,
   EffectPlayerTurnTiming,
   EffectReward,
   StructuredChoiceEffect,
@@ -39,7 +40,8 @@ import { LocationsService } from './location-manager.service';
 import { LoggingService } from './log.service';
 import { PlayerAgentsService } from './player-agents.service';
 import { PlayerResourcesService } from './player-resources.service';
-import { PlayerRewardChoicesService } from './player-reward-choices.service';
+import { ImmediateEffectOptionsService } from './immediate-effect-options.service';
+import { isImmediateEffectType, PlayerRewardChoicesService } from './player-reward-choices.service';
 import { PlayerFactionScoreType, PlayerScoreManager } from './player-score-manager.service';
 import { TurnInfoService } from './player-turn-info.service';
 import { PlayersService } from './players.service';
@@ -72,6 +74,7 @@ export class EffectsService {
   private playersResourcesService = inject(PlayerResourcesService);
   private roundService = inject(RoundService);
   private playerRewardChoicesService = inject(PlayerRewardChoicesService);
+  private immediateEffectOptionsService = inject(ImmediateEffectOptionsService);
 
   resolveStructuredEffects(
     structuredEffects: StructuredEffect[],
@@ -140,6 +143,18 @@ export class EffectsService {
     }
   }
 
+  /**
+   * Immediate effects without anything to choose from (e.g. lowering influence without having any) are skipped,
+   * because the player could never resolve them.
+   */
+  addPlayerRewardChoiceIfResolvable(playerId: number, reward: Effect) {
+    const isImmediateEffect = isImmediateEffectType(reward.type);
+    if (isImmediateEffect && !this.immediateEffectOptionsService.hasImmediateEffectOptions(playerId, reward.type)) {
+      return;
+    }
+    this.playerRewardChoicesService.addPlayerRewardChoice(playerId, reward);
+  }
+
   addRewardToPlayer(
     playerId: number,
     reward: EffectReward,
@@ -188,7 +203,7 @@ export class EffectsService {
       };
       this.playerRewardChoicesService.addPlayerEitherOrChoice(playerId, choiceEffect);
     } else if (rewardType === 'shipping') {
-      this.playerRewardChoicesService.addPlayerRewardChoice(playerId, {
+      this.addPlayerRewardChoiceIfResolvable(playerId, {
         type: 'shipping',
         amount: rewardAmount,
       });
@@ -216,12 +231,12 @@ export class EffectsService {
         }
       }
     } else if (rewardType === 'faction-influence-up-choice') {
-      this.playerRewardChoicesService.addPlayerRewardChoice(playerId, {
+      this.addPlayerRewardChoiceIfResolvable(playerId, {
         type: 'faction-influence-up-choice',
         amount: rewardAmount,
       });
     } else if (rewardType === 'faction-influence-up-twice-choice') {
-      this.playerRewardChoicesService.addPlayerRewardChoice(playerId, {
+      this.addPlayerRewardChoiceIfResolvable(playerId, {
         type: 'faction-influence-up-twice-choice',
         amount: rewardAmount,
       });
@@ -237,7 +252,7 @@ export class EffectsService {
         this.roundService.currentRound,
       );
     } else if (rewardType === 'faction-influence-down-choice') {
-      this.playerRewardChoicesService.addPlayerRewardChoice(playerId, {
+      this.addPlayerRewardChoiceIfResolvable(playerId, {
         type: 'faction-influence-down-choice',
         amount: rewardAmount,
       });
@@ -248,13 +263,13 @@ export class EffectsService {
       const maxPlayerIntrigueCount = this.settingsService.getMaxPlayerIntrigueCount();
       const newPlayerIntrigueCount = this.intriguesService.getPlayerIntrigueCount(playerId);
       if (maxPlayerIntrigueCount && newPlayerIntrigueCount > maxPlayerIntrigueCount) {
-        this.playerRewardChoicesService.addPlayerRewardChoice(playerId, {
+        this.addPlayerRewardChoiceIfResolvable(playerId, {
           type: 'intrigue-trash',
           amount: rewardAmount,
         });
       }
     } else if (rewardType === 'intrigue-trash') {
-      this.playerRewardChoicesService.addPlayerRewardChoice(playerId, {
+      this.addPlayerRewardChoiceIfResolvable(playerId, {
         type: 'intrigue-trash',
         amount: rewardAmount,
       });
@@ -271,16 +286,16 @@ export class EffectsService {
       this.cardsService.drawPlayerCardsFromDeck(playerId, rewardAmount);
     } else if (rewardType === 'card-trash') {
       this.audioManager.playSound('sword');
-      this.playerRewardChoicesService.addPlayerRewardChoice(playerId, { type: 'card-trash', amount: rewardAmount });
+      this.addPlayerRewardChoiceIfResolvable(playerId, { type: 'card-trash', amount: rewardAmount });
     } else if (rewardType === 'card-trash-from-hand') {
       this.audioManager.playSound('sword');
-      this.playerRewardChoicesService.addPlayerRewardChoice(playerId, {
+      this.addPlayerRewardChoiceIfResolvable(playerId, {
         type: 'card-trash-from-hand',
         amount: rewardAmount,
       });
     } else if (rewardType === 'card-trash-in-play') {
       this.audioManager.playSound('sword');
-      this.playerRewardChoicesService.addPlayerRewardChoice(playerId, { type: 'card-trash-in-play', amount: rewardAmount });
+      this.addPlayerRewardChoiceIfResolvable(playerId, { type: 'card-trash-in-play', amount: rewardAmount });
     } else if (rewardType == 'card-draw-or-destroy') {
       const choiceEffect: StructuredChoiceEffect = {
         type: 'helper-or',
@@ -295,7 +310,7 @@ export class EffectsService {
       };
       this.playerRewardChoicesService.addPlayerEitherOrChoice(playerId, choiceEffect);
     } else if (rewardType === 'card-discard') {
-      this.playerRewardChoicesService.addPlayerRewardChoice(playerId, {
+      this.addPlayerRewardChoiceIfResolvable(playerId, {
         type: 'card-discard',
         amount: rewardAmount,
       });
@@ -310,7 +325,7 @@ export class EffectsService {
     } else if (rewardType === 'mentat') {
       this.playerAgentsService.addPlayerAgent(playerId);
     } else if (rewardType === 'agent-lift') {
-      this.playerRewardChoicesService.addPlayerRewardChoice(playerId, {
+      this.addPlayerRewardChoiceIfResolvable(playerId, {
         type: 'agent-lift',
         amount: rewardAmount,
       });
@@ -363,17 +378,17 @@ export class EffectsService {
         }
       }
     } else if (rewardType === 'location-control-choice') {
-      this.playerRewardChoicesService.addPlayerRewardChoice(playerId, {
+      this.addPlayerRewardChoiceIfResolvable(playerId, {
         type: 'location-control-choice',
         amount: rewardAmount,
       });
     } else if (rewardType === 'shield-choice') {
-      this.playerRewardChoicesService.addPlayerRewardChoice(playerId, {
+      this.addPlayerRewardChoiceIfResolvable(playerId, {
         type: 'shield-choice',
         amount: rewardAmount,
       });
     } else if (rewardType === 'signet-ring') {
-      this.playerRewardChoicesService.addPlayerRewardChoice(playerId, {
+      this.addPlayerRewardChoiceIfResolvable(playerId, {
         type: 'signet-ring',
         amount: rewardAmount,
       });
@@ -434,7 +449,7 @@ export class EffectsService {
     } else if (rewardType === 'dreadnought-trash') {
       this.combatManager.destroyPlayerShipsFromCombatOrGarrison(playerId, rewardAmount);
     } else if (rewardType === 'card-return-to-hand') {
-      this.playerRewardChoicesService.addPlayerRewardChoice(playerId, {
+      this.addPlayerRewardChoiceIfResolvable(playerId, {
         type: 'card-return-to-hand',
         amount: rewardAmount,
       });
@@ -468,12 +483,12 @@ export class EffectsService {
     } else if (costType === 'leader-wound') {
       this.leadersService.flipLeader(playerId);
     } else if (costType === 'tech-tile-trash') {
-      this.playerRewardChoicesService.addPlayerRewardChoice(playerId, {
+      this.addPlayerRewardChoiceIfResolvable(playerId, {
         type: 'tech-tile-trash',
         amount: costAmount,
       });
     } else if (costType === 'faction-influence-down-choice') {
-      this.playerRewardChoicesService.addPlayerRewardChoice(playerId, {
+      this.addPlayerRewardChoiceIfResolvable(playerId, {
         type: 'faction-influence-down-choice',
         amount: costAmount,
       });
@@ -481,7 +496,7 @@ export class EffectsService {
       this.audioManager.playSound('intrigue', costAmount);
       this.intriguesService.drawPlayerIntriguesFromDeck(playerId, costAmount);
     } else if (costType === 'intrigue-trash') {
-      this.playerRewardChoicesService.addPlayerRewardChoice(playerId, {
+      this.addPlayerRewardChoiceIfResolvable(playerId, {
         type: 'intrigue-trash',
         amount: costAmount,
       });
@@ -497,19 +512,19 @@ export class EffectsService {
       this.combatManager.destroyPlayerShipsFromCombatOrGarrison(playerId, costAmount);
     } else if (costType === 'card-discard') {
       for (let i = 0; i < costAmount; i++) {
-        this.playerRewardChoicesService.addPlayerRewardChoice(playerId, {
+        this.addPlayerRewardChoiceIfResolvable(playerId, {
           type: 'card-discard',
         });
       }
     } else if (costType === 'card-trash') {
-      this.playerRewardChoicesService.addPlayerRewardChoice(playerId, { type: 'card-trash', amount: costAmount });
+      this.addPlayerRewardChoiceIfResolvable(playerId, { type: 'card-trash', amount: costAmount });
     } else if (costType === 'card-trash-from-hand') {
-      this.playerRewardChoicesService.addPlayerRewardChoice(playerId, {
+      this.addPlayerRewardChoiceIfResolvable(playerId, {
         type: 'card-trash-from-hand',
         amount: costAmount,
       });
     } else if (costType === 'card-trash-in-play') {
-      this.playerRewardChoicesService.addPlayerRewardChoice(playerId, {
+      this.addPlayerRewardChoiceIfResolvable(playerId, {
         type: 'card-trash-in-play',
         amount: costAmount,
       });
@@ -577,7 +592,7 @@ export class EffectsService {
 
       this.audioManager.playSound('high-council');
       this.playersService.addCouncilSeatToPlayer(playerId, highCouncilPersuasionAmount);
-      this.playerRewardChoicesService.addPlayerRewardChoice(playerId, {
+      this.addPlayerRewardChoiceIfResolvable(playerId, {
         type: 'faction-influence-up-choice',
       });
     }

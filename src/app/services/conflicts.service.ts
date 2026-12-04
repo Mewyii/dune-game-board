@@ -28,6 +28,9 @@ export class ConflictsService {
 
   constructor() {
     this.gameStatePersistenceService.bindSubjectToStorage('conflictStack', this.conflictStackSubject, { scope: 'game' });
+    this.gameStatePersistenceService.bindSubjectToStorage('conflictDiscardPile', this.conflictDiscardPileSubject, {
+      scope: 'game',
+    });
 
     this.gameStatePersistenceService.bindSubjectToStorage('currentConflict', this.currentConflictSubject, {
       scope: 'game',

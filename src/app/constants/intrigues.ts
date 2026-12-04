@@ -79,7 +79,7 @@ export const intrigues: IntrigueCard[] = [
         type: 'loose-troop',
       },
       {
-        type: 'sword',
+        type: 'loose-troop',
       },
       {
         type: 'sword',
@@ -406,7 +406,7 @@ export const intrigues: IntrigueCard[] = [
       },
       {
         type: 'troop-retreat',
-        amount: 2,
+        amount: 3,
       },
     ],
   },
@@ -439,8 +439,19 @@ export const intrigues: IntrigueCard[] = [
     ],
     combatEffects: [
       {
-        type: 'troop-retreat',
-        amount: 3,
+        type: 'sword',
+      },
+      {
+        type: 'sword',
+      },
+      {
+        type: 'sword',
+      },
+      {
+        type: 'helper-trade',
+      },
+      {
+        type: 'shield-choice',
       },
     ],
   },
@@ -591,13 +602,10 @@ export const intrigues: IntrigueCard[] = [
         type: 'helper-trade',
       },
       {
-        type: 'card-draw',
-      },
-      {
-        type: 'signet-ring',
-      },
-      {
         type: 'leader-heal',
+      },
+      {
+        type: 'shield-choice',
       },
     ],
     combatEffects: [

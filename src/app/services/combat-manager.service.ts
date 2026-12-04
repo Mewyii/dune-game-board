@@ -115,9 +115,9 @@ export class CombatManager {
     const combatUnits = this.getPlayerCombatUnits(playerId);
     if (combatUnits) {
       if (combatUnits.shipsInCombat - shipAmount >= 0) {
-        this.destroyPlayerShipsInCombat(playerId, combatUnits.shipsInCombat - shipAmount);
+        this.destroyPlayerShipsInCombat(playerId, shipAmount);
       } else if (combatUnits.shipsInGarrison - shipAmount >= 0) {
-        this.setPlayerShipsInGarrison(playerId, combatUnits.shipsInGarrison - shipAmount);
+        this.setPlayerShipsInGarrison(playerId, shipAmount);
       }
     }
   }
@@ -225,7 +225,7 @@ export class CombatManager {
 
       playerCombatUnits[playerCombatUnitsIndex] = {
         ...combatScore,
-        troopsInCombat: combatScore.troopsInCombat - troopAmount,
+        troopsInCombat: combatScore.troopsInCombat + troopAmount,
       };
     }
 

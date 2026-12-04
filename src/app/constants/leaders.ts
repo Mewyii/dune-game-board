@@ -955,7 +955,7 @@ export const leaders: Leader[] = [
     },
     passiveDescription: {
       en: "Enemy agents don't block board spaces for you.<br><br>All {faction:landsraad} board spaces cost you {resource:solari;amount:2} more.",
-      de: 'Gegnerische Agenten blockieren Felder für dich nicht.<br><br>{faction:landsraad}-Felder kosten dich zusätzlich {resource:solari;amount:2}.',
+      de: 'Gegnerische Agenten blockieren {faction:guild}, {faction:emperor}, {faction:bene} und {faction:fremen}-Felder für dich nicht.<br><br>{faction:landsraad}-Felder kosten dich zusätzlich {resource:solari;amount:2}.',
     },
     signetName: {
       en: 'Extortion',
@@ -997,21 +997,21 @@ export const leaders: Leader[] = [
       de: 'Zwangsrekrutierung',
     },
     passiveDescription: {
-      en: '<b>Reveal turn:</b> You may trash one of your {resource:signet} to gain {resource:troop} or trash 2 {resource:signet} to gain {resource:faction-influence-up-choice}.',
-      de: '<b>Aufdeckzug</b>: Du kannst einen deiner {resource:signet} entsorgen, um {resource:troop} zu erhalten oder 2 {resource:signet} entsorgen, um {resource:faction-influence-up-choice} zu erhalten.',
+      en: '<b>Round start:</b> For each of your {resource:signet}: {resource:solari}<br><br><b>Reveal turn:</b> {resource:signet}{resource:helper-trade}{resource:troop;amount:2} {resource:helper-or} {resource:signet;amount:2}{resource:helper-trade}{resource:troop;amount:3}',
+      de: '<b>Rundenbeginn:</b> Für jedes deiner {resource:signet}: {resource:solari}<br><br><b>Aufdeckzug:</b> {resource:signet}{resource:helper-trade}{resource:troop;amount:2} {resource:helper-or} {resource:signet;amount:2}{resource:helper-trade}{resource:troop;amount:3}',
     },
     signetName: {
       en: 'Labour Camps',
       de: 'Arbeitslager',
     },
     signetDescription: {
-      en: 'Gain {resource:solari}. Put {resource:signet} on a {faction:town} or {faction:spice} board space with one of your agents. If a player puts an agent there, he receivces {resource:solari}.',
-      de: 'Erhalte {resource:solari}. Lege {resource:signet} auf ein {faction:town}- oder {faction:spice}-Feld mit einem deiner Agenten. Wenn ein Spieler dort einen Agenten platziert, erhält er {resource:solari}.',
+      en: '',
+      de: '',
     },
     imageUrl: '/assets/images/leaders/yuna_2.png',
     type: 'new',
-    passiveEffectSize: 'medium',
-    signetEffectSize: 'medium',
+    passiveEffectSize: 'small',
+    signetEffectSize: 'large',
     passiveDescriptionSize: 'medium',
     signetDescriptionSize: 'small',
     startingResources: [
@@ -1024,7 +1024,24 @@ export const leaders: Leader[] = [
       },
     ],
     passiveEffects: [],
-    signetEffects: [],
+    signetEffects: [
+      {
+        type: 'signet',
+      },
+      {
+        type: 'helper-or',
+      },
+      {
+        type: 'faction-influence-down-choice',
+      },
+      {
+        type: 'helper-trade',
+      },
+      {
+        type: 'signet',
+        amount: 2,
+      },
+    ],
   },
   {
     name: {
@@ -1156,16 +1173,16 @@ export const leaders: Leader[] = [
       de: 'Blind und doch Sehend',
     },
     passiveDescription: {
-      en: 'Enemy agents on {faction:town} board spaces do not block your agents.<br><b>Reveal turn</b>: For each of your agents on board spaces controlled by an opponent: {resource:persuasion;amount:1}',
-      de: 'Gegnerische Agenten blockieren {faction:town}-Felder für dich nicht.<br><b>Aufdeckzug</b>: Für jeden deiner Agenten auf Feldern, die ein Gegner kontrolliert: {resource:persuasion;amount:1}',
+      en: 'Enemy agents on {faction:town} board spaces do not block your agents.<br><br><b>Reveal turn</b>: {resource:focus}{resource:helper-or} {resource:loose-troop}{resource:loose-troop}{resource:helper-trade}{resource:persuasion;amount:3} {resource:helper-or} {resource:persuasion;amount:9}{resource:helper-trade}{resource:victory-point}',
+      de: 'Gegnerische Agenten blockieren {faction:town}-Felder für dich nicht.<br><br><b>Aufdeckzug</b>: {resource:focus}{resource:helper-or} {resource:loose-troop}{resource:loose-troop}{resource:helper-trade}{resource:persuasion;amount:3} {resource:helper-or} {resource:persuasion;amount:9}{resource:helper-trade}{resource:victory-point}',
     },
     signetName: {
       en: 'Accusing Prophet',
       de: 'Anklagender Prophet',
     },
     signetDescription: {
-      en: 'If an opponent controls this board space, they must {resource:card-discard}. Otherwise, gain {resource:focus}.',
-      de: 'Wenn ein Gegner dieses Feld kontrolliert, muss er {resource:card-discard}. Erhalte ansonsten {resource:focus}.',
+      en: 'If an opponent controls this board space, they must {resource:card-discard}.',
+      de: 'Wenn ein Gegner dieses Feld kontrolliert, muss er {resource:card-discard}.',
     },
     imageUrl: '/assets/images/leaders/preacher.png',
     type: 'new',
@@ -1178,11 +1195,15 @@ export const leaders: Leader[] = [
         type: 'leader-heal',
         amount: 3,
       },
-      {
-        type: 'water',
-      },
     ],
     passiveEffects: [],
-    signetEffects: [],
+    signetEffects: [
+      {
+        type: 'solari',
+      },
+      {
+        type: 'card-draw',
+      },
+    ],
   },
 ];

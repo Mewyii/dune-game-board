@@ -39,7 +39,7 @@
 }
 
 .leader-house {
-  padding: 2px 18px;
+  padding: 1px 18px;
   color: #878787;
   filter: drop-shadow(0px 0px 5px rgba(0, 0, 0, 0.66));
 }
@@ -106,6 +106,7 @@
   font-size: 12px;
   margin-bottom: 1px;
   margin-left: 4px;
+  filter: drop-shadow(0px 0px 1px rgba(0, 0, 0, 0.5));
 }
 
 .leader-signet-name {
@@ -128,6 +129,7 @@
   color: #e1e1e1;
   white-space: pre-wrap;
   width: 100%;
+  filter: drop-shadow(0px 0px 1px rgba(0, 0, 0, 0.5));
 }
 
 .leader-signet-name {
@@ -138,7 +140,7 @@
 
 .signet-ring {
   height: 15px;
-  filter: drop-shadow(0px 2px 5px rgba(0, 0, 0, 0.5));
+  filter: drop-shadow(0px 2px 5px rgba(0, 0, 0, 0.4));
   margin-top: 1px;
 }
 

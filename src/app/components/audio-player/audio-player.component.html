@@ -23,19 +23,39 @@
       >Autoplay Audio</mat-slide-toggle
     >
     <span class="subtitle">Music</span>
+    <input
+      class="volume-slider"
+      type="range"
+      min="0"
+      max="1"
+      step="0.025"
+      [value]="musicVolume"
+      (input)="onMusicVolumeChange($event)"
+      aria-label="Music volume"
+    />
     <dune-soundcloud-player
       [musicId]="1935683711"
       [type]="'playlists'"
       [autoplay]="autoplayMusic"
-      [volume]="36"
+      [volume]="musicVolume * 40"
       [style.marginBottom]="'12px'"
     ></dune-soundcloud-player>
     <span class="subtitle">Effects</span>
+    <input
+      class="volume-slider"
+      type="range"
+      min="0"
+      max="1"
+      step="0.025"
+      [value]="effectsVolume"
+      (input)="onEffectsVolumeChange($event)"
+      aria-label="Effects volume"
+    />
     <dune-soundcloud-player
       [musicId]="1985154320"
       [type]="'playlists'"
       [autoplay]="autoplayMusic"
-      [volume]="12"
+      [volume]="effectsVolume * 40"
     ></dune-soundcloud-player>
   </div>
 </div>
