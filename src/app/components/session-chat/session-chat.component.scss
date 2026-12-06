@@ -1,0 +1,75 @@
+.chat-board {
+  position: relative;
+  background: rgba(64, 50, 40, 0.8);
+  display: flex;
+  flex-wrap: wrap;
+  max-width: 700px;
+  gap: 32px;
+  justify-content: center;
+  align-items: center;
+  color: #fffcfa;
+  padding: 48px;
+  box-sizing: border-box;
+  border-radius: 5px;
+}
+
+.session-chat {
+  font-family: 'Roboto', 'Verdana';
+  color: rgb(240, 223, 200);
+  background: #1c1c1c;
+  border-radius: 12px;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.chat-messages {
+  height: 90px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.chat-message {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  word-break: break-word;
+}
+
+.chat-time {
+  color: #8c8c8c;
+  font-size: small;
+}
+
+.chat-author {
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.chat-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chat-input {
+  flex: 1;
+}
+
+.chat-input-field {
+  color: rgb(240, 223, 200) !important;
+  caret-color: rgb(240, 223, 200) !important;
+}
+
+.chat-input-field::placeholder {
+  color: rgb(100, 100, 100) !important;
+}
+
+.mat-mdc-icon-button[disabled],
+.mat-mdc-icon-button.mat-mdc-button-disabled {
+  color: rgb(100, 100, 100);
+}

@@ -83,13 +83,13 @@ export class DuneFactionComponent implements OnInit, OnDestroy {
         }));
 
         this.allianceTakenByPlayerId =
-          this.playerScoreManager.playerAlliances.find((x) =>
+          this.playerScoreManager.playersAlliances.find((x) =>
             x.alliances.some((allianceType) => allianceType === factionType),
           )?.playerId ?? 0;
       }
     });
 
-    const playerAlliancesSub = this.playerScoreManager.playerAlliances$.subscribe((playerAlliances) => {
+    const playerAlliancesSub = this.playerScoreManager.playersAlliances$.subscribe((playerAlliances) => {
       const factionType = this.faction.type;
       if (factionType === 'fremen' || factionType === 'bene' || factionType === 'guild' || factionType === 'emperor') {
         this.allianceTakenByPlayerId =

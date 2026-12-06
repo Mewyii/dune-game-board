@@ -124,11 +124,11 @@ final class SessionRepository
         return $statement->fetchAll(PDO::FETCH_KEY_PAIR);
     }
 
-    /** @return array<int, array{playerId: int, deviceId: string, isReady: bool}> */
+    /** @return array<int, array{playerId: int, deviceId: string, isReady: bool, playerName: string}> */
     public function getSeats(string $sessionCode): array
     {
         $statement = $this->database->prepare(
-            'SELECT player_id, device_id, is_ready FROM game_session_seats WHERE session_code = ? ORDER BY player_id'
+            'SELECT player_id, device_id, is_ready, player_name FROM game_session_seats WHERE session_code = ? ORDER BY player_id'
         );
         $statement->execute([$sessionCode]);
         return array_map(
@@ -136,6 +136,7 @@ final class SessionRepository
                 'playerId' => (int) $seat['player_id'],
                 'deviceId' => $seat['device_id'],
                 'isReady' => (bool) $seat['is_ready'],
+                'playerName' => $seat['player_name'],
             ],
             $statement->fetchAll(),
         );
@@ -159,12 +160,62 @@ final class SessionRepository
         return $deviceId === false ? null : $deviceId;
     }
 
-    public function insertSeat(string $sessionCode, int $playerId, string $deviceId): void
+    public function insertSeat(string $sessionCode, int $playerId, string $deviceId, string $playerName): void
     {
         $statement = $this->database->prepare(
-            'INSERT INTO game_session_seats (session_code, player_id, device_id) VALUES (?, ?, ?)'
+            'INSERT INTO game_session_seats (session_code, player_id, device_id, player_name) VALUES (?, ?, ?, ?)'
         );
-        $statement->execute([$sessionCode, $playerId, $deviceId]);
+        $statement->execute([$sessionCode, $playerId, $deviceId, $playerName]);
+    }
+
+    /** @return array{playerId: int, playerName: string}|null */
+    public function findSeatOfDevice(string $sessionCode, string $deviceId): ?array
+    {
+        $statement = $this->database->prepare(
+            'SELECT player_id, player_name FROM game_session_seats WHERE session_code = ? AND device_id = ? LIMIT 1'
+        );
+        $statement->execute([$sessionCode, $deviceId]);
+        $seat = $statement->fetch();
+        if ($seat === false) {
+            return null;
+        }
+        return ['playerId' => (int) $seat['player_id'], 'playerName' => $seat['player_name']];
+    }
+
+    /** Returns the id of the new message. */
+    public function insertChatMessage(
+        string $sessionCode,
+        int $playerId,
+        string $playerName,
+        string $messageText,
+        int $sentAtMs,
+    ): int {
+        $statement = $this->database->prepare(
+            'INSERT INTO game_session_chat_messages (session_code, player_id, player_name, message_text, sent_at_ms)
+             VALUES (?, ?, ?, ?, ?)'
+        );
+        $statement->execute([$sessionCode, $playerId, $playerName, $messageText, $sentAtMs]);
+        return (int) $this->database->lastInsertId();
+    }
+
+    /** @return array<int, array{id: int, playerId: int, playerName: string, text: string, sentAtMs: int}> */
+    public function getChatMessagesAfter(string $sessionCode, int $afterMessageId): array
+    {
+        $statement = $this->database->prepare(
+            'SELECT message_id, player_id, player_name, message_text, sent_at_ms FROM game_session_chat_messages
+             WHERE session_code = ? AND message_id > ? ORDER BY message_id LIMIT 200'
+        );
+        $statement->execute([$sessionCode, $afterMessageId]);
+        return array_map(
+            fn(array $message) => [
+                'id' => (int) $message['message_id'],
+                'playerId' => (int) $message['player_id'],
+                'playerName' => $message['player_name'],
+                'text' => $message['message_text'],
+                'sentAtMs' => (int) $message['sent_at_ms'],
+            ],
+            $statement->fetchAll(),
+        );
     }
 
     public function deleteSeat(string $sessionCode, int $playerId): void

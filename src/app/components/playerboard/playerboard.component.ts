@@ -6,6 +6,7 @@ import { AudioManager } from 'src/app/services/audio-manager.service';
 import { CardsService } from 'src/app/services/cards.service';
 import { GameManager } from 'src/app/services/game-manager.service';
 import { LeadersService } from 'src/app/services/leaders.service';
+import { MultiplayerDialogLauncherService } from 'src/app/services/multiplayer/multiplayer-dialog-launcher.service';
 import { MultiplayerLobbyService } from 'src/app/services/multiplayer/multiplayer-lobby.service';
 import { GameSessionService } from 'src/app/services/persistence/game-session.service';
 import { PlayersService } from 'src/app/services/players.service';
@@ -17,7 +18,6 @@ import { Player } from 'src/app/types/player';
 import { GameSummaryDialogComponent } from '../_common/dialogs/game-summary-dialog/game-summary-dialog.component';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
 import { DialogSettingsComponent } from '../dialog-settings/dialog-settings.component';
-import { MultiplayerDialogComponent } from '../multiplayer-dialog/multiplayer-dialog.component';
 
 @Component({
   selector: 'app-playerboard',
@@ -37,6 +37,7 @@ export class PlayerboardComponent implements OnInit, OnDestroy {
   private audioManager = inject(AudioManager);
   private settingsService = inject(SettingsService);
   private dialog = inject(MatDialog);
+  private multiplayerDialogLauncher = inject(MultiplayerDialogLauncherService);
   private roundService = inject(RoundService);
 
   subscriptions: Subscription[] = [];
@@ -126,7 +127,7 @@ export class PlayerboardComponent implements OnInit, OnDestroy {
   }
 
   onMultiplayerClicked() {
-    this.dialog.open(MultiplayerDialogComponent, { width: '720px' });
+    this.multiplayerDialogLauncher.openMultiplayerDialog();
   }
 
   onBeginPlayClicked() {

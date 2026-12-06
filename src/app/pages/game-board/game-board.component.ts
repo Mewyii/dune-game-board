@@ -2,14 +2,12 @@ import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, OnInit, 
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NgParticlesService } from '@tsparticles/angular';
-import {
-  MultiplayerDialogComponent,
-  MultiplayerDialogData,
-} from 'src/app/components/multiplayer-dialog/multiplayer-dialog.component';
+import { MultiplayerDialogData } from 'src/app/components/multiplayer-dialog/multiplayer-dialog.component';
 import { AppMode } from 'src/app/constants/board-settings';
 import { dust, sand, ships, stars } from 'src/app/services/effects/constants';
 import { spiceGlitter } from 'src/app/services/effects/constants/spice-glitter';
 import { LocationsService } from 'src/app/services/location-manager.service';
+import { MultiplayerDialogLauncherService } from 'src/app/services/multiplayer/multiplayer-dialog-launcher.service';
 import { GameSessionService } from 'src/app/services/persistence/game-session.service';
 import { RoundPhaseType, RoundService } from 'src/app/services/round.service';
 import { SettingsService } from 'src/app/services/settings.service';
@@ -27,6 +25,7 @@ export class GameBoardComponent implements OnInit, AfterViewInit {
   private settingsService = inject(SettingsService);
   private locationsService = inject(LocationsService);
   private roundService = inject(RoundService);
+  private multiplayerDialogLauncher = inject(MultiplayerDialogLauncherService);
   private readonly ngParticlesService = inject(NgParticlesService);
   private activatedRoute = inject(ActivatedRoute);
   private router = inject(Router);
@@ -120,7 +119,7 @@ export class GameBoardComponent implements OnInit, AfterViewInit {
     }
 
     const dialogData: MultiplayerDialogData = { sessionCodeFromInviteLink: sessionCode };
-    this.dialog.open(MultiplayerDialogComponent, { width: '720px', data: dialogData });
+    this.multiplayerDialogLauncher.openMultiplayerDialog(dialogData);
   }
 
   private setZoom(): void {

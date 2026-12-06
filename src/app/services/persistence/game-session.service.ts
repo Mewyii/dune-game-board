@@ -74,6 +74,11 @@ export class GameSessionService {
     return this.getPlayerIdsSeatedOnThisDevice(this.synchronizer.seats).includes(playerId);
   }
 
+  /** Names are chosen by the players and synchronized with their seats. */
+  getSeatPlayerName(playerId: number) {
+    return this.synchronizer.seats.find((sessionSeat) => sessionSeat.playerId === playerId)?.playerName ?? '';
+  }
+
   /** Decisions of unseated players, e.g. AI players, are made by the host. */
   isPlayerDecidedOnThisDevice(playerId: number) {
     if (!this.activeSession) {
@@ -163,10 +168,10 @@ export class GameSessionService {
   }
 
   /** Throws a `SessionApiError` with the code 'seat-taken' if another device already controls the player. */
-  async claimSeat(playerId: number) {
+  async claimSeat(playerId: number, playerName: string) {
     const session = this.getActiveSessionOrThrow();
     try {
-      const seatUpdate = await this.sessionApiClient.claimSeat(session.sessionCode, this.deviceId, playerId);
+      const seatUpdate = await this.sessionApiClient.claimSeat(session.sessionCode, this.deviceId, playerId, playerName);
       this.synchronizer.updateSeats(seatUpdate.seats);
     } catch (error) {
       this.updateSeatsFromErrorResponse(error);

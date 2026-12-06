@@ -9,6 +9,8 @@ export interface LobbySlot {
   occupant: LobbySlotOccupant;
   isHostSeat: boolean;
   isReady: boolean;
+  /** Empty if the occupant hasn't chosen a name. */
+  playerName: string;
 }
 
 export interface LobbyDevices {
@@ -29,6 +31,7 @@ export function createLobbySlots(players: Player[], seats: SessionSeat[], device
       occupant,
       isHostSeat,
       isReady: isSlotReady(occupant, seat, isHostSeat),
+      playerName: seat?.playerName ?? '',
     };
   });
 }

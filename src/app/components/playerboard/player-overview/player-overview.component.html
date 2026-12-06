@@ -5,6 +5,9 @@
       [style.color]="player.color"
     >
       <span [style.color]="'white'"> {{ gameManager.startingPlayerId === player.id ? '- ' : '' }}</span>
+      @if (seatPlayerName) {
+        <div class="seat-player-name">{{ seatPlayerName }}</div>
+      }
       {{ playerLeaderName }}
     </div>
   </div>

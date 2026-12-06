@@ -32,7 +32,22 @@ CREATE TABLE IF NOT EXISTS game_session_seats (
   device_id VARCHAR(64) NOT NULL,
   -- Joined players confirm in the lobby that they are ready before the host can start the game.
   is_ready TINYINT(1) NOT NULL DEFAULT 0,
+  -- Name the player chose on this device. Shown to all players of the session.
+  player_name VARCHAR(20) NOT NULL DEFAULT '',
   PRIMARY KEY (session_code, player_id),
   CONSTRAINT fk_game_session_seats_session FOREIGN KEY (session_code)
+    REFERENCES game_sessions (session_code) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS game_session_chat_messages (
+  message_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  session_code CHAR(6) NOT NULL,
+  player_id TINYINT UNSIGNED NOT NULL,
+  player_name VARCHAR(20) NOT NULL DEFAULT '',
+  message_text VARCHAR(100) NOT NULL,
+  -- Unix time in milliseconds, so clients can show the local time of the sender.
+  sent_at_ms BIGINT UNSIGNED NOT NULL,
+  PRIMARY KEY (message_id),
+  KEY idx_game_session_chat_messages_session (session_code, message_id),
+  CONSTRAINT fk_game_session_chat_messages_session FOREIGN KEY (session_code)
     REFERENCES game_sessions (session_code) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

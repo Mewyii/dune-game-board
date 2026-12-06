@@ -1,11 +1,36 @@
 <h1 mat-dialog-title>{{ t.translate('multiplayerDialogTitle') }}</h1>
 <div mat-dialog-content>
   @if (!activeSession) {
+    <div class="section player-name-row">
+      <div>
+        <div class="session-code-label">{{ t.translate('playerNameDialogLabel') }}</div>
+        <div class="player-name-container">
+          <div class="player-name-value">{{ playerName || '-' }}</div>
+          <button
+            mat-mini-fab
+            color="accent"
+            (click)="onEditPlayerNameClicked()"
+            [disabled]="isRequestRunning"
+            [matTooltip]="t.translate('multiplayerEditPlayerName')"
+          >
+            <mat-icon>edit</mat-icon>
+          </button>
+        </div>
+      </div>
+    </div>
     <div class="section">
-      <div class="section-heading font-medieval">{{ t.translate('multiplayerCreateSessionHeading') }}</div>
-      <p>{{ t.translate('multiplayerCreateSessionText') }}</p>
-      <button mat-flat-button color="accent" (click)="onCreateSessionClicked()" [disabled]="isRequestRunning">
-        {{ t.translate('multiplayerCreateSessionButton') }}
+      <div class="section-heading font-medieval">
+        <span>{{ t.translate('multiplayerCreateSessionHeading') }}</span>
+        <div [matTooltip]="t.translate('multiplayerCreateSessionText')"><mat-icon>help_outline</mat-icon></div>
+      </div>
+      <button
+        mat-mini-fab
+        color="accent"
+        (click)="onCreateSessionClicked()"
+        [disabled]="isRequestRunning"
+        [matTooltip]="t.translate('multiplayerCreateSessionButton')"
+      >
+        <mat-icon>home</mat-icon>
       </button>
     </div>
     <div class="section">
@@ -23,12 +48,13 @@
           />
         </mat-form-field>
         <button
-          mat-flat-button
+          mat-mini-fab
           color="accent"
           (click)="onJoinSessionClicked()"
           [disabled]="isRequestRunning || sessionCodeInput.trim().length !== 6"
+          [matTooltip]="t.translate('multiplayerJoinSessionButton')"
         >
-          {{ t.translate('multiplayerJoinSessionButton') }}
+          <mat-icon>login</mat-icon>
         </button>
       </div>
     </div>
@@ -44,11 +70,23 @@
         (click)="onCopyInviteLinkClicked()"
         [matTooltip]="t.translate(isInviteLinkCopied ? 'multiplayerInviteLinkCopied' : 'multiplayerCopyInviteLink')"
       >
-        <mat-icon>{{ isInviteLinkCopied ? 'done' : 'link' }}</mat-icon>
+        <mat-icon>{{ isInviteLinkCopied ? 'done' : 'content_copy' }}</mat-icon>
       </button>
-      <div class="sync-status" [class.has-problem]="syncStatus === 'connection-error' || syncStatus === 'session-not-found'">
-        {{ syncStatusText }}
-      </div>
+      <div
+        class="sync-status"
+        [class.has-problem]="syncStatus === 'connection-error' || syncStatus === 'session-not-found'"
+        [matTooltip]="syncStatusText"
+      ></div>
+      @if (activeSession) {
+        <button
+          mat-mini-fab
+          (click)="onLeaveSessionClicked()"
+          [disabled]="isRequestRunning"
+          [matTooltip]="t.translate('multiplayerLeaveSession')"
+        >
+          <mat-icon>logout</mat-icon>
+        </button>
+      }
     </div>
 
     <div class="section">
@@ -56,7 +94,7 @@
       @for (slot of lobbySlots; track slot.playerId) {
         <div class="slot">
           <div class="slot-color" [style.background-color]="slot.color"></div>
-          <div class="slot-name">{{ t.translate('multiplayerSlotPlayer', false, slot.playerId) }}</div>
+          <div class="slot-name">{{ getSlotTitle(slot) }}</div>
           <div class="slot-occupant">{{ getSlotOccupantText(slot) }}</div>
 
           <div class="slot-actions">
@@ -70,8 +108,13 @@
               </mat-slide-toggle>
             }
             @if (slot.occupant === 'free') {
-              <button mat-stroked-button (click)="onClaimSeatClicked(slot.playerId)" [disabled]="isRequestRunning">
-                {{ t.translate('multiplayerTakeSeat') }}
+              <button
+                mat-mini-fab
+                (click)="onClaimSeatClicked(slot.playerId)"
+                [disabled]="isRequestRunning"
+                [matTooltip]="t.translate('multiplayerTakeSeat')"
+              >
+                <mat-icon>bookmark_border</mat-icon>
               </button>
             }
             @if (canChangeReadyState(slot)) {
@@ -106,18 +149,21 @@
 
       @if (isHost && isLobbyOpen) {
         <div class="slot-management">
-          <button mat-stroked-button (click)="onAddPlayerSlotClicked(false)" [disabled]="lobbySlots.length >= maxPlayers">
-            <mat-icon>person_add</mat-icon> {{ t.translate('multiplayerAddOpenSlot') }}
-          </button>
-          <button mat-stroked-button (click)="onAddPlayerSlotClicked(true)" [disabled]="lobbySlots.length >= maxPlayers">
-            <mat-icon>smart_toy</mat-icon> {{ t.translate('multiplayerAddAISlot') }}
+          <button
+            mat-mini-fab
+            (click)="onAddPlayerSlotClicked(false)"
+            [disabled]="lobbySlots.length >= maxPlayers"
+            [matTooltip]="t.translate('multiplayerAddOpenSlot')"
+          >
+            <mat-icon>person_add</mat-icon>
           </button>
           <button
-            mat-stroked-button
+            mat-mini-fab
             (click)="onRemoveLastPlayerSlotClicked()"
             [disabled]="lobbySlots.length === 0 || isRequestRunning"
+            [matTooltip]="t.translate('multiplayerRemoveLastSlot')"
           >
-            <mat-icon>remove</mat-icon> {{ t.translate('multiplayerRemoveLastSlot') }}
+            <mat-icon>remove</mat-icon>
           </button>
         </div>
       }
@@ -126,14 +172,7 @@
     <div class="lobby-footer">
       @if (!isLobbyOpen) {
         <span>{{ t.translate('multiplayerGameRunning') }}</span>
-      } @else if (isHost) {
-        <button mat-flat-button color="accent" (click)="onStartGameClicked()" [disabled]="!canStartGame">
-          {{ t.translate('multiplayerStartGame') }}
-        </button>
-        @if (!canStartGame) {
-          <span>{{ t.translate('multiplayerWaitingForPlayers') }}</span>
-        }
-      } @else {
+      } @else if (!isHost) {
         <span>{{ t.translate('multiplayerWaitingForHost') }}</span>
       }
     </div>
@@ -144,12 +183,18 @@
   }
 </div>
 <div mat-dialog-actions>
-  @if (activeSession) {
-    <button mat-stroked-button (click)="onLeaveSessionClicked()" [disabled]="isRequestRunning">
-      {{ t.translate('multiplayerLeaveSession') }}
+  @if (activeSession && isLobbyOpen && isHost) {
+    <button
+      mat-mini-fab
+      color="accent"
+      (click)="onStartGameClicked()"
+      [disabled]="!canStartGame"
+      [disabledInteractive]="!canStartGame"
+      [matTooltip]="!canStartGame ? t.translate('multiplayerWaitingForPlayers') : t.translate('multiplayerStartGame')"
+    >
+      <mat-icon>play_arrow</mat-icon>
     </button>
   }
-  <span class="spacer"></span>
   <button mat-mini-fab color="accent" (click)="onCloseClicked()">
     <mat-icon>close</mat-icon>
   </button>

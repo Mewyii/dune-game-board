@@ -7,6 +7,8 @@ export interface SessionSeat {
   playerId: number;
   deviceId: string;
   isReady: boolean;
+  /** Empty for seats without a chosen name. */
+  playerName: string;
 }
 
 export interface CreatedSession {
@@ -32,6 +34,14 @@ export interface SessionChanges {
 export interface SeatUpdate {
   revision: number;
   seats: SessionSeat[];
+}
+
+export interface SessionChatMessage {
+  id: number;
+  playerId: number;
+  playerName: string;
+  text: string;
+  sentAtMs: number;
 }
 
 export type StateUpdateResult =
@@ -108,8 +118,8 @@ export class SessionApiClient {
     }
   }
 
-  async claimSeat(sessionCode: string, deviceId: string, playerId: number) {
-    return this.post<SeatUpdate>('claim-seat.php', { sessionCode, deviceId, playerId });
+  async claimSeat(sessionCode: string, deviceId: string, playerId: number, playerName: string) {
+    return this.post<SeatUpdate>('claim-seat.php', { sessionCode, deviceId, playerId, playerName });
   }
 
   async releaseSeat(sessionCode: string, deviceId: string, playerId: number) {
@@ -118,6 +128,23 @@ export class SessionApiClient {
 
   async setSeatReady(sessionCode: string, deviceId: string, playerId: number, isReady: boolean) {
     return this.post<SeatUpdate>('set-seat-ready.php', { sessionCode, deviceId, playerId, isReady });
+  }
+
+  async getChatMessages(sessionCode: string, afterMessageId: number) {
+    const query = new URLSearchParams({ sessionCode, afterMessageId: String(afterMessageId) });
+    const { messages } = await this.request<{ messages: SessionChatMessage[] }>(`get-chat-messages.php?${query}`, {
+      method: 'GET',
+    });
+    return messages;
+  }
+
+  async sendChatMessage(sessionCode: string, deviceId: string, message: string) {
+    const { message: sentMessage } = await this.post<{ message: SessionChatMessage }>('send-chat-message.php', {
+      sessionCode,
+      deviceId,
+      message,
+    });
+    return sentMessage;
   }
 
   private post<TResponse>(endpoint: string, body: object) {

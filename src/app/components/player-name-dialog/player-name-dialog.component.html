@@ -1,0 +1,16 @@
+<h1 mat-dialog-title>{{ t.translate('playerNameDialogTitle') }}</h1>
+<div mat-dialog-content>
+  <p>{{ t.translate('playerNameDialogText') }}</p>
+  <mat-form-field appearance="outline" class="name-field">
+    <mat-label>{{ t.translate('playerNameDialogLabel') }}</mat-label>
+    <input matInput [(ngModel)]="playerNameInput" [maxlength]="maxLength" (keydown.enter)="confirm()" />
+  </mat-form-field>
+</div>
+<div mat-dialog-actions>
+  <button mat-mini-fab [color]="'accent'" (click)="dialogRef.close()">
+    <mat-icon>close</mat-icon>
+  </button>
+  <button mat-mini-fab [color]="'accent'" [disabled]="!isNameValid" (click)="confirm()">
+    <mat-icon>done</mat-icon>
+  </button>
+</div>

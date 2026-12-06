@@ -42,21 +42,27 @@ export class PlayerScoreManager {
   private playerScoresSubject = new BehaviorSubject<PlayerScore[]>([]);
   playerScores$ = this.playerScoresSubject.asObservable();
 
-  private playerAlliancesSubject = new BehaviorSubject<PlayerAlliances[]>([]);
-  playerAlliances$ = this.playerAlliancesSubject.asObservable();
+  private playersAlliancesSubject = new BehaviorSubject<PlayerAlliances[]>([]);
+  playersAlliances$ = this.playersAlliancesSubject.asObservable();
 
   constructor() {
     this.gameStatePersistenceService.bindSubjectToStorage('playersScores', this.playerScoresSubject, { scope: 'game' });
 
-    this.gameStatePersistenceService.bindSubjectToStorage('playerAlliances', this.playerAlliancesSubject, { scope: 'game' });
+    this.gameStatePersistenceService.bindSubjectToStorage('playerAlliances', this.playersAlliancesSubject, {
+      scope: 'game',
+    });
   }
 
   get playerScores() {
     return cloneDeep(this.playerScoresSubject.value);
   }
 
-  get playerAlliances() {
-    return cloneDeep(this.playerAlliancesSubject.value);
+  get playersAlliances() {
+    return cloneDeep(this.playersAlliancesSubject.value);
+  }
+
+  getPlayerAlliances(playerId: number) {
+    return cloneDeep(this.playersAlliancesSubject.value.find((x) => x.playerId === playerId));
   }
 
   getPlayerScore(playerId: number) {
@@ -84,7 +90,7 @@ export class PlayerScoreManager {
   }
 
   resetPlayerAlliances() {
-    this.playerAlliancesSubject.next([]);
+    this.playersAlliancesSubject.next([]);
   }
 
   addFactionScore(playerId: number, actionType: ActionType, score: number, roundNumber: number) {
@@ -215,8 +221,8 @@ export class PlayerScoreManager {
   }
 
   addAllianceToPlayer(playerId: number, factionType: PlayerFactionScoreType, roundNumber: number) {
-    const playerAlliances = this.playerAlliances;
-    const playerIndex = this.playerAlliances.findIndex((x) => x.playerId === playerId);
+    const playerAlliances = this.playersAlliances;
+    const playerIndex = this.playersAlliances.findIndex((x) => x.playerId === playerId);
     if (playerIndex > -1) {
       playerAlliances[playerIndex] = {
         ...playerAlliances[playerIndex],
@@ -226,22 +232,22 @@ export class PlayerScoreManager {
       playerAlliances.push({ playerId, alliances: [factionType] });
     }
 
-    this.playerAlliancesSubject.next(playerAlliances);
+    this.playersAlliancesSubject.next(playerAlliances);
 
     this.addPlayerScore(playerId, 'victoryPoints', 1, roundNumber);
     this.loggingService.logPlayerGainedVictoryPoint(playerId, roundNumber, 'Alliance');
   }
 
   removeAllianceFromPlayer(playerId: number, factionType: PlayerFactionScoreType, roundNumber: number) {
-    const playerAlliances = this.playerAlliances;
-    const playerIndex = this.playerAlliances.findIndex((x) => x.playerId === playerId);
+    const playerAlliances = this.playersAlliances;
+    const playerIndex = this.playersAlliances.findIndex((x) => x.playerId === playerId);
     if (playerIndex > -1) {
       playerAlliances[playerIndex] = {
         ...playerAlliances[playerIndex],
         alliances: playerAlliances[playerIndex].alliances.filter((x) => x !== factionType),
       };
 
-      this.playerAlliancesSubject.next(playerAlliances);
+      this.playersAlliancesSubject.next(playerAlliances);
 
       this.removePlayerScore(playerId, 'victoryPoints', 1, roundNumber);
       this.loggingService.logPlayerLostVictoryPoint(playerId, roundNumber, 'Alliance');
@@ -254,7 +260,7 @@ export class PlayerScoreManager {
     score: number,
     roundNumber: number,
   ) {
-    const playerWithAlliance = this.playerAlliances.find((x) =>
+    const playerWithAlliance = this.playersAlliances.find((x) =>
       x.alliances.some((allianceType) => allianceType === factionType),
     );
     if (playerWithAlliance) {

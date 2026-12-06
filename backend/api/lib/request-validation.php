@@ -21,6 +21,24 @@ function readDeviceId(mixed $value): string
     return $value;
 }
 
+function readPlayerName(mixed $value): string
+{
+    $playerName = is_string($value) ? trim($value) : '';
+    if (!preg_match('/^.{1,20}$/u', $playerName)) {
+        throw new HttpError(400, 'invalid-player-name');
+    }
+    return $playerName;
+}
+
+function readChatMessageText(mixed $value): string
+{
+    $messageText = is_string($value) ? trim($value) : '';
+    if (!preg_match('/^[^\r\n]{1,100}$/u', $messageText)) {
+        throw new HttpError(400, 'invalid-chat-message');
+    }
+    return $messageText;
+}
+
 function readAppVersion(mixed $value): string
 {
     if (!is_string($value) || !preg_match('/^[0-9.]{1,16}$/', $value)) {

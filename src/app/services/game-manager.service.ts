@@ -877,8 +877,8 @@ export class GameManager {
       if (playerLocation && takeOverFromEnemy) {
         const location = this.boardSpacesService.getBoardSpace(locationId);
         const troopTakeOverCosts = playerLocation.isShielded
-          ? this.settingsService.getOwnedLocationDefendingTroops()
-          : this.settingsService.getShieldedLocationDefendingTroops();
+          ? this.settingsService.getShieldedLocationDefendingTroops()
+          : this.settingsService.getOwnedLocationDefendingTroops();
 
         const effectiveTakeOverTroopCosts = getModifiedLocationTakeoverTroopCosts(
           troopTakeOverCosts,

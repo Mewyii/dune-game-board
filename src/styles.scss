@@ -58,6 +58,13 @@ h5 {
   color: #eacaa6;
 }
 
+html {
+  --mat-form-field-outlined-focus-outline-color: rgba(255, 136, 0, 0.847);
+  --mat-form-field-outlined-focus-label-text-color: rgba(255, 136, 0, 0.847);
+  --mat-form-field-focus-select-arrow-color: rgba(255, 136, 0, 0.847);
+  --mat-select-focused-arrow-color: rgba(255, 136, 0, 0.847);
+}
+
 .mat-mdc-fab.mat-accent:not(:disabled),
 .mat-mdc-mini-fab.mat-accent:not(:disabled),
 .mat-mdc-raised-button.mat-accent:not(:disabled),
@@ -88,8 +95,14 @@ h5 {
   background-color: #cdb59e !important;
 }
 
-.mdc-fab,
-.mdc-fab:hover {
+.mat-mdc-unelevated-button[disabled],
+.mat-mdc-unelevated-button.mat-mdc-button-disabled {
+  cursor:
+    url('assets/images/cursors/auto.png') 6 6,
+    auto !important;
+}
+
+button:hover {
   cursor:
     url('/assets/images/cursors/pointer.png') 6 6,
     pointer !important;

@@ -19,6 +19,15 @@ describe('lobby slots', () => {
     expect(slots.map((slot) => slot.isHostSeat)).toEqual([true, false, false, false]);
   });
 
+  it('shows the name chosen by the occupant of a seat', () => {
+    const players = [createPlayer(1), createPlayer(2)];
+    const seats = [createSeat(1, devices.hostDeviceId)];
+
+    const slots = createLobbySlots(players, seats, devices);
+
+    expect(slots.map((slot) => slot.playerName)).toEqual(['Player 1', '']);
+  });
+
   it('allows starting when every human slot is taken and all joined players are ready', () => {
     const players = [createPlayer(1), createPlayer(2), createPlayer(3, true)];
     const seats = [createSeat(1, devices.hostDeviceId), createSeat(2, joinedPlayerDeviceId, true)];
@@ -57,5 +66,5 @@ function createPlayer(id: number, isAI = false): Player {
 }
 
 function createSeat(playerId: number, deviceId: string, isReady = false): SessionSeat {
-  return { playerId, deviceId, isReady };
+  return { playerId, deviceId, isReady, playerName: `Player ${playerId}` };
 }

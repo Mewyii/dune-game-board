@@ -92,6 +92,22 @@ export const imperiumCardsGameAdjustments: ImperiumCardsGameAdjustments[] = [
     },
   },
   {
+    id: 'Water of Life',
+    aiAgentEvaluation: (player, gameState) =>
+      (gameState.imperiumDeckCards.some((x) => x.name.en === 'Water of Life') ? 6 : 0) +
+      1 * gameState.playerFactionFriendships.filter((x) => x === 'bene' || x === 'fremen').length,
+    customAgentFunction: (player, gameState, game, gameElement) => {
+      if (!gameState.playerFactionAlliances.some((x) => x === 'bene' || x === 'fremen')) {
+        return;
+      }
+
+      if (gameElement.type === 'imperium-card') {
+        game.addRewardToPlayer(player.id, { type: 'victory-point' });
+        game.trashImperiumCard(player.id, gameElement.object, 'hand');
+      }
+    },
+  },
+  {
     id: 'Provoked Hostilities',
     aiAgentEvaluation: (player, gameState) => 3,
     customAgentFunction: (player, gameState, game) => {

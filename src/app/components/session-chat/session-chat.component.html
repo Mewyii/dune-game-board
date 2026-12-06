@@ -1,0 +1,40 @@
+@if (isSessionActive) {
+  <div class="chat-board">
+    <div class="session-chat">
+      <div #messageList class="chat-messages">
+        @for (message of messages; track message.id) {
+          <div class="chat-message">
+            <span class="chat-time">{{ message.sentAtMs | date: 'HH:mm' }}</span>
+            <span class="chat-author" [style.color]="playersService.getPlayerColor(message.playerId)">
+              {{ getAuthorName(message) }}:
+            </span>
+            <span class="chat-text">{{ message.text }}</span>
+          </div>
+        }
+      </div>
+      <div class="chat-input-row">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="chat-input">
+          <input
+            matInput
+            autocomplete="off"
+            class="chat-input-field"
+            [placeholder]="inputPlaceholder"
+            [maxlength]="maxMessageLength"
+            [disabled]="!canWriteMessages"
+            [(ngModel)]="messageInput"
+            (keydown.enter)="onSendClicked()"
+          />
+        </mat-form-field>
+        <button
+          mat-icon-button
+          color="accent"
+          [disabled]="!canWriteMessages || messageInput.trim().length === 0"
+          [matTooltip]="t.translate('sessionChatSendTooltip')"
+          (click)="onSendClicked()"
+        >
+          <mat-icon>send</mat-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+}

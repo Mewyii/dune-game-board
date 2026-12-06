@@ -1,4 +1,4 @@
-import { NgModule, isDevMode } from '@angular/core';
+import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 
 import { DragDropModule } from '@angular/cdk/drag-drop';
@@ -32,7 +32,6 @@ import { TechboardComponent } from './components/techboard/techboard.component';
 
 import { ReactiveFormsModule } from '@angular/forms';
 import { MatTabsModule } from '@angular/material/tabs';
-import { ServiceWorkerModule } from '@angular/service-worker';
 import { NgxParticlesModule } from '@tsparticles/angular';
 import { AllianceTokenComponent } from './components/_common/alliance-token/alliance-token.component';
 import { ConflictCardComponent } from './components/_common/conflict-card/conflict-card.component';
@@ -41,10 +40,10 @@ import { BoardSpaceSelectorDialogComponent } from './components/_common/dialogs/
 import { CombatUnitsSelectorDialogComponent } from './components/_common/dialogs/combat-units-selector-dialog/combat-units-selector-dialog.component';
 import { ConflictsPreviewDialogComponent } from './components/_common/dialogs/conflicts-preview-dialog/conflicts-preview-dialog.component';
 import { FactionSelectorDialogComponent } from './components/_common/dialogs/faction-selector-dialog/faction-selector-dialog.component';
-import { LeaderSelectionDialogComponent } from './components/_common/dialogs/leader-selection-dialog/leader-selection-dialog.component';
 import { GameSummaryDialogComponent } from './components/_common/dialogs/game-summary-dialog/game-summary-dialog.component';
 import { ImperiumCardsPreviewDialogComponent } from './components/_common/dialogs/imperium-cards-preview-dialog/imperium-cards-preview-dialog.component';
 import { IntriguesPreviewDialogComponent } from './components/_common/dialogs/intrigues-preview-dialog/intrigues-preview-dialog.component';
+import { LeaderSelectionDialogComponent } from './components/_common/dialogs/leader-selection-dialog/leader-selection-dialog.component';
 import { TechTileSelectorDialogComponent } from './components/_common/dialogs/tech-tile-selector-dialog/tech-tile-selector-dialog.component';
 import { HighlightingComponent } from './components/_common/effects/highlighting/highlighting.component';
 import { EventCardComponent } from './components/_common/event-card/event-card.component';
@@ -64,6 +63,7 @@ import { ConflictsComponent } from './components/conflicts/conflicts.component';
 import { DialogSettingsComponent } from './components/dialog-settings/dialog-settings.component';
 import { DuneVersionUpdaterComponent } from './components/dune-version-updater/dune-version-updater.component';
 import { GameLogComponent } from './components/game-log/game-log.component';
+import { SessionChatComponent } from './components/session-chat/session-chat.component';
 import { ImmediateEffectsComponent } from './components/immediate-effects/immediate-effects.component';
 import { ImperiumRowComponent } from './components/imperium-row/imperium-row.component';
 import { IntrigueboardComponent } from './components/intrigueboard/intrigueboard.component';
@@ -75,6 +75,7 @@ import { MultiplayerDialogComponent } from './components/multiplayer-dialog/mult
 import { NavigationBarComponent } from './components/navigation-bar/navigation-bar.component';
 import { NotificationComponent } from './components/notification/notification.component';
 import { PlayerHandComponent } from './components/player-hand/player-hand.component';
+import { PlayerNameDialogComponent } from './components/player-name-dialog/player-name-dialog.component';
 import { PlayerEffectConversionComponent } from './components/player-reward-choices/player-effect-conversion/player-effect-conversion.component';
 import { PlayerRewardChoicesComponent } from './components/player-reward-choices/player-reward-choices.component';
 import { PlayerOverviewComponent } from './components/playerboard/player-overview/player-overview.component';
@@ -86,6 +87,8 @@ import { AboutComponent } from './pages/about/about.component';
 import { DialogCardEditorComponent } from './pages/card-configurator/dialog-card-editor/dialog-card-editor.component';
 import { EffectSelectorComponent } from './pages/card-configurator/effect-selector/effect-selector.component';
 import { ImperiumCardConfiguratorComponent } from './pages/card-configurator/imperium-card-configurator.component';
+import { ConflictConfiguratorComponent } from './pages/conflict-configurator/conflict-configurator.component';
+import { DialogConflictEditorComponent } from './pages/conflict-configurator/dialog-conflict-editor/dialog-conflict-editor.component';
 import { DialogEventEditorComponent } from './pages/event-configurator/dialog-event-editor/dialog-event-editor.component';
 import { EventConfiguratorComponent } from './pages/event-configurator/event-configurator.component';
 import { EventEditorComponent } from './pages/event-configurator/event-editor/event-editor.component';
@@ -99,8 +102,6 @@ import { LeaderConfiguratorComponent } from './pages/leader-configurator/leader-
 import { LeaderEditorComponent } from './pages/leader-configurator/leader-editor/leader-editor.component';
 import { DialogPlotEditorComponent } from './pages/plot-configurator/dialog-plot-editor/dialog-plot-editor.component';
 import { PlotConfiguratorComponent } from './pages/plot-configurator/plot-configurator.component';
-import { ConflictConfiguratorComponent } from './pages/conflict-configurator/conflict-configurator.component';
-import { DialogConflictEditorComponent } from './pages/conflict-configurator/dialog-conflict-editor/dialog-conflict-editor.component';
 import { PlotEditorComponent } from './pages/plot-configurator/plot-editor/plot-editor.component';
 import { StartingCardConfiguratorComponent } from './pages/starting-card-configurator/starting-card-configurator.component';
 import { DialogTechTileEditorComponent } from './pages/tech-tile-configurator/dialog-tech-tile-editor/dialog-tech-tile-editor.component';
@@ -125,6 +126,7 @@ import { SafeUrlPipe } from './pipes/safe-url';
     PlayerboardComponent,
     PlayerOverviewComponent,
     MultiplayerDialogComponent,
+    PlayerNameDialogComponent,
     TechboardComponent,
     IntrigueboardComponent,
     ConflictboardComponent,
@@ -196,6 +198,7 @@ import { SafeUrlPipe } from './pipes/safe-url';
     PlotEditorComponent,
     DialogPlotEditorComponent,
     GameLogComponent,
+    SessionChatComponent,
     AdditionalPlayerActionsDialogComponent,
     DuneVersionUpdaterComponent,
     PlayerEffectConversionComponent,
@@ -225,12 +228,6 @@ import { SafeUrlPipe } from './pipes/safe-url';
     MatSelectModule,
     MatTooltipModule,
     MatTabsModule,
-    ServiceWorkerModule.register('ngsw-worker.js', {
-      enabled: !isDevMode(),
-      // Register the ServiceWorker as soon as the application is stable
-      // or after 30 seconds (whichever comes first).
-      registrationStrategy: 'registerWhenStable:30000',
-    }),
   ],
   providers: [],
   bootstrap: [AppComponent],

@@ -32,6 +32,7 @@ export class PlayerOverviewComponent implements OnInit, OnDestroy {
   @Input() player!: Player;
 
   public playerLeaderName: string | undefined;
+  public seatPlayerName = '';
   public playerDeckCards: number | undefined;
   public playerDiscardPileCards: number | undefined;
   public playerHandCards: number | undefined;
@@ -81,7 +82,12 @@ export class PlayerOverviewComponent implements OnInit, OnDestroy {
     this.subscriptions.push(intrigueSub);
     this.subscriptions.push(resourceSub);
     this.subscriptions.push(agentSub);
+    const seatSub = this.gameSessionService.seats$.subscribe(() => {
+      this.seatPlayerName = this.gameSessionService.getSeatPlayerName(this.player.id);
+    });
+
     this.subscriptions.push(leaderSub);
+    this.subscriptions.push(seatSub);
   }
 
   ngOnDestroy(): void {

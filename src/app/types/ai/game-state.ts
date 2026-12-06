@@ -17,7 +17,7 @@ import { Resources } from 'src/app/services/player-resources.service';
 import { PlayerFactionScoreType, PlayerScore } from 'src/app/services/player-score-manager.service';
 import { RoundPhaseType } from 'src/app/services/round.service';
 import { TechTileDeckCard } from 'src/app/services/tech-tiles.service';
-import { ActionField, ActionType, ActiveFactionType, DuneLocation, EffectRewardType } from 'src/app/types';
+import { ActionField, ActionType, ActiveFactionType, DuneLocation, EffectRewardType, FactionType } from 'src/app/types';
 import { Conflict } from 'src/app/types/conflict';
 import { IntrigueDeckCard, PlayerIntrigueStack } from 'src/app/types/intrigue';
 import { Player } from 'src/app/types/player';
@@ -60,6 +60,7 @@ export type GameState = Readonly<{
   imperiumRowCards: (ImperiumRowCard | ImperiumRowPlot)[];
   imperiumDeckCards: (ImperiumDeckCard | ImperiumDeckPlot)[];
   playerFactionFriendships: PlayerFactionScoreType[];
+  playerFactionAlliances: FactionType[];
   playerFieldUnlocksForFactions: ActiveFactionType[];
   playerFieldUnlocksForIds: string[];
   playerEnemyFieldTypeAcessTroughCards: ActionType[];

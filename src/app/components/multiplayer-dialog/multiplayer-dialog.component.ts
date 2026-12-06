@@ -1,16 +1,18 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatSlideToggleChange } from '@angular/material/slide-toggle';
 import { Subscription } from 'rxjs';
 import { appVersion } from 'src/app/constants/version';
 import { LocaleType } from 'src/app/locales';
 import { LobbySlot } from 'src/app/services/multiplayer/lobby-slots';
 import { MultiplayerLobbyService } from 'src/app/services/multiplayer/multiplayer-lobby.service';
+import { MultiplayerPlayerNameService } from 'src/app/services/multiplayer/multiplayer-player-name.service';
 import { SessionSyncStatus } from 'src/app/services/persistence/game-session-synchronizer.service';
 import { ActiveGameSession, GameSessionService } from 'src/app/services/persistence/game-session.service';
 import { SessionApiError } from 'src/app/services/persistence/session-api.client';
 import { SettingsService } from 'src/app/services/settings.service';
 import { TranslateService } from 'src/app/services/translate-service';
+import { PlayerNameDialogComponent, PlayerNameDialogData } from '../player-name-dialog/player-name-dialog.component';
 
 export interface MultiplayerDialogData {
   sessionCodeFromInviteLink?: string;
@@ -36,6 +38,9 @@ export class MultiplayerDialogComponent implements OnInit, OnDestroy {
   private data = inject<MultiplayerDialogData | null>(MAT_DIALOG_DATA, { optional: true });
   private gameSessionService = inject(GameSessionService);
   private lobbyService = inject(MultiplayerLobbyService);
+  private playerNameService = inject(MultiplayerPlayerNameService);
+  private dialog = inject(MatDialog);
+  playerName = this.playerNameService.getPlayerName();
   private settingsService = inject(SettingsService);
 
   activeSession: ActiveGameSession | undefined;
@@ -77,6 +82,13 @@ export class MultiplayerDialogComponent implements OnInit, OnDestroy {
     return this.t.translate(syncStatusTexts[this.syncStatus]);
   }
 
+  getSlotTitle(slot: LobbySlot) {
+    if (slot.playerName) {
+      return slot.playerName;
+    }
+    return this.t.translate('multiplayerSlotPlayer', false, slot.playerId);
+  }
+
   getSlotOccupantText(slot: LobbySlot) {
     switch (slot.occupant) {
       case 'ai':
@@ -103,6 +115,18 @@ export class MultiplayerDialogComponent implements OnInit, OnDestroy {
     return this.isHost && this.isLobbyOpen && (slot.occupant === 'ai' || slot.occupant === 'free');
   }
 
+  onEditPlayerNameClicked() {
+    const dialogData: PlayerNameDialogData = { playerName: this.playerName };
+    const nameDialogRef = this.dialog.open(PlayerNameDialogComponent, { width: '420px', data: dialogData });
+    nameDialogRef.afterClosed().subscribe((newPlayerName: string | undefined) => {
+      if (!newPlayerName) {
+        return;
+      }
+      this.playerNameService.setPlayerName(newPlayerName);
+      this.playerName = this.playerNameService.getPlayerName();
+    });
+  }
+
   onCreateSessionClicked() {
     void this.runSessionRequest(() => this.gameSessionService.createSession());
   }
@@ -117,7 +141,8 @@ export class MultiplayerDialogComponent implements OnInit, OnDestroy {
   }
 
   onClaimSeatClicked(playerId: number) {
-    void this.runSessionRequest(() => this.gameSessionService.claimSeat(playerId));
+    const playerName = this.playerNameService.getPlayerName();
+    void this.runSessionRequest(() => this.gameSessionService.claimSeat(playerId, playerName));
   }
 
   onReleaseSeatClicked(playerId: number) {
