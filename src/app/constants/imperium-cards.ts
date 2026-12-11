@@ -444,7 +444,7 @@ export const imperiumCards: ImperiumCard[] = [
       de: '',
       fontSize: 'medium',
     },
-    rarity: 'normal',
+    rarity: 'rare',
     cardAmount: 1,
     persuasionCosts: 5,
     imageUrl: '/assets/images/action-backgrounds/house_wayku.png',
@@ -507,7 +507,7 @@ export const imperiumCards: ImperiumCard[] = [
       de: '',
       fontSize: 'medium',
     },
-    rarity: 'normal',
+    rarity: 'rare',
     cardAmount: 1,
     persuasionCosts: 5,
     canInfiltrate: true,
@@ -693,7 +693,7 @@ export const imperiumCards: ImperiumCard[] = [
       de: '',
       fontSize: 'medium',
     },
-    rarity: 'normal',
+    rarity: 'rare',
     cardAmount: 1,
     imageUrl: '/assets/images/action-backgrounds/house_maros.png',
     persuasionCosts: 6,
@@ -754,7 +754,7 @@ export const imperiumCards: ImperiumCard[] = [
       de: '',
       fontSize: 'medium',
     },
-    rarity: 'normal',
+    rarity: 'rare',
     cardAmount: 1,
     persuasionCosts: 6,
     imageUrl: '/assets/images/action-backgrounds/house_alexin.png',
@@ -820,7 +820,7 @@ export const imperiumCards: ImperiumCard[] = [
       de: '',
       fontSize: 'medium',
     },
-    rarity: 'normal',
+    rarity: 'rare',
     cardAmount: 1,
     persuasionCosts: 6,
     imageUrl: '/assets/images/action-backgrounds/house_taligari.png',
@@ -997,7 +997,7 @@ export const imperiumCards: ImperiumCard[] = [
       de: '',
       fontSize: 'medium',
     },
-    rarity: 'normal',
+    rarity: 'rare',
     cardAmount: 1,
     imageUrl: '/assets/images/action-backgrounds/house_hagal.png',
     persuasionCosts: 7,
@@ -1064,7 +1064,7 @@ export const imperiumCards: ImperiumCard[] = [
       de: '',
       fontSize: 'medium',
     },
-    rarity: 'normal',
+    rarity: 'rare',
     cardAmount: 1,
     persuasionCosts: 7,
     imageUrl: '/assets/images/action-backgrounds/house_mikarrol.png',
@@ -1128,7 +1128,7 @@ export const imperiumCards: ImperiumCard[] = [
       de: '',
       fontSize: 'medium',
     },
-    rarity: 'normal',
+    rarity: 'rare',
     cardAmount: 1,
     persuasionCosts: 7,
     imageUrl: '/assets/images/action-backgrounds/house_novebruns.png',
@@ -1193,7 +1193,7 @@ export const imperiumCards: ImperiumCard[] = [
       de: '',
       fontSize: 'medium',
     },
-    rarity: 'normal',
+    rarity: 'rare',
     cardAmount: 1,
     persuasionCosts: 7,
     canInfiltrate: false,
@@ -1258,7 +1258,7 @@ export const imperiumCards: ImperiumCard[] = [
       de: '',
       fontSize: 'medium',
     },
-    rarity: 'normal',
+    rarity: 'rare',
     cardAmount: 1,
     persuasionCosts: 7,
     canInfiltrate: true,
@@ -1373,13 +1373,13 @@ export const imperiumCards: ImperiumCard[] = [
     imageUrl: '/assets/images/action-backgrounds/book_2.png',
     cardAmount: 2,
     canInfiltrate: false,
-    agentEffectSize: 'medium',
+    agentEffectSize: 'large',
     customAgentEffect: {
       en: '',
       de: '',
       fontSize: 'medium',
     },
-    revealEffectSize: 'large',
+    revealEffectSize: 'medium',
     customRevealEffect: {
       en: '',
       de: '',
@@ -1392,11 +1392,7 @@ export const imperiumCards: ImperiumCard[] = [
     ],
     agentEffects: [
       {
-        type: 'condition-connection',
-        faction: 'bene',
-      },
-      {
-        type: 'card-draw',
+        type: 'focus',
       },
     ],
     revealEffects: [
@@ -1405,9 +1401,18 @@ export const imperiumCards: ImperiumCard[] = [
         amount: 1,
       },
       {
-        type: 'focus',
+        type: 'helper-separator',
+      },
+      {
+        type: 'condition-connection',
+        faction: 'bene',
+      },
+      {
+        type: 'persuasion',
+        amount: 1,
       },
     ],
+    rarity: 'normal',
   },
   {
     name: {
@@ -1560,7 +1565,7 @@ export const imperiumCards: ImperiumCard[] = [
       de: '',
       fontSize: 'small',
     },
-    revealEffectSize: 'medium',
+    revealEffectSize: 'large',
     customRevealEffect: {
       en: '',
       de: '',
@@ -1569,7 +1574,13 @@ export const imperiumCards: ImperiumCard[] = [
     buyEffects: [],
     agentEffects: [
       {
+        type: 'condition-influence',
+        amount: 2,
+        faction: 'bene',
+      },
+      {
         type: 'solari',
+        amount: 2,
       },
       {
         type: 'helper-separator',
@@ -1583,17 +1594,6 @@ export const imperiumCards: ImperiumCard[] = [
       },
     ],
     revealEffects: [
-      {
-        type: 'persuasion',
-        amount: 1,
-      },
-      {
-        type: 'helper-separator',
-      },
-      {
-        type: 'condition-connection',
-        faction: 'bene',
-      },
       {
         type: 'persuasion',
         amount: 1,
@@ -1619,7 +1619,7 @@ export const imperiumCards: ImperiumCard[] = [
       de: '',
       fontSize: 'medium',
     },
-    revealEffectSize: 'large',
+    revealEffectSize: 'medium',
     customRevealEffect: {
       en: '',
       de: '',
@@ -1634,13 +1634,23 @@ export const imperiumCards: ImperiumCard[] = [
         type: 'helper-trade',
       },
       {
-        type: 'card-draw-or-destroy',
+        type: 'card-draw',
       },
     ],
     revealEffects: [
       {
         type: 'persuasion',
         amount: 2,
+      },
+      {
+        type: 'helper-separator',
+      },
+      {
+        type: 'condition-connection',
+        faction: 'bene',
+      },
+      {
+        type: 'focus',
       },
     ],
   },
@@ -2302,11 +2312,11 @@ export const imperiumCards: ImperiumCard[] = [
     imageUrl: '/assets/images/action-backgrounds/bene_gesserit_12.png',
     cardAmount: 2,
     canInfiltrate: false,
-    agentEffectSize: 'large',
+    agentEffectSize: 'medium',
     rarity: 'normal',
     customAgentEffect: {
-      en: '{faction:bene} Einfluss <br>0 {resource:card-discard}{resource:card-draw} {resource:helper-or} 2 {resource:card-draw} {resource:helper-or} 4 {resource:agent-lift}',
-      de: '{faction:bene} Einfluss <br>0 {resource:card-discard}{resource:card-draw} {resource:helper-or} 2 {resource:card-draw} {resource:helper-or} 4 {resource:agent-lift}',
+      en: '',
+      de: '',
       fontSize: 'medium',
     },
     revealEffectSize: 'medium',
@@ -2316,18 +2326,23 @@ export const imperiumCards: ImperiumCard[] = [
       fontSize: 'medium',
     },
     buyEffects: [],
-    agentEffects: [],
+    agentEffects: [
+      {
+        type: 'condition-influence',
+        amount: 2,
+        faction: 'bene',
+      },
+      {
+        type: 'agent-lift',
+      },
+    ],
     revealEffects: [
       {
         type: 'persuasion',
         amount: 2,
       },
       {
-        type: 'helper-separator',
-      },
-      {
-        type: 'condition-connection',
-        faction: 'bene',
+        type: 'helper-or',
       },
       {
         type: 'intrigue-trash',
@@ -2336,7 +2351,10 @@ export const imperiumCards: ImperiumCard[] = [
         type: 'helper-trade',
       },
       {
-        type: 'intrigue',
+        type: 'target-enemies',
+      },
+      {
+        type: 'intrigue-trash',
       },
     ],
   },
@@ -2586,7 +2604,7 @@ export const imperiumCards: ImperiumCard[] = [
     fieldAccess: ['bene', 'emperor', 'guild', 'landsraad'],
     imageUrl: '/assets/images/leaders/mohiam.png',
     cardAmount: 1,
-    canInfiltrate: true,
+    canInfiltrate: false,
     agentEffectSize: 'medium',
     rarity: 'rare',
     customAgentEffect: {
@@ -2608,6 +2626,9 @@ export const imperiumCards: ImperiumCard[] = [
     agentEffects: [
       {
         type: 'intrigue',
+      },
+      {
+        type: 'card-draw',
       },
     ],
     revealEffects: [
@@ -2689,6 +2710,13 @@ export const imperiumCards: ImperiumCard[] = [
     agentEffects: [],
     revealEffects: [
       {
+        type: 'persuasion',
+        amount: 1,
+      },
+      {
+        type: 'helper-or',
+      },
+      {
         type: 'solari',
         amount: 3,
       },
@@ -2699,6 +2727,7 @@ export const imperiumCards: ImperiumCard[] = [
         type: 'faction-influence-up-choice',
       },
     ],
+    rarity: 'normal',
   },
   {
     name: {
@@ -2956,6 +2985,9 @@ export const imperiumCards: ImperiumCard[] = [
       {
         type: 'sword',
       },
+      {
+        type: 'sword',
+      },
     ],
   },
   {
@@ -3132,11 +3164,8 @@ export const imperiumCards: ImperiumCard[] = [
     ],
     revealEffects: [
       {
-        type: 'persuasion',
-        amount: 1,
-      },
-      {
         type: 'solari',
+        amount: 3,
       },
     ],
   },
@@ -3402,9 +3431,6 @@ export const imperiumCards: ImperiumCard[] = [
     buyEffects: [],
     agentEffects: [
       {
-        type: 'solari',
-      },
-      {
         type: 'loose-troop',
       },
       {
@@ -3460,11 +3486,7 @@ export const imperiumCards: ImperiumCard[] = [
       de: '',
       fontSize: 'medium',
     },
-    buyEffects: [
-      {
-        type: 'solari',
-      },
-    ],
+    buyEffects: [],
     agentEffects: [
       {
         type: 'trash-self',
@@ -3473,7 +3495,7 @@ export const imperiumCards: ImperiumCard[] = [
     revealEffects: [
       {
         type: 'persuasion',
-        amount: 1,
+        amount: 2,
       },
       {
         type: 'recruitment-emperor',
@@ -3577,6 +3599,9 @@ export const imperiumCards: ImperiumCard[] = [
         type: 'sword',
       },
       {
+        type: 'sword',
+      },
+      {
         type: 'helper-separator',
       },
       {
@@ -3655,7 +3680,7 @@ export const imperiumCards: ImperiumCard[] = [
     },
     faction: 'emperor',
     persuasionCosts: 4,
-    fieldAccess: ['emperor', 'town'],
+    fieldAccess: ['town'],
     imageUrl: '/assets/images/action-backgrounds/military_camp.png',
     cardAmount: 2,
     canInfiltrate: false,
@@ -3686,7 +3711,7 @@ export const imperiumCards: ImperiumCard[] = [
         faction: 'emperor',
       },
       {
-        type: 'troop',
+        type: 'water',
       },
     ],
     revealEffects: [
@@ -3714,18 +3739,18 @@ export const imperiumCards: ImperiumCard[] = [
     },
     faction: 'emperor',
     persuasionCosts: 4,
-    fieldAccess: ['landsraad', 'town'],
+    fieldAccess: ['emperor', 'landsraad', 'town'],
     imageUrl: '/assets/images/action-backgrounds/assassin.png',
     cardAmount: 2,
-    canInfiltrate: false,
-    agentEffectSize: 'medium',
+    canInfiltrate: true,
+    agentEffectSize: 'small',
     rarity: 'normal',
     customAgentEffect: {
       en: '',
       de: '',
       fontSize: 'small',
     },
-    revealEffectSize: 'large',
+    revealEffectSize: 'medium',
     customRevealEffect: {
       en: '',
       de: '',
@@ -3733,6 +3758,27 @@ export const imperiumCards: ImperiumCard[] = [
     },
     buyEffects: [],
     agentEffects: [
+      {
+        type: 'card-draw',
+      },
+      {
+        type: 'helper-separator',
+      },
+      {
+        type: 'target-enemies-on-this-field',
+      },
+      {
+        type: 'card-discard',
+      },
+    ],
+    revealEffects: [
+      {
+        type: 'persuasion',
+        amount: 1,
+      },
+      {
+        type: 'helper-or',
+      },
       {
         type: 'trash-self',
       },
@@ -3744,24 +3790,6 @@ export const imperiumCards: ImperiumCard[] = [
       },
       {
         type: 'leader-wound',
-      },
-    ],
-    revealEffects: [
-      {
-        type: 'persuasion',
-        amount: 2,
-      },
-      {
-        type: 'helper-or',
-      },
-      {
-        type: 'trash-self',
-      },
-      {
-        type: 'sword',
-      },
-      {
-        type: 'sword',
       },
     ],
   },
@@ -4304,11 +4332,11 @@ export const imperiumCards: ImperiumCard[] = [
     revealEffects: [
       {
         type: 'solari',
-        amount: 3,
+        amount: 2,
       },
       {
         type: 'persuasion',
-        amount: 1,
+        amount: 2,
       },
     ],
     fieldAccess: ['bene', 'emperor', 'guild', 'landsraad'],
@@ -4567,7 +4595,7 @@ export const imperiumCards: ImperiumCard[] = [
     buyEffects: [],
     agentEffects: [
       {
-        type: 'tech',
+        type: 'tech-or-solari',
       },
       {
         type: 'helper-separator',
@@ -6461,7 +6489,7 @@ export const imperiumCards: ImperiumCard[] = [
     buyEffects: [],
     agentEffects: [
       {
-        type: 'tech',
+        type: 'tech-or-solari',
       },
     ],
     revealEffects: [
@@ -6547,7 +6575,7 @@ export const imperiumCards: ImperiumCard[] = [
         amount: 1,
       },
       {
-        type: 'tech',
+        type: 'tech-or-solari',
       },
       {
         type: 'sword',
@@ -7153,7 +7181,7 @@ export const imperiumCards: ImperiumCard[] = [
       },
       {
         type: 'dreadnought-insert-or-retreat',
-        amount: 1,
+        amount: 2,
       },
     ],
   },

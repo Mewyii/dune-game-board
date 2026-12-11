@@ -323,23 +323,6 @@ export const imperiumCardsGameAdjustments: ImperiumCardsGameAdjustments[] = [
     },
   },
   {
-    id: 'Truthsayer',
-    aiAgentEvaluation: (player, gameState) => 0 + 1.5 * (gameState.playerScore.guild < 4 ? gameState.playerScore.guild : 4),
-    customAgentFunction: (player, gameState, game) => {
-      const beneInfluence = gameState.playerScore.bene;
-      if (beneInfluence < 2) {
-        game.payCostForPlayer(player.id, { type: 'card-discard' });
-        game.resolveRewardChoices();
-        game.addRewardToPlayer(player.id, { type: 'card-draw' });
-      } else if (beneInfluence < 4) {
-        game.addRewardToPlayer(player.id, { type: 'card-draw' });
-      } else {
-        game.addRewardToPlayer(player.id, { type: 'agent-lift' });
-        game.resolveRewardChoices();
-      }
-    },
-  },
-  {
     id: 'Guild Envoy',
     aiAgentEvaluation: (player, gameState) => 0 + 1 * (gameState.playerScore.guild < 4 ? gameState.playerScore.guild : 4),
     customAgentFunction: (player, gameState, game) => {

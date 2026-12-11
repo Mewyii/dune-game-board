@@ -3,9 +3,20 @@
 - An explicit instruction from the user overrides this file.
 - If this file is wrong or out of date, ask the user to fix it.
 
-## General
+## Core Principles
 
-- Always follow the clean code principles.
+Always follow these clean code principles.
+
+- **KISS (Keep It Simple, Stupid):** Use the simplest solution that works. Avoid unnecessary complexity, abstractions and indirection.
+- **DRY (Don't Repeat Yourself):** Encapsulate repeated logic in one well-named place. Do not duplicate logic, but also do not abstract mere coincidental similarity too early.
+- **YAGNI (You Ain't Gonna Need It):** Implement only what is needed now. No speculative features, parameters, options or extension points.
+- **Boy Scout Rule:** Leave the code a little cleaner than you found it, within the scope of your change.
+- **SOLID** for object-oriented and modular design:
+  - **S, Single Responsibility:** A class or module should have only one reason to change.
+  - **O, Open-Closed:** Extend behavior by adding code, not by modifying stable code.
+  - **L, Liskov Substitution:** Subtypes must be usable wherever their base type is expected, without breaking behavior.
+  - **I, Interface Segregation:** Prefer several small, specific interfaces over one large, general interface.
+  - **D, Dependency Inversion:** Depend on abstractions (interfaces, types), not on concrete implementations. Inject dependencies instead of creating them inside the consumer.
 
 ## Project structure
 
@@ -46,11 +57,15 @@ If a command fails because of the project setup, report it instead of inventing 
 
 Code is written for humans who read it later. Prefer clarity over brevity and cleverness.
 
-- Keep functions short and focused on one task; extract well-named helpers instead of nesting deeply.
-- Prefer early returns over nested `if`/`else`.
+- Keep functions small and mostly single-purpose. Aim for at most 5 parameters; group related parameters into an object when there are more.
+- Avoid creating functions that simply wrap another function.
+- Reduce nesting with early returns or by extracting conditions into named helper functions or booleans.
 - Avoid dense one-liners, chained ternaries and clever tricks when a few plain lines are clearer.
 - Name intermediate results instead of inlining long expressions.
 - No shorthand if statements (e.g. `if (x) return;`); use braces and a newline for clarity.
+- No magic numbers or magic strings: replace unexplained literal values with named constants (e.g. `const MAX_RETRY_ATTEMPTS = 3;`).
+- Write code that explains itself. Do not write comments that restate what the code does.
+- Avoid side effects in functions whose names suggest a pure computation; keep side effects visible at the call site.
 
 ## Naming
 
@@ -62,15 +77,18 @@ Code is written for humans who read it later. Prefer clarity over brevity and cl
 
 ## Comments
 
-- As describe in Naming, functions and variables should be self-explanatory. Use comments only for complex functions where naming alone is not enough.
+- As described in Naming, functions and variables should be self-explanatory. Use comments only for complex functions where naming alone is not enough.
 - When using comments, focus on what's happening that is not covered by the name.
+- Comments should explain the _why_ (intent, constraints, non-obvious decisions), never the _what_.
 - Always clean up unnecessary comments when you find them.
+- Do not leave commented-out code in the codebase; rely on version control instead.
 
 ## TypeScript
 
 - Avoid `any`; prefer `unknown` and narrow it. Use `any` only where a precise type isn't possible or reasonable.
 - Avoid non-null assertions (`!`); handle the missing case explicitly. Use them only where it isn't possible or reasonable otherwise.
 - Don't use `@ts-ignore`. Use `@ts-expect-error` only with a comment explaining why.
+- For shared functionality, use pure functions where feasible.
 
 ## Angular
 
@@ -85,10 +103,15 @@ For consistency, follow these existing patterns instead of newer Angular APIs:
 
 ## File structure
 
-- One main responsibility per file; split files that grow beyond ~200 lines or mix concerns.
+- Follow the service structure from [GUIDELINES.md](GUIDELINES.md).
+- Each top level or domain folder should hold not more than 3 files. These should be the most important files with the most reponsibility (e.g. `server.ts`, `app.ts`); if more files are needed, subfolders with domain-specific naming (if possible) should be used. Exception: configuration files that must stay in their folder (e.g. `package.json`, `tsconfig*.json`).
 - Group files by domain/feature, not by technical type.
-- Put exported functions at the top of a file, private helpers below.
-- Don't create generic dumping grounds like `utils.ts` or `helpers.ts`; name files after what they contain.
+- Each folder should contain a `types/` folder with an `index.ts`. Type definitions go there for few types. When index would become too long, split into domain/feature-specific files.
+- One main responsibility per file; split files that grow beyond ~500 lines or mix concerns.
+- Put exported functions at the top of a file, private functions below.
+- Keep the code of a module at a single level of abstraction; hide low-level details in helpers.
+- Do not leave dead code (unused functions, variables, imports, parameters or branches) behind.
+- Avoid creating generic dumping grounds like `utils.ts` or `misc/`; name files after what they contain.
 
 ## Formatting
 

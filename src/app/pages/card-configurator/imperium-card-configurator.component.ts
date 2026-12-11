@@ -128,6 +128,10 @@ export class ImperiumCardConfiguratorComponent implements OnInit, OnDestroy {
 
         if (card.faction) {
           this.factions[card.faction] += cardAmount;
+
+          if (card.factionSecondary) {
+            this.factions[card.factionSecondary] += cardAmount;
+          }
         } else {
           this.noFactions += cardAmount;
         }

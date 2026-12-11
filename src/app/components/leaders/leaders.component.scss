@@ -1,5 +1,5 @@
 .leader-board {
-  background: rgba(64, 50, 40, 0.8);
+  background: rgba(52, 44, 37, 0.8);
   max-width: 700px;
   max-height: 1444px;
   color: rgb(240, 223, 200);
@@ -26,15 +26,6 @@
   justify-content: center;
   align-items: center;
   user-select: none;
-}
-
-.leader-list {
-  background: rgba(64, 50, 40, 0.8);
-  display: grid;
-  grid-gap: 16px;
-  grid-area: 3 3;
-  grid-template-columns: 1fr 1fr;
-  padding: 16px;
 }
 
 dune-leader-card {
