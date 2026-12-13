@@ -1,10 +1,19 @@
 <div class="evaluation-board">
   <h3>Board Evaluation</h3>
   <div class="field-evaluation-container">
-    @for (fieldValue of fieldValues; track fieldValue) {
+    @for (fieldValue of fieldValues; track fieldValue.fieldId) {
       <div class="field-value">
         {{ fieldValue.fieldId.toUpperCase() }}
-        {{ fieldValue.value | number: "1.1-1" }}
+        {{ fieldValue.value | number: '1.1-1' }}
+        @if (fieldValue.ownerRewardValuePerRound !== undefined) {
+          (+{{ fieldValue.ownerRewardValuePerRound | number: '1.1-1' }} / round)
+        }
+        @if (fieldValue.requiredInfluence) {
+          [{{ fieldValue.requiredInfluence }}]
+        }
+        @if (fieldValue.minPlayerCount) {
+          [{{ fieldValue.minPlayerCount }}+ players]
+        }
       </div>
     }
   </div>

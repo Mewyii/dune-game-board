@@ -1,11 +1,21 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { splitFieldByRewardChoices } from 'src/app/helpers/ai';
 import { isActiveFactionType } from 'src/app/helpers/faction-types';
 import { BoardSpacesService } from 'src/app/services/board-spaces.service';
-import { Effect } from 'src/app/types';
+import { ActionField, Effect, FactionType } from 'src/app/types';
+import {
+  COMBAT_FIELD_DREADNOUGHT_VALUE_FACTOR,
+  COMBAT_FIELD_TROOP_VALUE_FACTOR,
+  FACTION_INFLUENCE_VALUE,
+  NEUTRAL_REWARD_VALUES,
+} from './neutral-reward-values';
 
 interface FieldValue {
   fieldId: string;
   value: number;
+  ownerRewardValuePerRound?: number;
+  requiredInfluence?: FactionType;
+  minPlayerCount?: number;
 }
 
 @Component({
@@ -22,184 +32,49 @@ export class BoardEvaluationComponent implements OnInit {
 
   ngOnInit(): void {
     this.boardSpacesService.boardSpaces$.subscribe((boardSpaces) => {
-      this.fieldValues = [];
-
-      for (const actionField of boardSpaces) {
-        const fieldCosts = actionField.costs ? this.getRewardValue(actionField.costs) : 0;
-
-        const rewardOptionIndex = actionField.rewards.findIndex(
-          (x) => x.type === 'helper-or' || x.type === 'helper-or-horizontal',
-        );
-        const fieldHasRewardOptions = rewardOptionIndex > -1;
-
-        if (!fieldHasRewardOptions && !actionField.conversionOptions) {
-          const fieldRewards = this.getRewardValue(actionField.rewards);
-          let fieldValue = fieldRewards - fieldCosts;
-
-          if (isActiveFactionType(actionField.actionType)) {
-            fieldValue += 1.5;
-          }
-
-          this.fieldValues.push({
-            fieldId: actionField.title.en,
-            value: fieldValue,
-          });
-        } else if (fieldHasRewardOptions) {
-          const optionalRewards = actionField.rewards.filter(
-            (item, index) => index === rewardOptionIndex - 1 || index === rewardOptionIndex + 1,
-          );
-
-          const nonOptionalRewards = this.getRewardValue(
-            actionField.rewards.filter((x) => !optionalRewards.some((y) => y.type === x.type)),
-          );
-
-          let highestOptionalRewardValue = 0;
-          for (const reward of optionalRewards) {
-            const value = this.getRewardValue([reward]);
-            if (value > highestOptionalRewardValue) {
-              highestOptionalRewardValue = value;
-            }
-          }
-          let fieldValue = nonOptionalRewards + highestOptionalRewardValue - fieldCosts;
-
-          if (isActiveFactionType(actionField.actionType)) {
-            fieldValue += 1.5;
-          }
-
-          this.fieldValues.push({
-            fieldId: actionField.title.en,
-            value: fieldValue,
-          });
-        } else if (actionField.conversionOptions) {
-        }
-      }
-
+      this.fieldValues = boardSpaces.map((boardSpace) => this.getFieldValue(boardSpace));
       this.fieldValues.sort((a, b) => b.value - a.value);
     });
   }
 
-  private getRewardValue(rewards: Effect[]) {
-    let value = 0;
-    for (const reward of rewards) {
-      const amount = reward.amount ?? 1;
-      switch (reward.type) {
-        case 'water':
-          value += 2.4 * amount;
-          break;
-        case 'spice':
-          value += 2.2 * amount;
-          break;
-        case 'solari':
-          value += 1 * amount;
-          break;
-        case 'troop':
-          if (rewards.some((x) => x.type === 'combat')) {
-            value += 1.8 * amount;
-          } else {
-            value += 1.2 * amount;
-          }
-          break;
-        case 'loose-troop':
-          value -= 1.5 * amount;
-          break;
-        case 'dreadnought':
-          if (rewards.some((x) => x.type === 'combat')) {
-            value += 14 * amount;
-          } else {
-            value += 10 * amount;
-          }
-          break;
-        case 'card-draw':
-          value += 1.75 * amount;
-          break;
-        case 'card-discard':
-          value -= 1 * amount;
-          break;
-        case 'card-trash':
-        case 'focus':
-          value += 1.75 * amount;
-          break;
-        case 'card-draw-or-destroy':
-          value += 2 * amount;
-          break;
-        case 'intrigue':
-          value += 1.75 * amount;
-          break;
-        case 'persuasion':
-          value += 1.6 * amount;
-          break;
-        case 'foldspace':
-          value += 1.8 * amount;
-          break;
-        case 'council-seat-small':
-        case 'council-seat-large':
-          value += 3.5 * amount + this.getRewardValue([{ type: 'faction-influence-up-choice' }]);
-          break;
-        case 'sword-master':
-        case 'agent':
-          value += 14 * amount;
-          break;
-        case 'intrigue-draw':
-          value += 0.1 * amount;
-          break;
-        case 'tech':
-        case 'tech-or-solari':
-          value += 1.65 * amount;
-          break;
-        case 'combat':
-          if (rewards.some((x) => x.type === 'troop')) {
-          } else {
-            value += 0.75 * amount;
-          }
-          break;
-        case 'faction-influence-up-choice':
-          value += 3.5 * amount;
-          break;
+  private getFieldValue(field: ActionField): FieldValue {
+    const fieldOptionValues = splitFieldByRewardChoices(field).map((fieldOption) => this.getFieldOptionValue(fieldOption));
 
-        case 'faction-influence-up-emperor':
-        case 'faction-influence-up-guild':
-        case 'faction-influence-up-bene':
-        case 'faction-influence-up-fremen':
-          value += 3 * amount;
-          break;
-        case 'faction-influence-up-twice-choice':
-          value += 5 * amount;
-          break;
-        case 'faction-influence-down-choice':
-        case 'faction-influence-down-emperor':
-        case 'faction-influence-down-guild':
-        case 'faction-influence-down-bene':
-        case 'faction-influence-down-fremen':
-          value -= 3 * amount;
-          break;
-        case 'shipping':
-          value += 2.5 * amount;
-          break;
-        case 'agent-lift':
-        case 'mentat':
-          value += 4 * amount;
-          break;
-        case 'victory-point':
-          value += 10 * amount;
-          break;
-        case 'signet-ring':
-          value += 2 * amount;
-          break;
-        case 'sword':
-          value += 1 * amount;
-          break;
-        case 'spice-accumulation':
-        case 'intrigue-trash':
-        case 'helper-trade-horizontal':
-        case 'helper-trade':
-        case 'placeholder':
-        case 'helper-or':
-        case 'helper-or-horizontal':
-        case 'signet':
-        default:
-          break;
-      }
+    return {
+      fieldId: field.title.en,
+      value: Math.max(...fieldOptionValues),
+      ownerRewardValuePerRound: field.ownerReward ? this.getRewardValue(field.ownerReward, false) : undefined,
+      requiredInfluence: field.requiresInfluence?.type,
+      minPlayerCount: field.activeForPlayerCount,
+    };
+  }
+
+  private getFieldOptionValue(fieldOption: ActionField) {
+    const isCombatField = fieldOption.rewards.some((reward) => reward.type === 'combat');
+    const rewardsValue = this.getRewardsValue(fieldOption.rewards, isCombatField);
+    const costsValue = this.getRewardsValue(fieldOption.costs ?? [], false);
+    const factionInfluenceValue = isActiveFactionType(fieldOption.actionType) ? FACTION_INFLUENCE_VALUE : 0;
+
+    return rewardsValue - costsValue + factionInfluenceValue;
+  }
+
+  private getRewardsValue(rewards: Effect[], isCombatField: boolean) {
+    return rewards.reduce((sum, reward) => sum + this.getRewardValue(reward, isCombatField), 0);
+  }
+
+  private getRewardValue(reward: Effect, isCombatField: boolean) {
+    const baseValue = NEUTRAL_REWARD_VALUES[reward.type] ?? 0;
+
+    // The amount of a council seat is its persuasion per round, not the number of seats.
+    const isCouncilSeat = reward.type === 'council-seat-small' || reward.type === 'council-seat-large';
+    const amount = isCouncilSeat ? 1 : (reward.amount ?? 1);
+
+    if (isCombatField && reward.type === 'troop') {
+      return baseValue * amount * COMBAT_FIELD_TROOP_VALUE_FACTOR;
     }
-    return value;
+    if (isCombatField && reward.type === 'dreadnought') {
+      return baseValue * amount * COMBAT_FIELD_DREADNOUGHT_VALUE_FACTOR;
+    }
+    return baseValue * amount;
   }
 }

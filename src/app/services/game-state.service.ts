@@ -475,6 +475,7 @@ export class GameStateService {
         dreadnoughtCombatStrength: this.settingsService.getDreadnoughtStrength(),
         factionInfluenceMaxScore: this.settingsService.getFactionInfluenceMaxScore(),
         factionInfluenceAllianceTreshold: this.settingsService.getFactionInfluenceAllianceTreshold(),
+        finaleTrigger: this.settingsService.getFinaleTriggerForPlayerCount(this.playersService.getPlayerCount()),
       },
       boardSpaces,
       playerAgentPlacedOnFieldThisTurn,

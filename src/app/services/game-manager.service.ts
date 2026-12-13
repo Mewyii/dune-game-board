@@ -2019,14 +2019,8 @@ export class GameManager {
   }
 
   private shouldTriggerFinale() {
-    const players = this.playersService.getPlayers();
-    const playerCount = players.length;
-
-    const finaleTrigger = this.settingsService
-      .getFinaleTriggers()
-      .filter((trigger) => trigger.playerCount <= playerCount)
-      .sort((a, b) => a.playerCount - b.playerCount)
-      .pop()?.trigger;
+    const playerCount = this.playersService.getPlayers().length;
+    const finaleTrigger = this.settingsService.getFinaleTriggerForPlayerCount(playerCount);
 
     if (finaleTrigger) {
       return this.playerScoreManager.playerScores.some((x) => x.victoryPoints >= finaleTrigger);

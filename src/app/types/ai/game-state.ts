@@ -108,7 +108,7 @@ export type GameState = Readonly<{
     | 'dreadnoughtCombatStrength'
     | 'factionInfluenceMaxScore'
     | 'factionInfluenceAllianceTreshold'
-  >;
+  > & { finaleTrigger: number };
   boardSpaces: ActionField[];
   playerAgentPlacedOnFieldThisTurn?: string;
   playerResources: Resources;

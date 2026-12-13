@@ -1,70 +1,78 @@
-// export function getViableBoardFieldsForFaction(
-//   fields: ActionField[],
-//   factionType: FactionType,
-// ): { [key: string]: (player: Player, gameState: GameState, goals: FieldsForGoals) => number } {
-//   const factionFields = fields.filter((x) => x.actionType === factionType);
-//   const viableFields: {
-//     [key: string]: (player: Player, gameState: GameState, goals: FieldsForGoals) => number;
-//   } = {};
+import { cloneDeep } from 'lodash';
+import { ActionField, EffectReward } from 'src/app/types';
+import { getRewardArrayAIInfos } from '../rewards';
 
-//   for (const field of factionFields) {
-//     const baseFieldDesire = 0.5;
+export function splitFieldByRewardChoices(field: ActionField) {
+  const result: ActionField[] = [];
+  if (field.rewards.some((x) => x.type === 'card-draw-or-destroy')) {
+    const cardDrawOption = {
+      ...field,
+      title: { ...field.title, en: field.title.en + ' (card-draw)' },
+      rewards: field.rewards.map((x) => ({ ...x, type: x.type === 'card-draw-or-destroy' ? 'card-draw' : x.type })),
+    } as ActionField;
 
-//     if (field.costs && isResourceArray(field.costs)) {
-//       viableFields[field.title.en] = (player, gameState, goals) =>
-//         getCostAdjustedDesire(gameState.playerResources, field.costs as Resource[], baseFieldDesire);
-//     } else {
-//       viableFields[field.title.en] = () => baseFieldDesire;
-//     }
-//   }
+    const cardDestroyOption = {
+      ...field,
+      title: { ...field.title, en: field.title.en + ' (card-trash)' },
+      rewards: field.rewards.map((x) => ({ ...x, type: x.type === 'card-draw-or-destroy' ? 'card-trash' : x.type })),
+    } as ActionField;
 
-//   return viableFields;
-// }
+    result.push(cardDrawOption);
+    result.push(cardDestroyOption);
+  }
+  if (field.rewards.some((x) => x.type === 'tech-or-solari')) {
+    const techOption = {
+      ...field,
+      title: { ...field.title, en: field.title.en + ' (tech)' },
+      rewards: field.rewards.map((x) => ({ ...x, type: x.type === 'tech-or-solari' ? 'tech' : x.type })),
+    } as ActionField;
 
-// export function getViableBoardFields(
-//   fields: ActionField[],
-//   rewardType: EffectRewardType,
-//   adjustForCosts = true,
-//   maxRewardAmountOverride?: number,
-// ): { [key: string]: (player: Player, gameState: GameState, goals: FieldsForGoals) => number } {
-//   const fieldsWithReward = fields.filter((x) => x.rewards.some((y) => y.type === rewardType));
-//   const viableFields: {
-//     [key: string]: (player: Player, gameState: GameState, goals: FieldsForGoals) => number;
-//   } = {};
+    const solariOption = {
+      ...field,
+      title: { ...field.title, en: field.title.en + ' (solari)' },
+      rewards: field.rewards.map((x) => ({ ...x, type: x.type === 'tech-or-solari' ? 'solari' : x.type })),
+    } as ActionField;
 
-//   const fieldsRewards = fieldsWithReward.map((x) => x.rewards.filter((x) => x.type === rewardType));
-//   let maxRewardAmount = 0;
+    result.push(techOption);
+    result.push(solariOption);
+  }
+  if (field.rewards.some((x) => x.type === 'helper-or' || x.type === 'helper-or-horizontal')) {
+    const separatorIndex = field.rewards.findIndex((x) => x.type === 'helper-or' || x.type === 'helper-or-horizontal');
 
-//   if (!maxRewardAmountOverride) {
-//     const fieldRewardAmounts: number[] = [];
-//     for (const fieldRewards of fieldsRewards) {
-//       let fieldRewardAmount = 0;
-//       for (const fieldReward of fieldRewards) {
-//         if (!isChoiceEffect(fieldReward) && !isConversionEffect(fieldReward)) {
-//           fieldRewardAmount += fieldReward.amount ?? 1;
-//         }
-//       }
+    const leftOptionRewardType = field.rewards[separatorIndex - 1].type.toLocaleLowerCase();
+    const leftOptionField = {
+      ...field,
+      title: { ...field.title, en: field.title.en + ' (' + leftOptionRewardType + ')' },
+      rewards: field.rewards.filter((x, index) => index !== separatorIndex && index !== separatorIndex + 1),
+    };
 
-//       fieldRewardAmounts.push(fieldRewardAmount);
-//     }
+    const rightOptionRewardType = field.rewards[separatorIndex + 1].type.toLocaleLowerCase();
+    const rightOptionField = {
+      ...field,
+      title: { ...field.title, en: field.title.en + ' (' + rightOptionRewardType + ')' },
+      rewards: field.rewards.filter((x, index) => index !== separatorIndex && index !== separatorIndex - 1),
+    };
 
-//     const max = getNumberMax(fieldRewardAmounts);
-//     const avg = getNumberAverage(fieldRewardAmounts);
-//     maxRewardAmount = (max * 2 + avg) / 3;
-//   } else {
-//     maxRewardAmount = maxRewardAmountOverride;
-//   }
+    result.push(cloneDeep(leftOptionField));
+    result.push(cloneDeep(rightOptionField));
+  } else if (field.conversionOptions) {
+    for (const conversionOption of field.conversionOptions) {
+      const { hasRewardConversion, rewardConversionIndex } = getRewardArrayAIInfos(conversionOption);
+      if (hasRewardConversion) {
+        const costs = conversionOption.slice(0, rewardConversionIndex);
+        const rewards = conversionOption.slice(rewardConversionIndex + 1);
 
-//   for (const field of fieldsWithReward) {
-//     const baseFieldDesire = normalizeNumber(getRewardAmountFromArray(field.rewards, rewardType), maxRewardAmount, 0);
-
-//     if (adjustForCosts && field.costs && isResourceArray(field.costs)) {
-//       viableFields[field.title.en] = (player, gameState, goals) =>
-//         getCostAdjustedDesire(gameState.playerResources, field.costs as Resource[], baseFieldDesire);
-//     } else {
-//       viableFields[field.title.en] = () => baseFieldDesire;
-//     }
-//   }
-
-//   return viableFields;
-// }
+        const conversionField = {
+          ...field,
+          title: { ...field.title, en: field.title.en + ' (' + costs[0].amount + ')' },
+          costs: costs as EffectReward[],
+          rewards: rewards,
+        };
+        result.push(cloneDeep(conversionField));
+      }
+    }
+  } else {
+    result.push(cloneDeep(field));
+  }
+  return result;
+}

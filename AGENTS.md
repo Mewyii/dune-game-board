@@ -3,6 +3,39 @@
 - An explicit instruction from the user overrides this file.
 - If this file is wrong or out of date, ask the user to fix it.
 
+## Project Overview
+
+This project is a digitalized board game that is roughly based on the Dune Imperium board game. It's mix of worker placement, deck building and engine building. It's based in Frank Herberts Dune universe and lets players fight over the control of Arrakis. It is playable against AI or in hotseat or online against humans with 2-6 players. While the game itself (game-board page) is the most important thing, the project also includes configurator pages that let people customize imperium cards, tech tiles, conflicts, events or leaders.
+
+## Project structure
+
+- `src/app/` – Angular frontend. It contains the complete game logic, so the game stays playable offline.
+  - `services/` – game logic and game state:
+    - `ai/` for AI players
+    - `configurators/` for the card configurators
+    - `persistence/` for storing and syncing state
+    - `multiplayer/` for multiplayer
+  - `pages/` – UI of all pages.
+  - `components/` - UI components and dialogs used in the pages.
+  - `constants/` – game content data (cards, leaders, conflicts, AI settings and some AI logic) and `version.ts`.
+  - `types/`, `helpers/`, `pipes/`, `directives/`, `locales/`
+- `backend/` – PHP scripts and SQL for MariaDB, deployed to IONOS webspace. Only stores and synchronizes multiplayer sessions; it contains no game logic.
+- `dist/`, `.angular/`, `node_modules/` - generated output (never edit this).
+
+## Commands
+
+| Task   | Command                                    |
+| ------ | ------------------------------------------ |
+| Build  | `npx ng build --configuration development` |
+| Format | `npx prettier --write <files>`             |
+| Tests  | `npx ng test --watch=false`                |
+
+If a command fails because of the project setup, report it instead of inventing a workaround.
+
+## App version
+
+- Increase `appVersion` in `src/app/constants/version.ts` by 0.01 whenever the structure of persisted data changes. Multiplayer sessions require host and players to run the same version.
+
 ## Core Principles
 
 Always follow these clean code principles.
@@ -18,35 +51,11 @@ Always follow these clean code principles.
   - **I, Interface Segregation:** Prefer several small, specific interfaces over one large, general interface.
   - **D, Dependency Inversion:** Depend on abstractions (interfaces, types), not on concrete implementations. Inject dependencies instead of creating them inside the consumer.
 
-## Project structure
-
-- `src/app/` – Angular frontend. It contains the complete game logic, so the game stays playable offline.
-  - `services/` – game logic and game state (`ai/` for AI players, `configurators/` for the card configurators, `persistence/` for storing and syncing state).
-  - `components/`, `pages/` – UI (game board and configurator pages).
-  - `constants/` – game content (cards, leaders, conflicts, AI settings, …) and `version.ts`.
-  - `models/`, `helpers/`, `pipes/`, `directives/`, `locales/`
-- `backend/` – PHP scripts and SQL for MariaDB, deployed to IONOS webspace. Only stores and synchronizes multiplayer sessions; it contains no game logic.
-- Never edit generated output: `dist/`, `.angular/`, `node_modules/`.
-
-## Commands
-
-| Task   | Command                                    |
-| ------ | ------------------------------------------ |
-| Build  | `npx ng build --configuration development` |
-| Format | `npx prettier --write <files>`             |
-| Tests  | `npx ng test --watch=false`                |
-
-If a command fails because of the project setup, report it instead of inventing a workaround.
-
 ## Ask the user before you
 
 - Add, remove or upgrade a dependency.
 - Change build, test, lint or CI configuration (`angular.json`, `tsconfig*.json`, `package.json` scripts, …).
 - Delete tests.
-
-## App version
-
-- Increase `appVersion` in `src/app/constants/version.ts` by 0.01 whenever the structure of persisted data changes. Multiplayer sessions require host and players to run the same version.
 
 ## Git
 

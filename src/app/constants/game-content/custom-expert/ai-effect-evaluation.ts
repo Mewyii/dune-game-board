@@ -1,5 +1,9 @@
+import { cloneDeep } from 'lodash';
 import {
+  GameProgressCurvePoint,
+  getEstimatedGameProgress,
   getParticipateInCombatDesire,
+  getValueOnGameProgressCurve,
   getWinCombatDesire,
   noOneHasMoreInfluence,
   playerAllianceIsContested,
@@ -20,7 +24,7 @@ export function getRewardEffectEvaluation(
   player: Player,
   gameState: GameState,
   game: AIRewardEffectGameInterface,
-) {
+): number {
   switch (rewardType) {
     case 'water':
       return (
@@ -117,10 +121,29 @@ export function getRewardEffectEvaluation(
         return 0;
       }
 
-      return 5.75 - 0.0125 * (gameState.currentRound - 1) - (gameState.isFinale ? 1.0 : 0);
+      const councilSeatValueCurve: GameProgressCurvePoint[] = [
+        { progress: 0, value: 4.5 },
+        { progress: 0.45, value: 7 },
+        { progress: 1, value: 5 },
+      ];
+
+      return (
+        getValueOnGameProgressCurve(getEstimatedGameProgress(gameState), councilSeatValueCurve) +
+        getRewardEffectEvaluation('faction-influence-up-choice', player, gameState, game)
+      );
     case 'sword-master':
     case 'agent':
-      return !player.hasSwordmaster ? 20 - 0.075 * (gameState.currentRound - 1) : 0;
+      if (player.hasSwordmaster) {
+        return 0;
+      }
+
+      const swordmasterValueCurve: GameProgressCurvePoint[] = [
+        { progress: 0, value: 20 },
+        { progress: 0.75, value: 17 },
+        { progress: 1, value: 8 },
+      ];
+
+      return getValueOnGameProgressCurve(getEstimatedGameProgress(gameState), swordmasterValueCurve);
     case 'spice-accumulation':
       return 0;
     case 'victory-point':
@@ -282,8 +305,8 @@ export function getRewardEffectEvaluationForTurnState(
         currentSpice < maxTargetSpiceCosts &&
         currentSpice + rewardAmount >= maxTargetSpiceCosts
       ) {
-        const excessSolari = currentSpice + rewardAmount - maxTargetSpiceCosts;
-        spiceRewardModifier += 0.5 / (1 + excessSolari * 0.1);
+        const excessSpice = currentSpice + rewardAmount - maxTargetSpiceCosts;
+        spiceRewardModifier += 0.5 / (1 + excessSpice * 0.1);
       }
 
       return (
@@ -298,8 +321,9 @@ export function getRewardEffectEvaluationForTurnState(
       return getTechTileEvaluationForTurnState(player, gameState, game, value);
     case 'tech-or-solari':
       const techEvaluation = getTechTileEvaluationForTurnState(player, gameState, game, value);
-      const solariEvaluation = getSolariEvaluationForTurnState(player, gameState, game, value, rewardAmount, type);
-      return techEvaluation > 0 ? techEvaluation : solariEvaluation;
+      const solariValue = getRewardEffectEvaluation('solari', player, gameState, game);
+      const solariEvaluation = getSolariEvaluationForTurnState(player, gameState, game, solariValue, rewardAmount, type);
+      return Math.max(techEvaluation, solariEvaluation);
     case 'troop':
       const combatBoardSpace = targetBoardSpace?.rewards.some((x) => x.type === 'combat');
       return (
@@ -403,7 +427,7 @@ export function getRewardEffectEvaluationForTurnState(
       }
       let canUseCombat = !!gameState.conflict?.boardSpaceId;
       if (!canUseCombat) {
-        const agentsOnFields = gameState.playerAgentsOnFields;
+        const agentsOnFields = cloneDeep(gameState.playerAgentsOnFields);
 
         if (targetBoardSpace?.ownerReward) {
           agentsOnFields.push({ playerId: player.id, fieldId: targetBoardSpace.title.en, state: 'placed' });
@@ -447,7 +471,7 @@ export function getRewardEffectEvaluationForTurnState(
         value +
         0.15 * gameState.playerScore.emperor +
         (noOneHasMoreInfluence(player, gameState, 'emperor') ? 0.05 * gameState.currentRound : 0) +
-        (playerCanGetAllianceThisTurn(player, gameState, 'emperor') ? 1 : 0) +
+        (playerCanGetAllianceThisTurn(player, gameState, 'emperor') ? 2 : 0) +
         (playerAllianceIsContested(gameState, 'emperor') ? 1 : 0) -
         (gameState.enemyScore.some((x) => x.emperor >= gameState.gameSettings.factionInfluenceMaxScore) ? 3 : 0)
       );
@@ -550,7 +574,7 @@ export function getRewardEffectEvaluationForTurnState(
 
       return canTakeOverLocation || needDefendlocation ? value : value * 0.5;
     case 'location-control-choice':
-      const playerAgentsOnFields = gameState.playerAgentsOnFields;
+      const playerAgentsOnFields = cloneDeep(gameState.playerAgentsOnFields);
       if (targetBoardSpace?.ownerReward) {
         playerAgentsOnFields.push({ playerId: player.id, fieldId: targetBoardSpace.title.en, state: 'placed' });
       }
@@ -613,7 +637,7 @@ export function getRewardEffectEvaluationForTurnState(
     case 'tech-tile-trash':
       if (gameState.playerTechTiles.length > 0) {
         const techValue = getRewardEffectEvaluation('tech', player, gameState, game);
-        const sortedTechTiles = gameState.playerTechTiles.sort((a, b) => a.costs - b.costs);
+        const sortedTechTiles = cloneDeep(gameState.playerTechTiles).sort((a, b) => a.costs - b.costs);
         return -(sortedTechTiles[0].costs * techValue * (1.25 - 0.075 * gameState.currentRound));
       } else {
         return 0;

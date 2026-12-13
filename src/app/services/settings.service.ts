@@ -191,8 +191,11 @@ export class SettingsService {
     return cloneDeep(this.settingsSubject.value.gameContent.victoryPointBoni);
   }
 
-  getFinaleTriggers() {
-    return cloneDeep(this.settingsSubject.value.gameContent.finaleTrigger);
+  getFinaleTriggerForPlayerCount(playerCount: number) {
+    return this.settingsSubject.value.gameContent.finaleTrigger
+      .filter((trigger) => trigger.playerCount <= playerCount)
+      .sort((a, b) => a.playerCount - b.playerCount)
+      .pop()?.trigger;
   }
 
   getRecruitmentCardAmount() {

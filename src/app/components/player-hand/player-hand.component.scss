@@ -71,7 +71,7 @@ dune-imperium-row-card.active,
 dune-plot-card:hover,
 dune-plot-card.active {
   filter: drop-shadow(0px 0px 20px rgb(255, 170, 73)) brightness(1.15);
-  transform: scale(1.3) translate(0rem, -40px);
+  transform: scale(1.4) translate(0rem, -50px);
   z-index: 3;
 }
 
@@ -82,7 +82,7 @@ dune-plot-card.active {
 
 dune-imperium-row-card.played {
   filter: drop-shadow(0px 0px 10px rgb(255, 170, 73)) brightness(1.2) saturate(1.2);
-  transform: scale(1.3) translate(0rem, -40px);
+  transform: scale(1.4) translate(0rem, -50px);
 }
 
 dune-imperium-row-card.not-played {
@@ -174,14 +174,14 @@ dune-intrigue-card.active,
 .intrigue-card:hover,
 .intrigue-card.active {
   filter: drop-shadow(0px 0px 20px rgb(255, 170, 73)) brightness(1.15);
-  transform: scale(1.3) translate(0rem, -30px);
+  transform: scale(1.4) translate(0rem, -35px);
   z-index: 3;
   position: relative;
 }
 
 dune-intrigue-card.played {
   filter: drop-shadow(0px 0px 10px rgb(255, 170, 73)) brightness(1.2) saturate(1.2);
-  transform: scale(1.3) translate(0rem, -30px);
+  transform: scale(1.4) translate(0rem, -35px);
 }
 
 dune-intrigue-card.not-played {

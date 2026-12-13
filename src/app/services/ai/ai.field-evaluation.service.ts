@@ -1,19 +1,13 @@
 import { Injectable, inject } from '@angular/core';
-import { cloneDeep } from 'lodash';
 import { AI } from 'src/app/constants/board-settings';
-import { getAccumulatedSpice } from 'src/app/helpers/ai';
+import { getAccumulatedSpice, splitFieldByRewardChoices } from 'src/app/helpers/ai';
 import { getCardsFieldAccess } from 'src/app/helpers/cards';
 import { randomizeArray } from 'src/app/helpers/common';
 import { isFactionScoreType } from 'src/app/helpers/faction-score';
 import { getModifiedCostsForField, getModifiedRewardsForField } from 'src/app/helpers/game-modifiers';
 import { isResourceType } from 'src/app/helpers/resources';
-import {
-  getFlattenedEffectRewardArray,
-  getRewardArrayAIInfos,
-  isRewardEffect,
-  playerCanPayCosts,
-} from 'src/app/helpers/rewards';
-import { ActionField, ActionType, EffectReward, FactionInfluence } from 'src/app/types';
+import { getFlattenedEffectRewardArray, isRewardEffect, playerCanPayCosts } from 'src/app/helpers/rewards';
+import { ActionField, ActionType, FactionInfluence } from 'src/app/types';
 import { GameState } from 'src/app/types/ai';
 import { Player } from 'src/app/types/player';
 import { BoardSpacesService } from '../board-spaces.service';
@@ -300,82 +294,7 @@ export class AIFieldEvaluationService {
   getFieldsSplitByRewardChoices(fields: ActionField[]) {
     const result: ActionField[] = [];
     for (const field of fields) {
-      result.push(...this.getFieldSplitByRewardChoices(field));
-    }
-    return result;
-  }
-
-  getFieldSplitByRewardChoices(field: ActionField) {
-    const result: ActionField[] = [];
-    if (field.rewards.some((x) => x.type === 'card-draw-or-destroy')) {
-      const cardDrawOption = {
-        ...field,
-        title: { ...field.title, en: field.title.en + ' (card-draw)' },
-        rewards: field.rewards.map((x) => ({ ...x, type: x.type === 'card-draw-or-destroy' ? 'card-draw' : x.type })),
-      } as ActionField;
-
-      const cardDestroyOption = {
-        ...field,
-        title: { ...field.title, en: field.title.en + ' (card-trash)' },
-        rewards: field.rewards.map((x) => ({ ...x, type: x.type === 'card-draw-or-destroy' ? 'card-trash' : x.type })),
-      } as ActionField;
-
-      result.push(cardDrawOption);
-      result.push(cardDestroyOption);
-    }
-    if (field.rewards.some((x) => x.type === 'tech-or-solari')) {
-      const techOption = {
-        ...field,
-        title: { ...field.title, en: field.title.en + ' (tech)' },
-        rewards: field.rewards.map((x) => ({ ...x, type: x.type === 'tech-or-solari' ? 'tech' : x.type })),
-      } as ActionField;
-
-      const solariOption = {
-        ...field,
-        title: { ...field.title, en: field.title.en + ' (solari)' },
-        rewards: field.rewards.map((x) => ({ ...x, type: x.type === 'tech-or-solari' ? 'solari' : x.type })),
-      } as ActionField;
-
-      result.push(techOption);
-      result.push(solariOption);
-    }
-    if (field.rewards.some((x) => x.type === 'helper-or' || x.type === 'helper-or-horizontal')) {
-      const separatorIndex = field.rewards.findIndex((x) => x.type === 'helper-or' || x.type === 'helper-or-horizontal');
-
-      const leftOptionRewardType = field.rewards[separatorIndex - 1].type.toLocaleLowerCase();
-      const leftOptionField = {
-        ...field,
-        title: { ...field.title, en: field.title.en + ' (' + leftOptionRewardType + ')' },
-        rewards: field.rewards.filter((x, index) => index !== separatorIndex && index !== separatorIndex + 1),
-      };
-
-      const rightOptionRewardType = field.rewards[separatorIndex + 1].type.toLocaleLowerCase();
-      const rightOptionField = {
-        ...field,
-        title: { ...field.title, en: field.title.en + ' (' + rightOptionRewardType + ')' },
-        rewards: field.rewards.filter((x, index) => index !== separatorIndex && index !== separatorIndex - 1),
-      };
-
-      result.push(cloneDeep(leftOptionField));
-      result.push(cloneDeep(rightOptionField));
-    } else if (field.conversionOptions) {
-      for (const conversionOption of field.conversionOptions) {
-        const { hasRewardConversion, rewardConversionIndex } = getRewardArrayAIInfos(conversionOption);
-        if (hasRewardConversion) {
-          const costs = conversionOption.slice(0, rewardConversionIndex);
-          const rewards = conversionOption.slice(rewardConversionIndex + 1);
-
-          const conversionField = {
-            ...field,
-            title: { ...field.title, en: field.title.en + ' (' + costs[0].amount + ')' },
-            costs: costs as EffectReward[],
-            rewards: rewards,
-          };
-          result.push(cloneDeep(conversionField));
-        }
-      }
-    } else {
-      result.push(cloneDeep(field));
+      result.push(...splitFieldByRewardChoices(field));
     }
     return result;
   }
