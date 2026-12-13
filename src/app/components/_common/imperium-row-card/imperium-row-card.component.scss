@@ -92,7 +92,7 @@
   font-size: 13px;
   color: #e1e1e1;
   white-space: pre-wrap;
-  min-height: 26px;
+  min-height: 28px;
   padding: 6px 4px;
   background-image: url(/assets/images/card-backgrounds/agent-effect.png);
   background-size: cover;
@@ -225,11 +225,11 @@ dune-reward-array {
 
 .card-aquire-effect-container {
   position: absolute;
-  top: 20px;
+  top: 18px;
   right: 0px;
   width: 28px;
   padding-top: 32px;
-  padding-bottom: 3px;
+  padding-bottom: 2px;
   font-family: 'Roboto', 'Verdana';
   font-weight: initial;
   font-size: small;

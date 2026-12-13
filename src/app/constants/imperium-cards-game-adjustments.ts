@@ -323,21 +323,6 @@ export const imperiumCardsGameAdjustments: ImperiumCardsGameAdjustments[] = [
     },
   },
   {
-    id: 'Guild Envoy',
-    aiAgentEvaluation: (player, gameState) => 0 + 1 * (gameState.playerScore.guild < 4 ? gameState.playerScore.guild : 4),
-    customAgentFunction: (player, gameState, game) => {
-      const guildInfluence = gameState.playerScore.guild;
-      if (guildInfluence < 2) {
-        game.addRewardToPlayer(player.id, { type: 'foldspace' });
-      } else if (guildInfluence < 4) {
-        game.addRewardToPlayer(player.id, { type: 'water' });
-      } else {
-        game.addRewardToPlayer(player.id, { type: 'foldspace' });
-        game.addRewardToPlayer(player.id, { type: 'water' });
-      }
-    },
-  },
-  {
     id: 'Arrival of the Emperor',
     aiAgentEvaluation: (player, gameState) => 5 + 0.1 * gameState.currentRound - 1,
     customAgentFunction: (player, gameState, game) => {
