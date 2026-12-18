@@ -39,8 +39,14 @@ dune-imperium-row-card,
 dune-plot-card,
 .imperium-deck-container {
   position: relative;
-  transition: 0.9s;
+  transition:
+    transform 0.9s,
+    filter 0.9s;
   transform: scale(0.75) translateY(-150px);
+  // Safari drops animated filter/transform layers when neighbouring particle canvases are added or removed.
+  will-change: transform, filter;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
   max-height: 200px;
   cursor:
     url('/assets/images/cursors/pointer.png') 6 6,
@@ -155,7 +161,9 @@ dune-plot-card.active {
   background-size: cover;
   background-position: center;
   filter: drop-shadow(0px 0px 5px rgba(0, 0, 0, 0.66));
-  transition: 0.7s;
+  transition:
+    transform 0.7s,
+    filter 0.7s;
   cursor:
     url('/assets/images/cursors/pointer.png') 6 6,
     pointer !important;
