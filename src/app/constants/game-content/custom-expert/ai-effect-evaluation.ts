@@ -722,7 +722,7 @@ function getTechTileEvaluationForTurnState(
       }
     }
 
-    return value * 0.15 * highestTechTileEvaluation;
+    return value * 0.175 * highestTechTileEvaluation;
   }
 
   return 0;
