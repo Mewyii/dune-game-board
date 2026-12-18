@@ -9,7 +9,6 @@ import {
   ImperiumCardSelectorData,
   ImperiumCardsPreviewDialogComponent,
 } from '../components/_common/dialogs/imperium-cards-preview-dialog/imperium-cards-preview-dialog.component';
-import { getPlayerdreadnoughtCount } from '../helpers/combat';
 import { getFlattenedEffectRewardArray } from '../helpers/rewards';
 import { ImperiumDeckCard } from '../services/cards.service';
 import { GameModifiers } from '../services/game-modifier.service';
@@ -437,124 +436,8 @@ export const techTilesGameAdjustments: TechTileGameAdjustments[] = [
     },
   },
   {
-    id: 'Barrage Rockets',
-    aiEvaluation: (player, gameState) => 2 + 0.25 * (gameState.currentRound - 1) + 1 * gameState.playerLocations.length,
-    customTimedActivatedFunction: {
-      timing: 'timing-turn-start',
-      function: (player, gameState, game, gameElement) => {
-        if (!gameState.playerLeader) {
-          return;
-        }
-
-        const boardSpaces = gameState.boardSpaces;
-        const dialogRef = game.dialog.open(BoardSpaceSelectorDialogComponent, {
-          data: {
-            title: `${game.translation.translateLS(gameState.playerLeader.name)}: ${game.translation.translate('commonEffectLocationChoice')}`,
-            playerId: player.id,
-            locations: boardSpaces.map((x) => ({ actionField: x, color: game.getBoardSpaceColor(x.actionType) })),
-            mode: 'select',
-            colorScheme: 'neutral',
-          } as BoardSpaceSelectorData,
-          disableClose: true,
-        });
-        dialogRef.afterClosed().subscribe((location: DuneLocation) => {
-          game.addPlayerGameModifiers(player.id, {
-            fieldBlock: [
-              { id: 'barrage-rockets-field-block', fieldId: location.actionField.title.en, currentRoundOnly: true },
-            ],
-          });
-          for (const enemyPlayer of gameState.enemyPlayers) {
-            game.addPlayerGameModifiers(enemyPlayer.id, {
-              fieldBlock: [
-                { id: 'barrage-rockets-field-block', fieldId: location.actionField.title.en, currentRoundOnly: true },
-              ],
-            });
-          }
-          game.payCostForPlayer(player.id, { type: 'tech-tile-flip' }, { gameElement });
-        });
-      },
-    },
-    customTimedAIFunction: {
-      timing: 'timing-turn-start',
-      function: (player, gameState, game, gameElement) => {
-        const playerLocations = gameState.playerLocations;
-
-        if (playerLocations.length < 1) {
-          return;
-        }
-
-        let activatedEffect = false;
-        for (const location of playerLocations) {
-          if (activatedEffect) {
-            break;
-          }
-
-          const locationHasAgentOnIt = gameState.agentsOnFields.some((x) => x.fieldId === location.locationId);
-          if (!locationHasAgentOnIt) {
-            const playerHasAvailableShips =
-              gameState.playerCombatUnits.shipsInCombat > 0 || gameState.playerCombatUnits.shipsInGarrison > 0;
-            if (!playerHasAvailableShips || Math.random() > 0.5) {
-              game.addPlayerGameModifiers(player.id, {
-                fieldBlock: [{ id: 'barrage-rockets-field-block', fieldId: location.locationId, currentRoundOnly: true }],
-              });
-              for (const enemyPlayer of gameState.enemyPlayers) {
-                game.addPlayerGameModifiers(enemyPlayer.id, {
-                  fieldBlock: [{ id: 'barrage-rockets-field-block', fieldId: location.locationId, currentRoundOnly: true }],
-                });
-              }
-              game.payCostForPlayer(player.id, { type: 'tech-tile-flip' }, { gameElement });
-              activatedEffect = true;
-            }
-          }
-        }
-      },
-    },
-  },
-  {
-    id: 'Shieldbreakers',
-    aiEvaluation: (player, gameState) =>
-      0 +
-      0.2 * (gameState.currentRound - 1) +
-      2 * gameState.enemyCombatUnits.filter((x) => getPlayerdreadnoughtCount(x) > 0).length,
-    customTimedActivatedFunction: {
-      timing: 'timing-turn-start',
-      function: (player, gameState, game, gameElement) => {
-        if (gameState.playerResources.solari < 2) {
-          return;
-        }
-
-        for (const enemy of gameState.enemyPlayers) {
-          game.removePlayerShipsFromCombat(enemy.id, 1);
-        }
-        game.payCostForPlayer(player.id, { type: 'solari', amount: 2 });
-        game.payCostForPlayer(player.id, { type: 'tech-tile-flip' }, { gameElement });
-      },
-    },
-    customTimedAIFunction: {
-      timing: 'timing-turn-start',
-      function: (player, gameState, game, gameElement) => {
-        const enemiesWithDreadnoughtsInCombat = gameState.enemyCombatUnits.filter((x) => x.shipsInCombat > 0).length;
-        if (
-          enemiesWithDreadnoughtsInCombat < 1 ||
-          gameState.playerResources.solari < 2 ||
-          gameState.playerAgentsAvailable > 0
-        ) {
-          return;
-        }
-
-        if (Math.random() + 0.075 * (gameState.currentRound - 1) > 0.5) {
-          for (const enemy of gameState.enemyPlayers) {
-            game.removePlayerShipsFromCombat(enemy.id, 1);
-          }
-          game.payCostForPlayer(player.id, { type: 'solari', amount: 2 });
-          game.payCostForPlayer(player.id, { type: 'tech-tile-flip' }, { gameElement });
-        }
-      },
-    },
-  },
-  {
     id: 'Heavy Lasguns',
-    aiEvaluation: (player, gameState) => 2 + 1.25 * (gameState.currentRound - 1) + (player.hasSwordmaster ? 2 : 0),
+    aiEvaluation: (player, gameState) => 2 + 1.25 * (gameState.currentRound - 1) + (player.hasMentat ? 2 : 0),
     customTimedActivatedFunction: {
       timing: 'timing-turn-start',
       function: (player, gameState, game, gameElement) => {
@@ -610,7 +493,7 @@ export const techTilesGameAdjustments: TechTileGameAdjustments[] = [
     aiEvaluation: (player, gameState) =>
       15 -
       0.5 * (gameState.currentRound - 1) +
-      (player.hasSwordmaster ? 2 : 0) -
+      (player.hasMentat ? 2 : 0) -
       0.1 * gameState.playerResources.spice -
       0.25 * gameState.playerCardsTrashed,
     customTimedFunction: {

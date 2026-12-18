@@ -1,13 +1,15 @@
 import { Injectable, inject } from '@angular/core';
-import { flatten } from 'lodash';
+import { flatten, sumBy } from 'lodash';
 import { ActionType, EffectReward } from 'src/app/types';
 import {
   GameState,
   PlayerGameElementFactions,
   PlayerGameElementFieldAccess,
   PlayerGameElementRewards,
+  PlayerSwordsWithCards,
 } from 'src/app/types/ai';
 import { Player } from 'src/app/types/player';
+import { getCardsSwordAmount, getEnemySwordEstimationFactor, getSelfRewardedSwordAmount } from '../helpers/ai';
 import { getPlayerdreadnoughtCount } from '../helpers/combat';
 import { isFactionScoreType } from '../helpers/faction-score';
 import {
@@ -395,7 +397,7 @@ export class GameStateService {
     const playerTurnInfos = this.turnInfoService.getPlayerTurnInfos(player.id);
 
     return {
-      aiGameStateEvaluations: this.aiPlayersService.getAIPlayer(player.id)?.gameStateEvaluations,
+      aiPlayer: this.aiPlayersService.getAIPlayer(player.id),
       playersCount: this.playersService.getPlayerCount(),
       currentRound: currentRound,
       currentRoundPhase: currentRoundPhase,
@@ -469,6 +471,7 @@ export class GameStateService {
       enemyIntrigues,
       enemyIntrigueCounts,
       enemyDiscardPiles: this.cardsService.getEnemyDiscardPiles(player.id),
+      aiEstimatedEnemySwordsOnCards: this.getAiEstimatedEnemySwordsOnCards(enemyPlayers),
       gameSettings: {
         combatMaxDeployableUnits: this.settingsService.getCombatMaxDeployableUnits(),
         troopCombatStrength: this.settingsService.getTroopStrength(),
@@ -476,11 +479,32 @@ export class GameStateService {
         factionInfluenceMaxScore: this.settingsService.getFactionInfluenceMaxScore(),
         factionInfluenceAllianceTreshold: this.settingsService.getFactionInfluenceAllianceTreshold(),
         finaleTrigger: this.settingsService.getFinaleTriggerForPlayerCount(this.playersService.getPlayerCount()),
+        ownedLocationDefendingTroops: this.settingsService.getOwnedLocationDefendingTroops(),
+        shieldedLocationDefendingTroops: this.settingsService.getShieldedLocationDefendingTroops(),
       },
       boardSpaces,
       playerAgentPlacedOnFieldThisTurn,
       playerResources: this.playersResourcesService.getPlayerResources(player.id),
     } as GameState;
+  }
+
+  private getAiEstimatedEnemySwordsOnCards(enemyPlayers: Player[]): PlayerSwordsWithCards[] {
+    const aiDifficulty = this.aiPlayersService.aiDifficulty;
+
+    return enemyPlayers.map((enemy) => {
+      const handCards = this.cardsService.getPlayerHand(enemy.id)?.cards ?? [];
+      const deckCards = this.cardsService.getPlayerDeck(enemy.id)?.cards ?? [];
+      const discardPileCards = this.cardsService.getPlayerDiscardPile(enemy.id)?.cards ?? [];
+      const techTiles = this.techTilesService.getPlayerTechTiles(enemy.id).map((x) => x.techTile);
+      const estimationFactor = getEnemySwordEstimationFactor(aiDifficulty, Math.random());
+
+      return {
+        playerId: enemy.id,
+        handCards: estimationFactor * getCardsSwordAmount(handCards),
+        cards: estimationFactor * getCardsSwordAmount([...deckCards, ...handCards, ...discardPileCards]),
+        techTiles: sumBy(techTiles, (techTile) => getSelfRewardedSwordAmount(techTile.structuredEffects ?? [])),
+      };
+    });
   }
 
   private getFactionFriendships(playerScore: PlayerScore) {
@@ -558,8 +582,7 @@ export class GameStateService {
       'intrigue-trash': 0,
       'location-control-choice': 0,
       'location-control': 0,
-      'loose-troop': 0,
-      mentat: 0,
+      'troop-trash': 0,
       persuasion: 0,
       placeholder: 0,
       shipping: 0,
@@ -567,7 +590,6 @@ export class GameStateService {
       signet: 0,
       'spice-accumulation': 0,
       sword: 0,
-      'sword-master': 0,
       tech: 0,
       'tech-or-solari': 0,
       'tech-tile': 0,
@@ -590,7 +612,7 @@ export class GameStateService {
       'dreadnought-retreat': 0,
       'card-return-to-hand': 0,
       'turn-pass': 0,
-      'leader-heal': 0,
+      'leader-health': 0,
       'leader-wound': 0,
       leadermarker: 0,
       'maker-hook': 0,
@@ -600,6 +622,7 @@ export class GameStateService {
       contract: 0,
       'shield-choice': 0,
       'dreadnought-trash': 0,
+      'board-space-block': 0,
     };
   }
 }

@@ -47,7 +47,11 @@ export class AIEffectEvaluationService {
     });
   }
 
-  getStructuredEffectUsefulnesAndCosts(structuredEffects: StructuredEffect[], player: Player, gameState: GameState) {
+  getStructuredEffectUsefulnesAndCostsForTurnState(
+    structuredEffects: StructuredEffect[],
+    player: Player,
+    gameState: GameState,
+  ) {
     let usefullness = this.getStructuredEffectsEvaluationForTurnState(structuredEffects, player, gameState, undefined, true);
     let effectsCosts: EffectReward[] = [];
 
@@ -74,7 +78,7 @@ export class AIEffectEvaluationService {
           ),
         ) as number;
 
-        const troopCosts = effectsCosts.find((x) => x.type === 'troop' || x.type === 'loose-troop');
+        const troopCosts = effectsCosts.find((x) => x.type === 'troop' || x.type === 'troop-trash');
         if (troopCosts) {
           const baseAmount = troopCosts.amount ?? 1;
           troopCosts.amount = baseAmount + effectiveTakeOverTroopCosts;
@@ -632,7 +636,12 @@ export class AIEffectEvaluationService {
       return 0;
     }
 
-    return this.ai.rewardEffectEvaluation(rewardType, player, gameState, this.getRewardEffectGameInterface());
+    const aiPersonalityModifier = gameState.aiPlayer?.personality[rewardType] ?? 1;
+
+    return (
+      this.ai.rewardEffectEvaluation(rewardType, player, gameState, this.getRewardEffectGameInterface()) *
+      aiPersonalityModifier
+    );
   }
 
   getRewardEffectEvaluationForTurnState(
@@ -647,14 +656,18 @@ export class AIEffectEvaluationService {
       return 0;
     }
 
-    return this.ai.rewardEffectEvaluationForTurnState(
-      rewardType,
-      rewardAmount,
-      player,
-      gameState,
-      this.getRewardEffectGameInterface(),
-      targetBoardSpace,
-      type,
+    const aiPersonalityModifier = gameState.aiPlayer?.personality[rewardType] ?? 1;
+
+    return (
+      this.ai.rewardEffectEvaluationForTurnState(
+        rewardType,
+        rewardAmount,
+        player,
+        gameState,
+        this.getRewardEffectGameInterface(),
+        targetBoardSpace,
+        type,
+      ) * aiPersonalityModifier
     );
   }
 

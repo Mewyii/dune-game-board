@@ -24,7 +24,7 @@ export function getRewardEffectEvaluation(
       return (
         2.7 +
         0.02 * gameState.playerTechTilesConversionCosts.water -
-        (player.hasSwordmaster ? 0.05 : 0) -
+        (player.hasMentat ? 0.05 : 0) -
         (player.hasCouncilSeat ? 0.05 : 0) -
         0.025 * getPlayerdreadnoughtCount(gameState.playerCombatUnits) -
         0.015 * (gameState.currentRound - 1) -
@@ -35,7 +35,7 @@ export function getRewardEffectEvaluation(
       return (
         2.3 +
         0.015 * gameState.playerTechTilesConversionCosts.spice -
-        (player.hasSwordmaster ? 0.1 : 0) -
+        (player.hasMentat ? 0.1 : 0) -
         (player.hasCouncilSeat ? 0.1 : 0) -
         0.05 * getPlayerdreadnoughtCount(gameState.playerCombatUnits) -
         0.02 * (gameState.currentRound - 1) -
@@ -46,7 +46,7 @@ export function getRewardEffectEvaluation(
       return (
         1.3 +
         0.01 * gameState.playerTechTilesConversionCosts.solari -
-        (player.hasSwordmaster ? 0.2 : 0) -
+        (player.hasMentat ? 0.2 : 0) -
         (player.hasCouncilSeat ? 0.2 : 0) -
         0.1 * getPlayerdreadnoughtCount(gameState.playerCombatUnits) -
         0.04 * (gameState.currentRound - 1) -
@@ -62,7 +62,7 @@ export function getRewardEffectEvaluation(
       );
     case 'troop':
       return (
-        1.6 + 0.015 * gameState.playerTechTilesConversionCosts['loose-troop'] - 0.015 * gameState.playerCardsRewards.troop
+        1.6 + 0.015 * gameState.playerTechTilesConversionCosts['troop-trash'] - 0.015 * gameState.playerCardsRewards.troop
       );
     case 'dreadnought':
       const maxDreadnoughts = game.settings.maxPlayerDreadnoughtCount;
@@ -106,9 +106,8 @@ export function getRewardEffectEvaluation(
     case 'council-seat-small':
     case 'council-seat-large':
       return !player.hasCouncilSeat ? 12 - 0.05 * (gameState.currentRound - 1) : 0;
-    case 'sword-master':
     case 'agent':
-      return !player.hasSwordmaster ? 15 - 1 * (gameState.currentRound - 1) : 0;
+      return !player.hasMentat ? 15 - 1 * (gameState.currentRound - 1) : 0;
     case 'spice-accumulation':
       return 0;
     case 'victory-point':
@@ -151,7 +150,6 @@ export function getRewardEffectEvaluation(
     case 'faction-influence-down-fremen':
       return -3;
     case 'agent-lift':
-    case 'mentat':
       return 2.5 + 0.25 * (gameState.currentRound - 1);
     case 'signet':
       return gameState.playerLeader && gameState.playerLeader.signetTokenOrFieldMarkerValue
@@ -170,7 +168,7 @@ export function getRewardEffectEvaluation(
       return 9 + 0.25 * (gameState.currentRound - 1);
     case 'location-control-choice':
       return 9 + 0.25 * (gameState.currentRound - 1);
-    case 'loose-troop':
+    case 'troop-trash':
       return -1.6 + 0.1 * (gameState.currentRound - 1);
     case 'trash-self':
       return -1.25;
@@ -192,7 +190,7 @@ export function getRewardEffectEvaluation(
       );
     case 'tech-tile-trash':
       return -5;
-    case 'leader-heal':
+    case 'leader-health':
       return 2 - 0.1 * (gameState.currentRound - 1);
     case 'leader-wound':
       return -2 + 0.1 * (gameState.currentRound - 1);
@@ -255,8 +253,8 @@ export function getRewardEffectEvaluationForTurnState(
       return (
         (combatBoardSpace ? 1.125 : 1.0) * value +
         0.2 * (3 - gameState.playerCombatUnits.troopsInGarrison) +
-        0.25 * gameState.playerIntriguesConversionCosts['loose-troop'] +
-        0.25 * gameState.playerTechTilesConversionCosts['loose-troop']
+        0.25 * gameState.playerIntriguesConversionCosts['troop-trash'] +
+        0.25 * gameState.playerTechTilesConversionCosts['troop-trash']
       );
     case 'dreadnought':
       const combatField = targetBoardSpace?.rewards.some((x) => x.type === 'combat');
@@ -298,10 +296,7 @@ export function getRewardEffectEvaluationForTurnState(
     case 'council-seat-small':
     case 'council-seat-large':
       return value;
-    case 'sword-master':
     case 'agent':
-      return value;
-    case 'mentat':
       return value;
     case 'spice-accumulation':
       return value;
@@ -478,7 +473,7 @@ export function getRewardEffectEvaluationForTurnState(
       }
 
       return controllableFreeLocations.length > 0 ? value : controllableEnemyLocations.length > 0 ? value * 0.9 : -3;
-    case 'loose-troop':
+    case 'troop-trash':
       return value + 0.33 * gameState.playerCombatUnits.troopsInGarrison;
     case 'trash-self':
       return value;
@@ -508,8 +503,8 @@ export function getRewardEffectEvaluationForTurnState(
       } else {
         return 0;
       }
-    case 'leader-heal':
-      return value * 0.35 * (4 - gameState.playerResources['leader-heal']);
+    case 'leader-health':
+      return value * 0.35 * (4 - gameState.playerResources['leader-health']);
     case 'leader-wound':
       return value;
     default:

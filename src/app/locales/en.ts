@@ -63,6 +63,9 @@ export const enLocale = {
   commonEffectLocationChoice: 'Pick Location',
   commonEffectLocationOrBoardSpaceChoice: 'Pick Location or Board Space',
   commonEffectCombatUnitChoice: 'Pick Units',
+  commonEffectBoardSpaceBlock: 'Put {resource:troop} on {0} board space of your choice. It is blocked for this round.',
+  commonEffectBoardSpaceBlockMultiple:
+    'Put {resource:troop} on up to {0} board spaces of your choice. They are blocked for this round.',
   commonNavigationGameBoard: 'Game Board',
   commonNavigationStartingCards: 'Starting Cards',
   commonNavigationImperiumCards: 'Imperium Cards',

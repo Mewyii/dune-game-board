@@ -5,7 +5,7 @@ export const resourceTypes = [
   'focus',
   'signet',
   'persuasion',
-  'leader-heal',
+  'leader-health',
   'leadermarker',
 ] as const;
 

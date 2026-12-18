@@ -2,7 +2,9 @@ import { cloneDeep } from 'lodash';
 import {
   GameProgressCurvePoint,
   getEstimatedGameProgress,
+  getOpenConflictLocationValue,
   getParticipateInCombatDesire,
+  getPickableConflictLocationIds,
   getValueOnGameProgressCurve,
   getWinCombatDesire,
   noOneHasMoreInfluence,
@@ -28,9 +30,9 @@ export function getRewardEffectEvaluation(
   switch (rewardType) {
     case 'water':
       return (
-        3 +
+        3.2 +
         0.02 * gameState.playerTechTilesConversionCosts.water -
-        (player.hasSwordmaster ? 0.05 : 0) -
+        (player.hasMentat ? 0.05 : 0) -
         (player.hasCouncilSeat ? 0.05 : 0) -
         0.025 * getPlayerdreadnoughtCount(gameState.playerCombatUnits) -
         0.02 * (gameState.currentRound - 1) -
@@ -41,7 +43,7 @@ export function getRewardEffectEvaluation(
       return (
         2.4 +
         0.015 * gameState.playerTechTilesConversionCosts.spice -
-        (player.hasSwordmaster ? 0.1 : 0) -
+        (player.hasMentat ? 0.1 : 0) -
         (player.hasCouncilSeat ? 0.1 : 0) -
         0.05 * getPlayerdreadnoughtCount(gameState.playerCombatUnits) -
         0.02 * (gameState.currentRound - 1) -
@@ -52,7 +54,7 @@ export function getRewardEffectEvaluation(
       return (
         1.2 +
         0.01 * gameState.playerTechTilesConversionCosts.solari -
-        (player.hasSwordmaster ? 0.15 : 0) -
+        (player.hasMentat ? 0.15 : 0) -
         0.1 * getPlayerdreadnoughtCount(gameState.playerCombatUnits) -
         0.03 * (gameState.currentRound - 1) -
         0.01 * gameState.playerCardsRewards.solari -
@@ -61,14 +63,14 @@ export function getRewardEffectEvaluation(
     case 'tech':
     case 'tech-or-solari':
       return (
-        2 +
+        1.8 +
         0.025 * (gameState.currentRound - 1) -
         0.05 * gameState.playerCardsRewards.tech -
         0.05 * gameState.playerTechTilesRewards.tech
       );
     case 'troop':
       return (
-        1.6 + 0.015 * gameState.playerTechTilesConversionCosts['loose-troop'] - 0.015 * gameState.playerCardsRewards.troop
+        1.5 + 0.015 * gameState.playerTechTilesConversionCosts['troop-trash'] - 0.015 * gameState.playerCardsRewards.troop
       );
     case 'dreadnought':
       const maxDreadnoughts = game.settings.maxPlayerDreadnoughtCount;
@@ -86,7 +88,7 @@ export function getRewardEffectEvaluation(
       );
     case 'card-discard':
       return (
-        -1.6 -
+        -1.5 -
         0.05 * gameState.playerCardsBought -
         0.075 * gameState.playerCardsTrashed +
         0.01 * gameState.playerCardsRewards['card-draw']
@@ -96,7 +98,7 @@ export function getRewardEffectEvaluation(
     case 'card-trash-in-play':
     case 'focus':
       return (
-        1.5 +
+        1.6 +
         0.2 * gameState.playerCardsBought -
         0.3 * gameState.playerCardsTrashed -
         0.02 * gameState.playerCardsRewards.focus -
@@ -107,7 +109,12 @@ export function getRewardEffectEvaluation(
     case 'intrigue':
       return 2 + 0.05 * (gameState.currentRound - 1) - 0.01 * gameState.playerCardsRewards.intrigue;
     case 'persuasion':
-      return 2.5 - 0.075 * (gameState.currentRound - 1) - (gameState.isFinale ? 0.5 : 0);
+      return (
+        2.3 -
+        0.05 * (gameState.currentRound - 1) -
+        (gameState.isFinale ? 0.5 : 0) -
+        0.01 * gameState.playerCardsRewards['card-draw']
+      );
     case 'foldspace':
       return (
         2.1 +
@@ -131,9 +138,8 @@ export function getRewardEffectEvaluation(
         getValueOnGameProgressCurve(getEstimatedGameProgress(gameState), councilSeatValueCurve) +
         getRewardEffectEvaluation('faction-influence-up-choice', player, gameState, game)
       );
-    case 'sword-master':
     case 'agent':
-      if (player.hasSwordmaster) {
+      if (player.hasMentat) {
         return 0;
       }
 
@@ -198,7 +204,6 @@ export function getRewardEffectEvaluation(
     case 'faction-influence-down-fremen':
       return -3;
     case 'agent-lift':
-    case 'mentat':
       return 2.5 + 0.25 * (gameState.currentRound - 1);
     case 'signet':
       return gameState.playerLeader && gameState.playerLeader.signetTokenOrFieldMarkerValue
@@ -219,7 +224,7 @@ export function getRewardEffectEvaluation(
       return 9 + 0.25 * (gameState.currentRound - 1);
     case 'shield-choice':
       return 3.5 - 0.1 * (gameState.currentRound - 1);
-    case 'loose-troop':
+    case 'troop-trash':
       return -1.6 + 0.1 * (gameState.currentRound - 1);
     case 'trash-self':
       return -1.25;
@@ -231,7 +236,7 @@ export function getRewardEffectEvaluation(
     case 'dreadnought-insert-or-retreat':
       return getPlayerdreadnoughtCount(gameState.playerCombatUnits) > 0 ? 2 : 1;
     case 'dreadnought-retreat':
-      return getPlayerdreadnoughtCount(gameState.playerCombatUnits) > 0 ? -1 : -3;
+      return getPlayerdreadnoughtCount(gameState.playerCombatUnits) > 0 ? -1 : -2;
     case 'card-return-to-hand':
       return (
         2 +
@@ -241,7 +246,7 @@ export function getRewardEffectEvaluation(
       );
     case 'tech-tile-trash':
       return -5 + (gameState.isFinale ? 1.0 : 0);
-    case 'leader-heal':
+    case 'leader-health':
       return 2 - 0.1 * (gameState.currentRound - 1);
     case 'leader-wound':
       return -2 + 0.1 * (gameState.currentRound - 1);
@@ -329,8 +334,8 @@ export function getRewardEffectEvaluationForTurnState(
       return (
         (combatBoardSpace ? 1.125 : 1.0) * value +
         0.2 * (3 - gameState.playerCombatUnits.troopsInGarrison) +
-        0.25 * gameState.playerIntriguesConversionCosts['loose-troop'] +
-        0.25 * gameState.playerTechTilesConversionCosts['loose-troop']
+        0.25 * gameState.playerIntriguesConversionCosts['troop-trash'] +
+        0.25 * gameState.playerTechTilesConversionCosts['troop-trash']
       );
     case 'dreadnought':
       const combatField = targetBoardSpace?.rewards.some((x) => x.type === 'combat');
@@ -351,7 +356,9 @@ export function getRewardEffectEvaluationForTurnState(
           rewardAmount <= gameState.playerDeckCards.length ? rewardAmount : gameState.playerDeckCards.length;
         const efficiency = drawableCards / rewardAmount;
 
-        return value * efficiency;
+        const imperiumRowEvaluationModifier = gameState.aiPlayer?.gameStateEvaluations?.imperiumRowEvaluation ?? 0.5;
+
+        return value * 2 * (0.4 + imperiumRowEvaluationModifier / 5) * efficiency;
       }
     case 'card-discard':
       return value + 0.025 * gameState.playerHandCards.length;
@@ -370,10 +377,11 @@ export function getRewardEffectEvaluationForTurnState(
 
       return value - 0.25 * gameState.playerIntrigueCount;
     case 'persuasion':
-      return value * 2 * (gameState.aiGameStateEvaluations?.imperiumRowEvaluation ?? 1);
+      const imperiumRowEvaluationModifier = gameState.aiPlayer?.gameStateEvaluations?.imperiumRowEvaluation ?? 0.5;
+      return value * 2 * (0.25 + imperiumRowEvaluationModifier / 2);
     case 'foldspace':
       let importantFieldAccessValue = 0;
-      if (!player.hasSwordmaster) {
+      if (!player.hasMentat) {
         if (gameState.playerResources.solari > 9 && !gameState.playerHandCardsFieldAccess.some((x) => x === 'landsraad')) {
           importantFieldAccessValue += 5;
         }
@@ -392,10 +400,7 @@ export function getRewardEffectEvaluationForTurnState(
     case 'council-seat-small':
     case 'council-seat-large':
       return value;
-    case 'sword-master':
     case 'agent':
-      return value;
-    case 'mentat':
       return value;
     case 'spice-accumulation':
       return value;
@@ -425,23 +430,9 @@ export function getRewardEffectEvaluationForTurnState(
       if (gameState.playerTurnInfos?.canEnterCombat) {
         return -3;
       }
-      let canUseCombat = !!gameState.conflict?.boardSpaceId;
-      if (!canUseCombat) {
-        const agentsOnFields = cloneDeep(gameState.playerAgentsOnFields);
-
-        if (targetBoardSpace?.ownerReward) {
-          agentsOnFields.push({ playerId: player.id, fieldId: targetBoardSpace.title.en, state: 'placed' });
-        }
-
-        const pickableLocations = agentsOnFields.filter((x) =>
-          gameState.locations.some((y) => x.fieldId === y.actionField.title.en),
-        );
-
-        if (pickableLocations.length > 0) {
-          canUseCombat = true;
-        }
-      }
-
+      const targetLocationId = targetBoardSpace?.ownerReward ? targetBoardSpace.title.en : undefined;
+      const canUseCombat =
+        !!gameState.conflict?.boardSpaceId || getPickableConflictLocationIds(gameState, targetLocationId).length > 0;
       if (!canUseCombat) {
         return -3;
       }
@@ -449,13 +440,16 @@ export function getRewardEffectEvaluationForTurnState(
       const participateDesire = getParticipateInCombatDesire(gameState);
       const winDesire = getWinCombatDesire(gameState);
       const pickConflictBonus = !gameState.conflict ? 1 : 0;
+      // Opening the conflict needs at least one deployable troop, but no chance to win.
+      const openConflictLocationBonus =
+        gameState.playerCombatUnits.troopsInGarrison > 0 ? getOpenConflictLocationValue(gameState, targetLocationId) : 0;
       const burnTroopsBonus =
         gameState.playerCombatUnits.troopsInGarrison > 8 ? gameState.playerCombatUnits.troopsInGarrison - 8 : 0;
+      const conflictEvaluation = gameState.aiPlayer?.gameStateEvaluations?.conflictEvaluation ?? 1;
       return (
-        2 *
-          (2 * (winDesire > participateDesire ? winDesire : participateDesire)) *
-          (2 * (gameState.aiGameStateEvaluations?.conflictEvaluation ?? 1)) +
+        2 * (2 * (winDesire > participateDesire ? winDesire : participateDesire)) * (2 * (0.25 + conflictEvaluation / 2)) +
         pickConflictBonus +
+        openConflictLocationBonus +
         burnTroopsBonus
       );
     case 'intrigue-trash':
@@ -612,7 +606,7 @@ export function getRewardEffectEvaluationForTurnState(
       const shieldablePlayerLocations = gameState.playerLocations.filter((x) => !x.isShielded);
 
       return shieldablePlayerLocations.length > 0 ? value : 0;
-    case 'loose-troop':
+    case 'troop-trash':
       return value + 0.33 * gameState.playerCombatUnits.troopsInGarrison;
     case 'trash-self':
       return value;
@@ -629,6 +623,11 @@ export function getRewardEffectEvaluationForTurnState(
     case 'dreadnought-insert-or-retreat':
       return gameState.playerCombatUnits.shipsInGarrison > 0 ? value : 0;
     case 'dreadnought-retreat':
+      const shipsInCombat = gameState.playerCombatUnits.shipsInCombat;
+      if (shipsInCombat < 1) {
+        return 0;
+      }
+
       const unitsInCombat = gameState.playerCombatUnits.shipsInCombat + gameState.playerCombatUnits.troopsInCombat;
       return value * (4 - gameState.playerAgentsAvailable / 2) - (unitsInCombat < 2 ? 2 : 0);
     case 'card-return-to-hand':
@@ -642,16 +641,19 @@ export function getRewardEffectEvaluationForTurnState(
       } else {
         return 0;
       }
-    case 'leader-heal':
+    case 'leader-health':
       const defaultHealthCosts = [3];
 
       const maxDefaultHealthCosts = Math.max(...defaultHealthCosts);
-      const excessHealth = gameState.playerResources['leader-heal'] - maxDefaultHealthCosts;
+      const excessHealth = gameState.playerResources['leader-health'] - maxDefaultHealthCosts;
       if (excessHealth > 0) {
         return value / (1 + excessHealth);
       }
 
-      return value * 0.35 * (4 - gameState.playerResources['leader-heal']);
+      const leaderHealth = gameState.playerResources['leader-health'];
+      const leaderWoundedModifier = gameState.playerLeader?.isFlipped ? 2 : 0;
+
+      return value * 0.35 * (4 + leaderWoundedModifier - leaderHealth);
     case 'leader-wound':
       return value;
     default:
@@ -720,7 +722,7 @@ function getTechTileEvaluationForTurnState(
       }
     }
 
-    return value * 0.1 * highestTechTileEvaluation;
+    return value * 0.15 * highestTechTileEvaluation;
   }
 
   return 0;
@@ -750,7 +752,7 @@ function getSolariEvaluationForTurnState(
       }
     }
   }
-  if (!player.hasSwordmaster) {
+  if (!player.hasMentat) {
     targetSolariCosts.push(swordMasterCosts);
   } else if (gameState.playerDreadnoughtCount < 1) {
     targetSolariCosts.push(dreadnoughtCosts);

@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import {
   Effect,
   EffectPlayerTurnTiming,
@@ -34,13 +34,13 @@ import { CombatManager } from './combat-manager.service';
 import { ConflictsService } from './conflicts.service';
 import { GameElement } from './game-manager.service';
 import { GameModifiersService } from './game-modifier.service';
+import { ImmediateEffectOptionsService } from './immediate-effect-options.service';
 import { IntriguesService } from './intrigues.service';
 import { LeadersService } from './leaders.service';
 import { LocationsService } from './location-manager.service';
 import { LoggingService } from './log.service';
 import { PlayerAgentsService } from './player-agents.service';
 import { PlayerResourcesService } from './player-resources.service';
-import { ImmediateEffectOptionsService } from './immediate-effect-options.service';
 import { isImmediateEffectType, PlayerRewardChoicesService } from './player-reward-choices.service';
 import { PlayerFactionScoreType, PlayerScoreManager } from './player-score-manager.service';
 import { TurnInfoService } from './player-turn-info.service';
@@ -174,7 +174,7 @@ export class EffectsService {
         this.audioManager.playSound('spice', rewardAmount);
       } else if (rewardType === 'focus') {
         this.audioManager.playSound('focus');
-      } else if (rewardType === 'leader-heal') {
+      } else if (rewardType === 'leader-health') {
         this.audioManager.playSound('leader-heal');
       } else if (rewardType === 'signet') {
         this.audioManager.playSound('signet');
@@ -319,10 +319,8 @@ export class EffectsService {
       this.combatManager.addAdditionalCombatPowerToPlayer(playerId, rewardAmount);
     } else if (rewardType === 'council-seat-small' || rewardType === 'council-seat-large') {
       this.addHighCouncilSeatIfPossible(playerId);
-    } else if (rewardType === 'sword-master' || rewardType === 'agent') {
+    } else if (rewardType === 'agent') {
       this.addSwordmasterIfPossible(playerId);
-      this.playerAgentsService.addPlayerAgent(playerId);
-    } else if (rewardType === 'mentat') {
       this.playerAgentsService.addPlayerAgent(playerId);
     } else if (rewardType === 'agent-lift') {
       this.addPlayerRewardChoiceIfResolvable(playerId, {
@@ -385,6 +383,11 @@ export class EffectsService {
     } else if (rewardType === 'shield-choice') {
       this.addPlayerRewardChoiceIfResolvable(playerId, {
         type: 'shield-choice',
+        amount: rewardAmount,
+      });
+    } else if (rewardType === 'board-space-block') {
+      this.addPlayerRewardChoiceIfResolvable(playerId, {
+        type: 'board-space-block',
         amount: rewardAmount,
       });
     } else if (rewardType === 'signet-ring') {
@@ -502,7 +505,7 @@ export class EffectsService {
       });
     } else if (costType === 'sword') {
       this.combatManager.removeAdditionalCombatPowerFromPlayer(playerId, costAmount);
-    } else if (costType === 'troop' || costType === 'loose-troop') {
+    } else if (costType === 'troop' || costType === 'troop-trash') {
       this.combatManager.removePlayerTroopsFromGarrison(playerId, costAmount);
     } else if (costType === 'dreadnought') {
       this.combatManager.removePlayerShipsFromGarrison(playerId, costAmount);
@@ -557,7 +560,7 @@ export class EffectsService {
   private addSwordmasterIfPossible(playerId: number) {
     const player = this.playersService.getPlayer(playerId);
 
-    if (player && !player.hasSwordmaster) {
+    if (player && !player.hasMentat) {
       this.audioManager.playSound('swordmaster');
       this.playersService.addPermanentAgentToPlayer(playerId);
     }

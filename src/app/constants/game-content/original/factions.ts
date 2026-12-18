@@ -186,7 +186,7 @@ export const factionsOriginal: Faction[] = [
         title: { de: 'mentat', en: 'mentat' },
         actionType: 'landsraad',
         costs: [{ type: 'solari', amount: 2 }],
-        rewards: [{ type: 'card-draw' }, { type: 'mentat', iconHeight: 50 }],
+        rewards: [{ type: 'card-draw' }, { type: 'agent', iconHeight: 50 }],
         pathToImage: 'assets/images/action-backgrounds/mentat_4.png',
       },
       {
@@ -200,7 +200,7 @@ export const factionsOriginal: Faction[] = [
         title: { de: 'schwertmeister', en: 'swordmaster' },
         actionType: 'landsraad',
         costs: [{ type: 'solari', amount: 8 }],
-        rewards: [{ type: 'sword-master', iconHeight: 50 }],
+        rewards: [{ type: 'agent', iconHeight: 50 }],
         pathToImage: 'assets/images/action-backgrounds/swordmaster_2.png',
         customWidth: '135px',
       },

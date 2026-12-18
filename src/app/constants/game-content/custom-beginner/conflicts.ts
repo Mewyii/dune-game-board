@@ -91,9 +91,9 @@ export const conflictsCustomBeginner: Conflict[] = [
     boardSpaceId: 'Space Port',
     lvl: 1,
     rewards: [
-      [{ type: 'location-control' }, { type: 'leader-heal' }],
-      [{ type: 'faction-influence-up-choice' }, { type: 'leader-heal' }, { type: 'leader-heal' }],
-      [{ type: 'leader-heal' }],
+      [{ type: 'location-control' }, { type: 'leader-health' }],
+      [{ type: 'faction-influence-up-choice' }, { type: 'leader-health' }, { type: 'leader-health' }],
+      [{ type: 'leader-health' }],
     ],
   },
 
@@ -114,7 +114,7 @@ export const conflictsCustomBeginner: Conflict[] = [
     lvl: 1,
     rewards: [
       [{ type: 'location-control' }, { type: 'water' }],
-      [{ type: 'faction-influence-up-choice' }, { type: 'water' }, { type: 'leader-heal' }],
+      [{ type: 'faction-influence-up-choice' }, { type: 'water' }, { type: 'leader-health' }],
       [{ type: 'water' }],
     ],
   },
@@ -156,7 +156,7 @@ export const conflictsCustomBeginner: Conflict[] = [
     lvl: 1,
     rewards: [
       [{ type: 'location-control' }, { type: 'focus' }],
-      [{ type: 'water' }, { type: 'leader-heal' }, { type: 'focus' }],
+      [{ type: 'water' }, { type: 'leader-health' }, { type: 'focus' }],
       [{ type: 'focus' }],
     ],
   },
@@ -219,8 +219,8 @@ export const conflictsCustomBeginner: Conflict[] = [
     boardSpaceId: 'The Great Flat',
     lvl: 1,
     rewards: [
-      [{ type: 'location-control' }, { type: 'leader-heal' }],
-      [{ type: 'intrigue' }, { type: 'intrigue' }, { type: 'leader-heal' }],
+      [{ type: 'location-control' }, { type: 'leader-health' }],
+      [{ type: 'intrigue' }, { type: 'intrigue' }, { type: 'leader-health' }],
       [{ type: 'intrigue' }],
     ],
   },
@@ -252,8 +252,8 @@ export const conflictsCustomBeginner: Conflict[] = [
     lvl: 1,
     rewards: [
       [{ type: 'location-control' }, { type: 'focus' }],
-      [{ type: 'solari', amount: 3 }, { type: 'focus' }, { type: 'leader-heal' }],
-      [{ type: 'leader-heal' }],
+      [{ type: 'solari', amount: 3 }, { type: 'focus' }, { type: 'leader-health' }],
+      [{ type: 'leader-health' }],
     ],
   },
 ];

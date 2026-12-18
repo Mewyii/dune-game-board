@@ -356,7 +356,10 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
               (x) => playerCombatScore + maxAdditionalCombatScore > x,
             )!;
 
-            const signetsToBePlayed = Math.min(targetEnemyCombatScore - playerCombatScore, maxAdditionalScoreTroughSignets);
+            const signetsToBePlayed = Math.min(
+              targetEnemyCombatScore + 1 - playerCombatScore,
+              maxAdditionalScoreTroughSignets,
+            );
 
             game.payCostForPlayer(player.id, { type: 'signet', amount: signetsToBePlayed });
             game.addRewardToPlayer(player.id, { type: 'sword', amount: signetsToBePlayed });
@@ -1605,8 +1608,7 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
   {
     id: 'Dara Moritani',
     aiAdjustments: {
-      fieldEvaluationModifier: (player, gameState, field) =>
-        field.rewards.some((x) => x.type === 'sword-master') ? 1.1 : 1,
+      fieldEvaluationModifier: (player, gameState, field) => (field.rewards.some((x) => x.type === 'agent') ? 1.1 : 1),
     },
     gameModifiers: {
       fieldEnemyAgentAccess: [
@@ -1673,7 +1675,7 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
               gameState,
             );
           } else {
-            if (!player.hasSwordmaster && gameState.currentRound < 4) {
+            if (!player.hasMentat && gameState.currentRound < 4) {
               return;
             }
 

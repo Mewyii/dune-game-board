@@ -1,5 +1,5 @@
-import { Injectable, inject } from '@angular/core';
-import { ActiveFactionType, activeFactionTypes, DuneLocation, EffectType } from 'src/app/types';
+import { inject, Injectable } from '@angular/core';
+import { ActionField, ActiveFactionType, activeFactionTypes, DuneLocation, EffectType } from 'src/app/types';
 import { IntrigueDeckCard } from 'src/app/types/intrigue';
 import { BoardSpacesService } from './board-spaces.service';
 import { CardsService, ImperiumDeckCard } from './cards.service';
@@ -65,14 +65,18 @@ export class ImmediateEffectOptionsService {
 
   getBoardSpacesWithPlayerAgents(playerId: number): DuneLocation[] {
     const playerFieldIds = this.getFieldIdsWithPlayerAgents(playerId);
-    return this.boardSpacesService.boardSpaces
-      .filter((boardSpace) => playerFieldIds.includes(boardSpace.title.en))
-      .map((boardSpace) => ({
-        actionField: boardSpace,
-        color: this.settingsService.getBoardSpaceColor(boardSpace.actionType) ?? '',
-        // The board space selector dialog does not use the board position.
-        position: { marginTop: 0, marginLeft: 0 },
-      }));
+    const playerBoardSpaces = this.boardSpacesService.boardSpaces.filter((boardSpace) =>
+      playerFieldIds.includes(boardSpace.title.en),
+    );
+    return this.convertBoardSpacesToLocations(playerBoardSpaces);
+  }
+
+  getBlockableBoardSpaces(): DuneLocation[] {
+    const occupiedFieldIds = this.playerAgentsService.getPlayersAgentsOnFields().map((agent) => agent.fieldId);
+    const blockableBoardSpaces = this.boardSpacesService.boardSpaces.filter(
+      (boardSpace) => !occupiedFieldIds.includes(boardSpace.title.en),
+    );
+    return this.convertBoardSpacesToLocations(blockableBoardSpaces);
   }
 
   getDiscardableHandCards(playerId: number): ImperiumDeckCard[] {
@@ -102,6 +106,8 @@ export class ImmediateEffectOptionsService {
         return this.getUnshieldedPlayerLocations(playerId);
       case 'agent-lift':
         return this.getBoardSpacesWithPlayerAgents(playerId);
+      case 'board-space-block':
+        return this.getBlockableBoardSpaces();
       case 'card-discard':
         return this.getDiscardableHandCards(playerId);
       case 'card-return-to-hand':
@@ -115,5 +121,14 @@ export class ImmediateEffectOptionsService {
 
   private getFieldIdsWithPlayerAgents(playerId: number) {
     return this.playerAgentsService.getPlayerAgentsOnFields(playerId).map((agent) => agent.fieldId);
+  }
+
+  private convertBoardSpacesToLocations(boardSpaces: ActionField[]): DuneLocation[] {
+    return boardSpaces.map((boardSpace) => ({
+      actionField: boardSpace,
+      color: this.settingsService.getBoardSpaceColor(boardSpace.actionType) ?? '',
+      // The board space selector dialog does not use the board position.
+      position: { marginTop: 0, marginLeft: 0 },
+    }));
   }
 }

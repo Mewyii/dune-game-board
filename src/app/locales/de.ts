@@ -75,6 +75,9 @@ export const deLocale: Locale = {
   commonEffectLocationChoice: 'Ort auswählen',
   commonEffectLocationOrBoardSpaceChoice: 'Ort oder Feld auswählen',
   commonEffectCombatUnitChoice: 'Einheiten auswählen',
+  commonEffectBoardSpaceBlock: 'Lege {resource:troop} auf {0} Feld deiner Wahl. Es ist für diese Runde blockiert.',
+  commonEffectBoardSpaceBlockMultiple:
+    'Lege {resource:troop} auf bis zu {0} Felder deiner Wahl. Sie sind für diese Runde blockiert.',
   commonMenuNavigation: 'Menü',
   commonMenuAudio: 'Audio',
   commonMenuLanguage: 'Sprache',

@@ -45,7 +45,7 @@ import { CardAcquiringPlacementType } from '../constants/board-settings';
 import { imperiumCardsGameAdjustments } from '../constants/imperium-cards-game-adjustments';
 import { leadersGameAdjustments } from '../constants/leaders-game-adjustments';
 import { techTilesGameAdjustments } from '../constants/tech-tiles-game-adjustments';
-import { getPlayerCombatStrength, getPlayerGarrisonStrength } from '../helpers/combat';
+import { getPlayerCombatStrength } from '../helpers/combat';
 import { delay } from '../helpers/common';
 import { playerCanEnterCombat } from '../helpers/turn-infos';
 import { AIBoardSpacesService } from './ai/ai-board-spaces.service';
@@ -270,7 +270,7 @@ export class GameManager {
     }
 
     this.roundService.resetRound();
-    this.roundService.setRoundPhase('select leaders');
+    this.roundService.setRoundPhase('select-leaders');
     this.activePlayerIdSubject.next(1);
 
     for (const player of newPlayers) {
@@ -295,14 +295,15 @@ export class GameManager {
     const players = this.playersService.getPlayers();
     const firstActivePlayerId = Math.floor(Math.random() * players.length) + 1;
 
+    for (const player of players) {
+      this.resolveLeaderEffects(player.id, 'timing-game-start');
+    }
+
     this.startingPlayerIdSubject.next(firstActivePlayerId);
     this.playersService.increaseTurnNumberForPlayer(firstActivePlayerId);
     this.activePlayerIdSubject.next(firstActivePlayerId);
 
-    for (const player of players) {
-      this.resolveLeaderEffects(player.id, 'timing-game-start');
-      this.resolveLeaderEffects(player.id, 'timing-round-start', true);
-    }
+    this.resolveLeaderEffects(firstActivePlayerId, 'timing-round-start');
 
     if (this.settingsService.eventsEnabled) {
       const event = this.duneEventsManager.getCurrentEvent();
@@ -385,8 +386,10 @@ export class GameManager {
             }
 
             const winnerDreadnoughtsInCombat = this.combatManager.getPlayerCombatUnits(playerId)?.shipsInCombat ?? 0;
-            const playerLocations = this.locationsService.getPlayerLocations(playerId).length;
-            const maxShieldableLocations = min([winnerDreadnoughtsInCombat, playerLocations]);
+            const unshieldedPlayerLocations = this.locationsService
+              .getPlayerLocations(playerId)
+              .filter((x) => !x.isShielded).length;
+            const maxShieldableLocations = min([winnerDreadnoughtsInCombat, unshieldedPlayerLocations]);
             for (let i = 0; i < maxShieldableLocations; i++) {
               this.playerRewardChoicesService.addPlayerConversionChoice(playerId, {
                 type: 'helper-trade',
@@ -558,6 +561,7 @@ export class GameManager {
 
   playerPassedConflict(playerId: number) {
     this.playersService.setTurnStateForPlayer(playerId, 'done');
+    this.loggingService.logPlayerPassedConflict(playerId);
   }
 
   async addAgentToField(field: ActionField) {
@@ -802,14 +806,17 @@ export class GameManager {
 
       if (this.roundService.currentRoundPhase === 'agent-placement') {
         this.playersService.increaseTurnNumberForPlayer(nextPlayer.id);
-      }
-      this.setActiveAIPlayer(nextPlayer.id);
-      if (nextPlayer.isAI && this.roundService.currentRoundPhase === 'agent-placement') {
-        this.aiManager.setPreferredFieldsForAIPlayer(nextPlayer.id);
-        // if (nextPlayer.turnNumber === 1) {
-        //   this.resolveLeaderEffects(nextPlayer.id, 'timing-round-start');
-        //   await this.resolveTechTileEffects(nextPlayer.id, 'timing-round-start');
-        // }
+        const currentTurnNumber = nextPlayer.turnNumber + 1;
+
+        if (nextPlayer.isAI) {
+          this.setActiveAIPlayer(nextPlayer.id);
+          this.aiManager.setPreferredFieldsForAIPlayer(nextPlayer.id);
+
+          if (currentTurnNumber === 1) {
+            this.resolveLeaderEffects(nextPlayer.id, 'timing-round-start');
+            await this.resolveTechTileEffects(nextPlayer.id, 'timing-round-start');
+          }
+        }
       }
     }
   }
@@ -893,7 +900,7 @@ export class GameManager {
         }
 
         if (effectiveTakeOverTroopCosts > 0) {
-          this.effectsService.payCostForPlayer(playerId, { type: 'loose-troop', amount: effectiveTakeOverTroopCosts });
+          this.effectsService.payCostForPlayer(playerId, { type: 'troop-trash', amount: effectiveTakeOverTroopCosts });
         }
 
         this.effectsService.payCostForPlayer(
@@ -1051,6 +1058,11 @@ export class GameManager {
           ? this.settingsService.getShieldedLocationDefendingTroops()
           : this.settingsService.getOwnedLocationDefendingTroops();
         this.combatManager.createPlayerTroopsIntoCombat(ownedLocation.playerId, defendingTroops);
+        this.loggingService.logPlayerDefendingTroopsDeployed(
+          ownedLocation.playerId,
+          this.t.translateLS(boardSpace.title),
+          defendingTroops,
+        );
       }
     }
 
@@ -1250,11 +1262,18 @@ export class GameManager {
           const effects = techTile.structuredEffects;
           if (effects) {
             const gameState = this.getGameState(player);
-            this.effectsService.resolveStructuredEffects(effects, player, gameState, {
-              type: 'tech-tile',
-              object: techTile,
-            });
-            effectsResolved = true;
+            const effectEvaluation = this.effectEvaluationService.getStructuredEffectsEvaluationForTurnState(
+              effects,
+              player,
+              gameState,
+            );
+            if (effectEvaluation > 0 && Math.random() > (effects.length - 1) / 5) {
+              this.effectsService.resolveStructuredEffects(effects, player, gameState, {
+                type: 'tech-tile',
+                object: techTile,
+              });
+              effectsResolved = true;
+            }
           }
 
           if (customEffects?.customTimedAIFunction) {
@@ -1293,6 +1312,21 @@ export class GameManager {
         this.aiResolveRewardChoices(player);
       } else {
         this.resolvePlayerRewardChoicesOnThisDevice(player);
+      }
+    }
+  }
+
+  blockBoardSpacesForRound(playerId: number, boardSpaceIds: string[]) {
+    const enemyPlayerIds = this.playersService
+      .getPlayers()
+      .map((player) => player.id)
+      .filter((id) => id !== playerId);
+
+    for (const affectedPlayerId of [playerId, ...enemyPlayerIds]) {
+      for (const boardSpaceId of boardSpaceIds) {
+        this.gameModifiersService.addPlayerGameModifiers(affectedPlayerId, {
+          fieldBlock: [{ id: 'board-space-block', fieldId: boardSpaceId, currentRoundOnly: true }],
+        });
       }
     }
   }
@@ -1453,6 +1487,8 @@ export class GameManager {
             this.locationsService.setLocationIsShielded(locationId);
           }
         }
+      } else if (choiceType === 'board-space-block') {
+        this.aiBlockBoardSpaces(player, choiceAmount);
       } else if (choiceType === 'faction-influence-up-choice') {
         for (let i = 0; i < choiceAmount; i++) {
           const factionType = this.aiManager.getFactionInfluenceIncreaseChoice(player);
@@ -1549,29 +1585,7 @@ export class GameManager {
         }
       }
 
-      let pickedConflict: ConflictDeckCard | undefined = undefined;
-      if (pickableConflicts.length > 0) {
-        pickableConflicts.sort(
-          (a, b) =>
-            this.effectEvaluationService.getRewardArrayEvaluationForTurnState(b.rewards[0], player, gameState) -
-            this.effectEvaluationService.getRewardArrayEvaluationForTurnState(a.rewards[0], player, gameState),
-        );
-        const enemyGarrisonStrengths = gameState.enemyCombatUnits.map((x) => ({
-          ...x,
-          garrisonStrength: getPlayerGarrisonStrength(x, gameState),
-        }));
-        enemyGarrisonStrengths.sort((a, b) => b.garrisonStrength - a.garrisonStrength);
-        const highestEnemyGarrisonStrength = enemyGarrisonStrengths[0].garrisonStrength;
-        if (
-          getPlayerCombatStrength(gameState.playerCombatUnits, gameState) +
-            getPlayerGarrisonStrength(gameState.playerCombatUnits, gameState) >=
-          highestEnemyGarrisonStrength
-        ) {
-          pickedConflict = pickableConflicts[0];
-        } else {
-          pickedConflict = pickableConflicts[pickableConflicts.length - 1];
-        }
-      }
+      const pickedConflict = this.aIConflictService.getConflictToPick(pickableConflicts, player, gameState);
       if (pickedConflict) {
         this.pickCurrentConflict(player.id, pickedConflict);
       }
@@ -1921,6 +1935,12 @@ export class GameManager {
     }
   }
 
+  private aiBlockBoardSpaces(player: Player, amount: number) {
+    const gameState = this.getGameState(player);
+    const boardSpaceIds = this.aiBoardSpacesService.getBoardSpaceIdsToBlock(player, gameState, amount);
+    this.blockBoardSpacesForRound(player.id, boardSpaceIds);
+  }
+
   private getUsableGameCommands(): CardGameAdjustmentsGameInterface {
     return {
       // High-level game actions
@@ -1965,7 +1985,7 @@ export class GameManager {
         getDesiredRewardEffects: (player, resourceOptions, gameState) =>
           this.effectEvaluationService.getDesiredRewardEffects(player, resourceOptions, gameState),
         getStructuredEffectUsefulnesAndCosts: (player, effect, gameState) =>
-          this.effectEvaluationService.getStructuredEffectUsefulnesAndCosts(player, effect, gameState),
+          this.effectEvaluationService.getStructuredEffectUsefulnesAndCostsForTurnState(player, effect, gameState),
       },
       trashImperiumCard: (playerId, card, source) => this.trashImperiumCard(playerId, card, source),
       removeCardFromImperiumRow: (card) => this.cardsService.removeCardFromImperiumRow(card),
@@ -2048,15 +2068,17 @@ export class GameManager {
       this.gameModifiersService.addPlayerGameModifiers(playerId, leader.gameModifiers);
     }
 
+    this.loggingService.logPlayerLockedInLeader(playerId, this.t.translateLS(leader.name));
     this.resolveRewardChoices();
   }
 
   healLeader(playerId: number) {
-    const leaderHealAmount = this.playersResourcesService.getPlayerResourceAmount(playerId, 'leader-heal');
+    const leaderHealAmount = this.playersResourcesService.getPlayerResourceAmount(playerId, 'leader-health');
     const healCosts = this.roundService.currentRoundPhase === 'combat-resolvement' ? 1 : 2;
     if (leaderHealAmount >= healCosts) {
-      this.effectsService.payCostForPlayer(playerId, { type: 'leader-heal', amount: healCosts });
+      this.effectsService.payCostForPlayer(playerId, { type: 'leader-health', amount: healCosts });
       this.leadersService.unflipLeader(playerId);
+      this.loggingService.logPlayerHealedLeader(playerId);
     }
   }
 
@@ -2247,9 +2269,16 @@ export class GameManager {
               const potentialCombatRank =
                 sortedEnemyCombatScores.filter((x) => x >= playerCombatScore - playableIntrigue.subtractedScore).length + 1;
               if (Math.random() < 0.5 && potentialCombatRank === currentCombatRank) {
-                this.aiManager.aiPlayIntrigue(player, playableIntrigue.intrigue, gameState);
-                this.resolveRewardChoices();
-                break;
+                const isPlayableAndUseful = this.aiCardsService.aiIsPlayableAndUsefulIntrigue(
+                  player,
+                  playableIntrigue.intrigue,
+                  gameState,
+                );
+                if (isPlayableAndUseful) {
+                  this.aiManager.aiPlayIntrigue(player, playableIntrigue.intrigue, gameState);
+                  this.resolveRewardChoices();
+                  break;
+                }
               }
             }
           } else if (playableIntriguesWithSwords.length < 1) {

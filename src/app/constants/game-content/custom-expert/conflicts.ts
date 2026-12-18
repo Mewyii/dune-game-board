@@ -196,7 +196,7 @@ export const conflictsCustomExpert: Conflict[] = [
           type: 'water',
         },
         {
-          type: 'leader-heal',
+          type: 'leader-health',
         },
       ],
       [
@@ -383,7 +383,7 @@ export const conflictsCustomExpert: Conflict[] = [
           type: 'location-control',
         },
         {
-          type: 'leader-heal',
+          type: 'leader-health',
         },
       ],
       [
@@ -526,12 +526,12 @@ export const conflictsCustomExpert: Conflict[] = [
           type: 'focus',
         },
         {
-          type: 'leader-heal',
+          type: 'leader-health',
         },
       ],
       [
         {
-          type: 'leader-heal',
+          type: 'leader-health',
         },
       ],
     ],
@@ -586,7 +586,7 @@ export const conflictsCustomExpert: Conflict[] = [
           type: 'location-control',
         },
         {
-          type: 'leader-heal',
+          type: 'leader-health',
         },
       ],
       [
@@ -594,15 +594,15 @@ export const conflictsCustomExpert: Conflict[] = [
           type: 'faction-influence-up-bene',
         },
         {
-          type: 'leader-heal',
+          type: 'leader-health',
         },
         {
-          type: 'leader-heal',
+          type: 'leader-health',
         },
       ],
       [
         {
-          type: 'leader-heal',
+          type: 'leader-health',
         },
       ],
     ],

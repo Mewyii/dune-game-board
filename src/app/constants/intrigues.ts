@@ -13,10 +13,10 @@ export const intrigues: IntrigueCard[] = [
         type: 'card-discard',
       },
       {
-        type: 'loose-troop',
+        type: 'troop-trash',
       },
       {
-        type: 'loose-troop',
+        type: 'troop-trash',
       },
       {
         type: 'helper-trade',
@@ -27,10 +27,10 @@ export const intrigues: IntrigueCard[] = [
     ],
     combatEffects: [
       {
-        type: 'loose-troop',
+        type: 'troop-trash',
       },
       {
-        type: 'loose-troop',
+        type: 'troop-trash',
       },
       {
         type: 'helper-trade',
@@ -76,10 +76,10 @@ export const intrigues: IntrigueCard[] = [
     ],
     combatEffects: [
       {
-        type: 'loose-troop',
+        type: 'troop-trash',
       },
       {
-        type: 'loose-troop',
+        type: 'troop-trash',
       },
       {
         type: 'sword',
@@ -141,10 +141,10 @@ export const intrigues: IntrigueCard[] = [
     amount: 2,
     plotEffects: [
       {
-        type: 'loose-troop',
+        type: 'troop-trash',
       },
       {
-        type: 'loose-troop',
+        type: 'troop-trash',
       },
       {
         type: 'helper-trade',
@@ -161,10 +161,10 @@ export const intrigues: IntrigueCard[] = [
     ],
     combatEffects: [
       {
-        type: 'loose-troop',
+        type: 'troop-trash',
       },
       {
-        type: 'loose-troop',
+        type: 'troop-trash',
       },
       {
         type: 'helper-trade',
@@ -309,7 +309,7 @@ export const intrigues: IntrigueCard[] = [
     amount: 2,
     plotEffects: [
       {
-        type: 'leader-heal',
+        type: 'leader-health',
         amount: 3,
       },
       {
@@ -508,15 +508,15 @@ export const intrigues: IntrigueCard[] = [
     plotEffects: [
       {
         type: 'troop-insert',
-        amount: 3,
+        amount: 2,
       },
     ],
     combatEffects: [
       {
-        type: 'loose-troop',
+        type: 'troop-trash',
       },
       {
-        type: 'loose-troop',
+        type: 'troop-trash',
       },
       {
         type: 'helper-trade',
@@ -602,7 +602,7 @@ export const intrigues: IntrigueCard[] = [
         type: 'helper-trade',
       },
       {
-        type: 'leader-heal',
+        type: 'leader-health',
       },
       {
         type: 'shield-choice',
@@ -778,7 +778,7 @@ export const intrigues: IntrigueCard[] = [
     ],
     combatEffects: [
       {
-        type: 'loose-troop',
+        type: 'troop-trash',
       },
       {
         type: 'helper-trade',
@@ -840,7 +840,7 @@ export const intrigues: IntrigueCard[] = [
         amount: 3,
       },
       {
-        type: 'loose-troop',
+        type: 'troop-trash',
       },
       {
         type: 'helper-trade',
@@ -892,7 +892,7 @@ export const intrigues: IntrigueCard[] = [
         type: 'card-discard',
       },
       {
-        type: 'loose-troop',
+        type: 'troop-trash',
       },
       {
         type: 'helper-trade',
@@ -931,7 +931,7 @@ export const intrigues: IntrigueCard[] = [
     amount: 2,
     plotEffects: [
       {
-        type: 'leader-heal',
+        type: 'leader-health',
         amount: 2,
       },
       {
@@ -943,7 +943,7 @@ export const intrigues: IntrigueCard[] = [
     ],
     combatEffects: [
       {
-        type: 'leader-heal',
+        type: 'leader-health',
         amount: 2,
       },
       {
@@ -975,7 +975,7 @@ export const intrigues: IntrigueCard[] = [
     amount: 2,
     plotEffects: [
       {
-        type: 'leader-heal',
+        type: 'leader-health',
       },
       {
         type: 'helper-trade',
@@ -1210,7 +1210,7 @@ export const intrigues: IntrigueCard[] = [
         type: 'card-discard',
       },
       {
-        type: 'loose-troop',
+        type: 'troop-trash',
       },
       {
         type: 'helper-trade',
@@ -1244,7 +1244,7 @@ export const intrigues: IntrigueCard[] = [
     amount: 2,
     plotEffects: [
       {
-        type: 'loose-troop',
+        type: 'troop-trash',
       },
       {
         type: 'helper-trade',
@@ -1256,7 +1256,7 @@ export const intrigues: IntrigueCard[] = [
         type: 'card-discard',
       },
       {
-        type: 'loose-troop',
+        type: 'troop-trash',
       },
     ],
     combatEffects: [
@@ -1439,10 +1439,10 @@ export const intrigues: IntrigueCard[] = [
         type: 'target-enemies',
       },
       {
-        type: 'loose-troop',
+        type: 'troop-trash',
       },
       {
-        type: 'loose-troop',
+        type: 'troop-trash',
       },
     ],
   },

@@ -1,6 +1,6 @@
 import {
   EffectChoiceConversionMultiplierTargetOrReward,
-  EffectConversionMultiplierOrReward,
+  EffectConversionMultiplierTargetOrReward,
   EffectReward,
   FactionInfluence,
   FactionType,
@@ -22,7 +22,7 @@ export interface ActionField {
   rewards: EffectChoiceConversionMultiplierTargetOrReward[];
   costs?: EffectReward[];
   activeForPlayerCount?: number;
-  conversionOptions?: EffectConversionMultiplierOrReward[][];
+  conversionOptions?: EffectConversionMultiplierTargetOrReward[][];
   ownerReward?: EffectReward;
   pathToImage: string;
   isBattlefield?: boolean;

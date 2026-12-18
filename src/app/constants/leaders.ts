@@ -53,7 +53,7 @@ export const leaders: Leader[] = [
     signetDescriptionSize: 'small',
     startingResources: [
       {
-        type: 'leader-heal',
+        type: 'leader-health',
         amount: 3,
       },
       {
@@ -112,7 +112,7 @@ export const leaders: Leader[] = [
     signetDescriptionSize: 'medium',
     startingResources: [
       {
-        type: 'leader-heal',
+        type: 'leader-health',
         amount: 3,
       },
       {
@@ -183,7 +183,7 @@ export const leaders: Leader[] = [
     signetDescriptionSize: 'small',
     startingResources: [
       {
-        type: 'leader-heal',
+        type: 'leader-health',
         amount: 3,
       },
       {
@@ -230,7 +230,7 @@ export const leaders: Leader[] = [
     signetDescriptionSize: 'small',
     startingResources: [
       {
-        type: 'leader-heal',
+        type: 'leader-health',
         amount: 3,
       },
       {
@@ -290,7 +290,7 @@ export const leaders: Leader[] = [
     signetDescriptionSize: 'medium',
     startingResources: [
       {
-        type: 'leader-heal',
+        type: 'leader-health',
         amount: 3,
       },
       {
@@ -337,7 +337,7 @@ export const leaders: Leader[] = [
     signetDescriptionSize: 'medium',
     startingResources: [
       {
-        type: 'leader-heal',
+        type: 'leader-health',
         amount: 3,
       },
       {
@@ -351,7 +351,7 @@ export const leaders: Leader[] = [
     passiveEffects: [],
     signetEffects: [
       {
-        type: 'loose-troop',
+        type: 'troop-trash',
       },
       {
         type: 'helper-trade',
@@ -394,7 +394,7 @@ export const leaders: Leader[] = [
     signetDescriptionSize: 'small',
     startingResources: [
       {
-        type: 'leader-heal',
+        type: 'leader-health',
         amount: 3,
       },
       {
@@ -445,7 +445,7 @@ export const leaders: Leader[] = [
     signetDescriptionSize: 'small',
     startingResources: [
       {
-        type: 'leader-heal',
+        type: 'leader-health',
         amount: 3,
       },
       {
@@ -466,7 +466,7 @@ export const leaders: Leader[] = [
     ],
     signetEffects: [
       {
-        type: 'loose-troop',
+        type: 'troop-trash',
       },
       {
         type: 'helper-trade',
@@ -509,7 +509,7 @@ export const leaders: Leader[] = [
     signetDescriptionSize: 'large',
     startingResources: [
       {
-        type: 'leader-heal',
+        type: 'leader-health',
         amount: 3,
       },
       {
@@ -555,7 +555,7 @@ export const leaders: Leader[] = [
     signetDescriptionSize: 'small',
     startingResources: [
       {
-        type: 'leader-heal',
+        type: 'leader-health',
         amount: 3,
       },
       {
@@ -603,7 +603,7 @@ export const leaders: Leader[] = [
     signetDescriptionSize: 'medium',
     startingResources: [
       {
-        type: 'leader-heal',
+        type: 'leader-health',
         amount: 3,
       },
       {
@@ -651,7 +651,7 @@ export const leaders: Leader[] = [
     signetDescriptionSize: 'small',
     startingResources: [
       {
-        type: 'leader-heal',
+        type: 'leader-health',
         amount: 3,
       },
       {
@@ -716,7 +716,7 @@ export const leaders: Leader[] = [
     signetDescriptionSize: 'medium',
     startingResources: [
       {
-        type: 'leader-heal',
+        type: 'leader-health',
         amount: 3,
       },
       {
@@ -769,7 +769,7 @@ export const leaders: Leader[] = [
     signetDescriptionSize: 'small',
     startingResources: [
       {
-        type: 'leader-heal',
+        type: 'leader-health',
         amount: 3,
       },
       {
@@ -821,7 +821,7 @@ export const leaders: Leader[] = [
     signetDescriptionSize: 'small',
     startingResources: [
       {
-        type: 'leader-heal',
+        type: 'leader-health',
         amount: 3,
       },
       {
@@ -865,7 +865,7 @@ export const leaders: Leader[] = [
     signetDescriptionSize: 'small',
     startingResources: [
       {
-        type: 'leader-heal',
+        type: 'leader-health',
         amount: 3,
       },
       {
@@ -913,7 +913,7 @@ export const leaders: Leader[] = [
     signetDescriptionSize: 'medium',
     startingResources: [
       {
-        type: 'leader-heal',
+        type: 'leader-health',
         amount: 3,
       },
       {
@@ -973,7 +973,7 @@ export const leaders: Leader[] = [
     signetDescriptionSize: 'medium',
     startingResources: [
       {
-        type: 'leader-heal',
+        type: 'leader-health',
         amount: 3,
       },
       {
@@ -1016,7 +1016,7 @@ export const leaders: Leader[] = [
     signetDescriptionSize: 'small',
     startingResources: [
       {
-        type: 'leader-heal',
+        type: 'leader-health',
         amount: 3,
       },
       {
@@ -1076,7 +1076,7 @@ export const leaders: Leader[] = [
     signetDescriptionSize: 'medium',
     startingResources: [
       {
-        type: 'leader-heal',
+        type: 'leader-health',
         amount: 3,
       },
       {
@@ -1140,7 +1140,7 @@ export const leaders: Leader[] = [
     signetDescriptionSize: 'medium',
     startingResources: [
       {
-        type: 'leader-heal',
+        type: 'leader-health',
         amount: 3,
       },
       {
@@ -1173,8 +1173,8 @@ export const leaders: Leader[] = [
       de: 'Blind und doch Sehend',
     },
     passiveDescription: {
-      en: 'Enemy agents on {faction:town} board spaces do not block your agents.<br><br><b>Reveal turn</b>: {resource:focus}{resource:helper-or} {resource:loose-troop}{resource:loose-troop}{resource:helper-trade}{resource:persuasion;amount:3} {resource:helper-or} {resource:persuasion;amount:9}{resource:helper-trade}{resource:victory-point}',
-      de: 'Gegnerische Agenten blockieren {faction:town}-Felder für dich nicht.<br><br><b>Aufdeckzug</b>: {resource:focus}{resource:helper-or} {resource:loose-troop}{resource:loose-troop}{resource:helper-trade}{resource:persuasion;amount:3} {resource:helper-or} {resource:persuasion;amount:9}{resource:helper-trade}{resource:victory-point}',
+      en: 'Enemy agents on {faction:town} board spaces do not block your agents.<br><br><b>Reveal turn</b>: {resource:focus}{resource:helper-or} {resource:troop-trash}{resource:troop-trash}{resource:helper-trade}{resource:persuasion;amount:3} {resource:helper-or} {resource:persuasion;amount:9}{resource:helper-trade}{resource:victory-point}',
+      de: 'Gegnerische Agenten blockieren {faction:town}-Felder für dich nicht.<br><br><b>Aufdeckzug</b>: {resource:focus}{resource:helper-or} {resource:troop-trash}{resource:troop-trash}{resource:helper-trade}{resource:persuasion;amount:3} {resource:helper-or} {resource:persuasion;amount:9}{resource:helper-trade}{resource:victory-point}',
     },
     signetName: {
       en: 'Accusing Prophet',
@@ -1192,7 +1192,7 @@ export const leaders: Leader[] = [
     signetDescriptionSize: 'medium',
     startingResources: [
       {
-        type: 'leader-heal',
+        type: 'leader-health',
         amount: 3,
       },
     ],

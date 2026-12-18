@@ -38,7 +38,7 @@ const conspirator: AIPersonality = {
 
 const techie: AIPersonality = {
   tech: 1.05,
-  spice: 1.025,
+  solari: 1.025,
   focus: 1.025,
   combat: 0.975,
   troop: 0.975,
@@ -46,7 +46,7 @@ const techie: AIPersonality = {
 };
 
 const commander: AIPersonality = {
-  'sword-master': 1.05,
+  agent: 1.05,
   dreadnought: 1.025,
   'council-seat-small': 1.025,
   'council-seat-large': 1.025,
@@ -57,7 +57,7 @@ const commander: AIPersonality = {
 
 const explorer: AIPersonality = {
   foldspace: 1.05,
-  'sword-master': 1.025,
+  agent: 1.025,
   'card-draw': 1.025,
   'faction-influence-up-fremen': 0.975,
   'faction-influence-up-bene': 0.975,

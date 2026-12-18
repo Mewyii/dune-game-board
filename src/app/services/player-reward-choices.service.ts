@@ -28,6 +28,7 @@ export interface ImmediateEffect {
   id: string;
   playerId: number;
   choice: EffectType | 'conflict-pick';
+  amount?: number;
 }
 
 /** Reward choices of human players that open a dialog and have to be resolved right away. */
@@ -41,6 +42,7 @@ export const immediateEffectTypes: EffectType[] = [
   'card-return-to-hand',
   'agent-lift',
   'shield-choice',
+  'board-space-block',
 ];
 
 export function hasOpenImmediateEffects(playerRewardChoices: PlayerRewardChoices | undefined) {
@@ -58,6 +60,7 @@ export function getOpenImmediateEffects(playerRewardChoices: PlayerRewardChoices
       id: rewardChoice.id,
       playerId: playerRewardChoices.playerId,
       choice: rewardChoice.choice.type,
+      amount: rewardChoice.choice.amount,
     }));
 
   const conflictChoice = playerRewardChoices.conflictChoice;

@@ -1,17 +1,24 @@
 import { Injectable, inject } from '@angular/core';
-import { sum } from 'lodash';
+import { shuffle, sum } from 'lodash';
 import { getModifiedLocationTakeoverTroopCosts } from 'src/app/helpers/game-modifiers';
-import { DuneLocation } from 'src/app/types';
+import { isResourceType } from 'src/app/helpers/resources';
+import { ActionField, DuneLocation, EffectReward } from 'src/app/types';
 import { GameState } from 'src/app/types/ai';
 import { Player } from 'src/app/types/player';
 import { BoardSpacesService } from '../board-spaces.service';
 import { LocationsService } from '../location-manager.service';
-import { PlayerResourcesService } from '../player-resources.service';
+import { PlayerResourcesService, Resources } from '../player-resources.service';
 import { SettingsService } from '../settings.service';
 import { AIPlayersService } from './ai-players.service';
 import { AIEffectEvaluationService } from './ai.effect-evaluation.service';
 
 export type AIVariableValues = 'good' | 'okay' | 'bad';
+
+interface BlockPriority {
+  boardSpace: ActionField;
+  enemiesAbleToPay: number;
+  aiResourceShortfall: number;
+}
 
 @Injectable({
   providedIn: 'root',
@@ -120,6 +127,30 @@ export class AIBoardSpacesService {
     return bestLocationId;
   }
 
+  getBoardSpaceIdsToBlock(player: Player, gameState: GameState, amount: number): string[] {
+    const enemyResources = gameState.enemyPlayers.map((enemy) => this.playerResourcesService.getPlayerResources(enemy.id));
+    const occupiedFieldIds = gameState.agentsOnFields.map((agent) => agent.fieldId);
+    const blockableBoardSpaces = gameState.boardSpaces.filter(
+      (boardSpace) => !occupiedFieldIds.includes(boardSpace.title.en),
+    );
+
+    const prioritizedBlocks = blockableBoardSpaces
+      .map((boardSpace) => this.getBlockPriority(boardSpace, gameState.playerResources, enemyResources))
+      .filter((priority): priority is BlockPriority => priority !== undefined)
+      .sort(
+        (first, second) =>
+          second.enemiesAbleToPay - first.enemiesAbleToPay || second.aiResourceShortfall - first.aiResourceShortfall,
+      );
+    const prioritizedFieldIds = prioritizedBlocks.map((priority) => priority.boardSpace.title.en);
+
+    const remainingFieldIds = shuffle(
+      blockableBoardSpaces
+        .map((boardSpace) => boardSpace.title.en)
+        .filter((fieldId) => !prioritizedFieldIds.includes(fieldId)),
+    );
+    return [...prioritizedFieldIds, ...remainingFieldIds].slice(0, amount);
+  }
+
   getFieldDecision(playerId: number, fieldId: string): string {
     const aiPlayer = this.aiPlayersService.aiPlayers.find((x) => x.playerId === playerId);
     if (!aiPlayer) {
@@ -174,7 +205,7 @@ export class AIBoardSpacesService {
       return 0;
     }
 
-    const desiredSolariAmount = player.hasSwordmaster ? 9 : 10;
+    const desiredSolariAmount = player.hasMentat ? 9 : 10;
     const playerSolariAmount = this.playerResourcesService.getPlayerResourceAmount(player.id, 'solari');
 
     for (let spiceCount = 1; spiceCount <= playerSpiceAmount; spiceCount++) {
@@ -207,4 +238,38 @@ export class AIBoardSpacesService {
 
     return preferredLocation;
   }
+
+  private getBlockPriority(
+    boardSpace: ActionField,
+    aiResources: Resources,
+    enemyResources: Resources[],
+  ): BlockPriority | undefined {
+    const resourceCosts = getResourceCosts(boardSpace);
+    if (resourceCosts.length < 1 || canPayResourceCosts(resourceCosts, aiResources)) {
+      return undefined;
+    }
+
+    const enemiesAbleToPay = enemyResources.filter((resources) => canPayResourceCosts(resourceCosts, resources)).length;
+    if (enemiesAbleToPay < 1) {
+      return undefined;
+    }
+
+    return {
+      boardSpace,
+      enemiesAbleToPay,
+      aiResourceShortfall: getResourceShortfall(resourceCosts, aiResources),
+    };
+  }
+}
+
+function getResourceCosts(boardSpace: ActionField): EffectReward[] {
+  return (boardSpace.costs ?? []).filter((cost) => isResourceType(cost.type));
+}
+
+function canPayResourceCosts(costs: EffectReward[], resources: Resources): boolean {
+  return costs.every((cost) => isResourceType(cost.type) && resources[cost.type] >= (cost.amount ?? 1));
+}
+
+function getResourceShortfall(costs: EffectReward[], resources: Resources): number {
+  return sum(costs.map((cost) => (isResourceType(cost.type) ? Math.max(0, (cost.amount ?? 1) - resources[cost.type]) : 0)));
 }

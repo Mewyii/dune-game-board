@@ -6,7 +6,7 @@ export interface Player {
   turnNumber: number;
   turnState: PlayerTurnState;
   color: string;
-  hasSwordmaster: boolean;
+  hasMentat: boolean;
   hasCouncilSeat: boolean;
   cardsDrawnAtRoundStart: number;
   permanentPersuasion: number;

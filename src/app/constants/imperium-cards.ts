@@ -39,7 +39,7 @@ export const imperiumCards: ImperiumCard[] = [
         type: 'helper-or',
       },
       {
-        type: 'leader-heal',
+        type: 'leader-health',
       },
     ],
   },
@@ -81,12 +81,6 @@ export const imperiumCards: ImperiumCard[] = [
       {
         type: 'location-control-choice',
       },
-      {
-        type: 'sword',
-      },
-      {
-        type: 'sword',
-      },
     ],
   },
   {
@@ -120,7 +114,7 @@ export const imperiumCards: ImperiumCard[] = [
     },
     rarity: 'normal',
     cardAmount: 1,
-    persuasionCosts: 2,
+    persuasionCosts: 3,
     imageUrl: '/assets/images/action-backgrounds/spice.png',
     backgroundColor: 'orange',
   },
@@ -153,7 +147,7 @@ export const imperiumCards: ImperiumCard[] = [
     rarity: 'normal',
     cardAmount: 1,
     imageUrl: '/assets/images/action-backgrounds/troops_3.png',
-    persuasionCosts: 2,
+    persuasionCosts: 3,
     backgroundColor: 'orange',
   },
   {
@@ -185,7 +179,7 @@ export const imperiumCards: ImperiumCard[] = [
     rarity: 'normal',
     cardAmount: 1,
     imageUrl: '/assets/images/action-backgrounds/signet_ring.png',
-    persuasionCosts: 2,
+    persuasionCosts: 3,
     backgroundColor: 'orange',
   },
   {
@@ -217,7 +211,7 @@ export const imperiumCards: ImperiumCard[] = [
     rarity: 'normal',
     cardAmount: 1,
     imageUrl: '/assets/images/action-backgrounds/lighter_2.png',
-    persuasionCosts: 2,
+    persuasionCosts: 3,
     backgroundColor: 'orange',
   },
   {
@@ -249,7 +243,7 @@ export const imperiumCards: ImperiumCard[] = [
     rarity: 'normal',
     cardAmount: 1,
     imageUrl: '/assets/images/action-backgrounds/spaceship_landing.png',
-    persuasionCosts: 2,
+    persuasionCosts: 3,
     backgroundColor: 'orange',
   },
   {
@@ -281,7 +275,7 @@ export const imperiumCards: ImperiumCard[] = [
     rarity: 'normal',
     cardAmount: 1,
     imageUrl: '/assets/images/action-backgrounds/ecological_testing_station.png',
-    persuasionCosts: 2,
+    persuasionCosts: 3,
     backgroundColor: 'orange',
   },
   {
@@ -320,7 +314,7 @@ export const imperiumCards: ImperiumCard[] = [
         amount: 1,
       },
       {
-        type: 'leader-heal',
+        type: 'leader-health',
       },
     ],
   },
@@ -444,6 +438,121 @@ export const imperiumCards: ImperiumCard[] = [
   },
   {
     name: {
+      en: 'House Maros Trade Accord',
+      de: 'Handelsvertrag mit Haus Maros',
+    },
+    buyEffects: [],
+    agentEffects: [
+      {
+        type: 'solari',
+        amount: 3,
+      },
+    ],
+    revealEffects: [
+      {
+        type: 'persuasion',
+        amount: 2,
+      },
+      {
+        type: 'troop',
+      },
+      {
+        type: 'helper-separator',
+      },
+      {
+        type: 'condition-high-council-seat',
+      },
+      {
+        type: 'spice',
+        amount: 3,
+      },
+      {
+        type: 'helper-trade',
+      },
+      {
+        type: 'trash-self',
+      },
+      {
+        type: 'victory-point',
+      },
+    ],
+    fieldAccess: ['landsraad', 'town'],
+    agentEffectSize: 'large',
+    revealEffectSize: 'small',
+    customAgentEffect: {
+      en: '',
+      de: '',
+      fontSize: 'medium',
+    },
+    customRevealEffect: {
+      en: '',
+      de: '',
+      fontSize: 'medium',
+    },
+    rarity: 'rare',
+    cardAmount: 1,
+    imageUrl: '/assets/images/action-backgrounds/house_maros.png',
+    persuasionCosts: 5,
+  },
+  {
+    name: {
+      en: 'Supply Accord with House Alexin',
+      de: 'Versorgungsvertrag mit Haus Alexin',
+    },
+    buyEffects: [],
+    agentEffects: [
+      {
+        type: 'water',
+      },
+    ],
+    revealEffects: [
+      {
+        type: 'persuasion',
+        amount: 2,
+      },
+      {
+        type: 'troop',
+      },
+      {
+        type: 'helper-separator',
+      },
+      {
+        type: 'condition-high-council-seat',
+      },
+      {
+        type: 'spice',
+        amount: 3,
+      },
+      {
+        type: 'helper-trade',
+      },
+      {
+        type: 'trash-self',
+      },
+      {
+        type: 'victory-point',
+      },
+    ],
+    fieldAccess: ['fremen', 'landsraad', 'town'],
+    agentEffectSize: 'large',
+    revealEffectSize: 'small',
+    customAgentEffect: {
+      en: '',
+      de: '',
+      fontSize: 'medium',
+    },
+    customRevealEffect: {
+      en: '',
+      de: '',
+      fontSize: 'medium',
+    },
+    rarity: 'rare',
+    cardAmount: 1,
+    persuasionCosts: 5,
+    imageUrl: '/assets/images/action-backgrounds/house_alexin.png',
+  },
+  {
+    name: {
       en: 'Swordmaster',
       de: 'Schwertmeister',
     },
@@ -562,121 +671,6 @@ export const imperiumCards: ImperiumCard[] = [
   },
   {
     name: {
-      en: 'House Maros Trade Accord',
-      de: 'Handelsvertrag mit Haus Maros',
-    },
-    buyEffects: [],
-    agentEffects: [
-      {
-        type: 'solari',
-        amount: 3,
-      },
-    ],
-    revealEffects: [
-      {
-        type: 'persuasion',
-        amount: 2,
-      },
-      {
-        type: 'troop',
-      },
-      {
-        type: 'helper-separator',
-      },
-      {
-        type: 'condition-high-council-seat',
-      },
-      {
-        type: 'spice',
-        amount: 3,
-      },
-      {
-        type: 'helper-trade',
-      },
-      {
-        type: 'trash-self',
-      },
-      {
-        type: 'victory-point',
-      },
-    ],
-    fieldAccess: ['landsraad', 'town'],
-    agentEffectSize: 'large',
-    revealEffectSize: 'small',
-    customAgentEffect: {
-      en: '',
-      de: '',
-      fontSize: 'medium',
-    },
-    customRevealEffect: {
-      en: '',
-      de: '',
-      fontSize: 'medium',
-    },
-    rarity: 'rare',
-    cardAmount: 1,
-    imageUrl: '/assets/images/action-backgrounds/house_maros.png',
-    persuasionCosts: 5,
-  },
-  {
-    name: {
-      en: 'Supply Accord with House Alexin',
-      de: 'Versorgungsvertrag mit Haus Alexin',
-    },
-    buyEffects: [],
-    agentEffects: [
-      {
-        type: 'water',
-      },
-    ],
-    revealEffects: [
-      {
-        type: 'persuasion',
-        amount: 2,
-      },
-      {
-        type: 'troop',
-      },
-      {
-        type: 'helper-separator',
-      },
-      {
-        type: 'condition-high-council-seat',
-      },
-      {
-        type: 'spice',
-        amount: 3,
-      },
-      {
-        type: 'helper-trade',
-      },
-      {
-        type: 'trash-self',
-      },
-      {
-        type: 'victory-point',
-      },
-    ],
-    fieldAccess: ['fremen', 'landsraad', 'town'],
-    agentEffectSize: 'large',
-    revealEffectSize: 'small',
-    customAgentEffect: {
-      en: '',
-      de: '',
-      fontSize: 'medium',
-    },
-    customRevealEffect: {
-      en: '',
-      de: '',
-      fontSize: 'medium',
-    },
-    rarity: 'rare',
-    cardAmount: 1,
-    persuasionCosts: 5,
-    imageUrl: '/assets/images/action-backgrounds/house_alexin.png',
-  },
-  {
-    name: {
       en: 'Propaganda Pact with House Taligari',
       de: 'Propagandavertrag mit Haus Taligari',
     },
@@ -736,6 +730,69 @@ export const imperiumCards: ImperiumCard[] = [
     cardAmount: 1,
     persuasionCosts: 6,
     imageUrl: '/assets/images/action-backgrounds/house_taligari.png',
+  },
+  {
+    name: {
+      en: 'Trade Agreement with House Hagal',
+      de: 'Handelsabkommen mit Haus Hagal',
+    },
+    buyEffects: [],
+    agentEffects: [
+      {
+        type: 'multiplier-own-agents-on-field-type',
+        amount: 2,
+        action: 'landsraad',
+      },
+      {
+        type: 'solari',
+        amount: 2,
+      },
+    ],
+    revealEffects: [
+      {
+        type: 'persuasion',
+        amount: 2,
+      },
+      {
+        type: 'tech',
+      },
+      {
+        type: 'helper-separator',
+      },
+      {
+        type: 'condition-high-council-seat',
+      },
+      {
+        type: 'spice',
+        amount: 3,
+      },
+      {
+        type: 'helper-trade',
+      },
+      {
+        type: 'trash-self',
+      },
+      {
+        type: 'victory-point',
+      },
+    ],
+    fieldAccess: ['emperor', 'landsraad', 'town'],
+    agentEffectSize: 'small',
+    revealEffectSize: 'small',
+    customAgentEffect: {
+      en: '',
+      de: '',
+      fontSize: 'medium',
+    },
+    customRevealEffect: {
+      en: '',
+      de: '',
+      fontSize: 'medium',
+    },
+    rarity: 'rare',
+    cardAmount: 1,
+    imageUrl: '/assets/images/action-backgrounds/house_hagal.png',
+    persuasionCosts: 7,
   },
   {
     name: {
@@ -846,69 +903,6 @@ export const imperiumCards: ImperiumCard[] = [
   },
   {
     name: {
-      en: 'Trade Agreement with House Hagal',
-      de: 'Handelsabkommen mit Haus Hagal',
-    },
-    buyEffects: [],
-    agentEffects: [
-      {
-        type: 'multiplier-own-agents-on-field-type',
-        amount: 2,
-        action: 'landsraad',
-      },
-      {
-        type: 'solari',
-        amount: 2,
-      },
-    ],
-    revealEffects: [
-      {
-        type: 'persuasion',
-        amount: 2,
-      },
-      {
-        type: 'troop',
-      },
-      {
-        type: 'helper-separator',
-      },
-      {
-        type: 'condition-high-council-seat',
-      },
-      {
-        type: 'spice',
-        amount: 3,
-      },
-      {
-        type: 'helper-trade',
-      },
-      {
-        type: 'trash-self',
-      },
-      {
-        type: 'victory-point',
-      },
-    ],
-    fieldAccess: ['emperor', 'landsraad', 'town'],
-    agentEffectSize: 'small',
-    revealEffectSize: 'small',
-    customAgentEffect: {
-      en: '',
-      de: '',
-      fontSize: 'medium',
-    },
-    customRevealEffect: {
-      en: '',
-      de: '',
-      fontSize: 'medium',
-    },
-    rarity: 'rare',
-    cardAmount: 1,
-    imageUrl: '/assets/images/action-backgrounds/house_hagal.png',
-    persuasionCosts: 6,
-  },
-  {
-    name: {
       en: 'Secret Trade with House Mikarrol',
       de: 'Geheimer Handel mit Haus Mikarrol',
     },
@@ -919,8 +913,7 @@ export const imperiumCards: ImperiumCard[] = [
         action: 'town',
       },
       {
-        type: 'solari',
-        amount: 2,
+        type: 'spice',
       },
     ],
     revealEffects: [
@@ -986,10 +979,10 @@ export const imperiumCards: ImperiumCard[] = [
     revealEffects: [
       {
         type: 'persuasion',
-        amount: 2,
+        amount: 1,
       },
       {
-        type: 'troop',
+        type: 'water',
       },
       {
         type: 'helper-separator',
@@ -1046,10 +1039,10 @@ export const imperiumCards: ImperiumCard[] = [
     revealEffects: [
       {
         type: 'persuasion',
-        amount: 2,
+        amount: 1,
       },
       {
-        type: 'troop',
+        type: 'faction-influence-up-bene',
       },
       {
         type: 'helper-separator',
@@ -1107,10 +1100,10 @@ export const imperiumCards: ImperiumCard[] = [
     revealEffects: [
       {
         type: 'persuasion',
-        amount: 2,
+        amount: 1,
       },
       {
-        type: 'troop',
+        type: 'faction-influence-up-emperor',
       },
       {
         type: 'helper-separator',
@@ -1307,7 +1300,7 @@ export const imperiumCards: ImperiumCard[] = [
       de: 'Einsatz der Stimme',
     },
     faction: 'bene',
-    persuasionCosts: 1,
+    persuasionCosts: 2,
     fieldAccess: [],
     imageUrl: '/assets/images/action-backgrounds/voice.png',
     cardAmount: 2,
@@ -1333,59 +1326,7 @@ export const imperiumCards: ImperiumCard[] = [
       },
       {
         type: 'persuasion',
-        amount: 3,
-      },
-    ],
-  },
-  {
-    name: {
-      en: 'Spreading the Faith',
-      de: 'Den Glauben Verbreiten',
-    },
-    faction: 'bene',
-    persuasionCosts: 2,
-    fieldAccess: ['fremen', 'town'],
-    imageUrl: '/assets/images/action-backgrounds/book.png',
-    cardAmount: 2,
-    canInfiltrate: false,
-    agentEffectSize: 'medium',
-    customAgentEffect: {
-      en: '',
-      de: '',
-      fontSize: 'medium',
-    },
-    revealEffectSize: 'large',
-    customRevealEffect: {
-      en: '',
-      de: '',
-      fontSize: 'medium',
-    },
-    buyEffects: [],
-    agentEffects: [
-      {
-        type: 'condition-connection',
-        faction: 'bene',
-      },
-      {
-        type: 'faction-influence-up-fremen',
-      },
-      {
-        type: 'helper-separator',
-      },
-      {
-        type: 'condition-connection',
-        faction: 'fremen',
-      },
-      {
-        type: 'card-draw',
-      },
-    ],
-    revealEffects: [
-      {
-        type: 'faction-influence-up-bene',
-      },
-      {
-        type: 'recruitment-bene',
+        amount: 4,
       },
     ],
   },
@@ -1571,7 +1512,7 @@ export const imperiumCards: ImperiumCard[] = [
     cardAmount: 1,
     imageUrl: '/assets/images/action-backgrounds/sayadina.png',
     faction: 'bene',
-    persuasionCosts: 2,
+    persuasionCosts: 3,
     backgroundColor: 'orange',
   },
   {
@@ -1809,6 +1750,60 @@ export const imperiumCards: ImperiumCard[] = [
       },
     ],
     revealEffects: [],
+  },
+  {
+    name: {
+      en: 'Spreading the Faith',
+      de: 'Den Glauben Verbreiten',
+    },
+    faction: 'bene',
+    persuasionCosts: 4,
+    fieldAccess: ['fremen', 'town'],
+    imageUrl: '/assets/images/action-backgrounds/book.png',
+    cardAmount: 2,
+    canInfiltrate: false,
+    agentEffectSize: 'medium',
+    customAgentEffect: {
+      en: '',
+      de: '',
+      fontSize: 'medium',
+    },
+    revealEffectSize: 'large',
+    customRevealEffect: {
+      en: '',
+      de: '',
+      fontSize: 'medium',
+    },
+    buyEffects: [],
+    agentEffects: [
+      {
+        type: 'condition-connection',
+        faction: 'bene',
+      },
+      {
+        type: 'faction-influence-up-fremen',
+      },
+      {
+        type: 'helper-separator',
+      },
+      {
+        type: 'condition-connection',
+        faction: 'fremen',
+      },
+      {
+        type: 'card-draw',
+      },
+    ],
+    revealEffects: [
+      {
+        type: 'persuasion',
+        amount: 1,
+      },
+      {
+        type: 'faction-influence-up-bene',
+      },
+    ],
+    rarity: 'normal',
   },
   {
     name: {
@@ -2565,56 +2560,7 @@ export const imperiumCards: ImperiumCard[] = [
       {
         type: 'faction-influence-up-choice',
       },
-      {
-        type: 'intrigue',
-      },
     ],
-  },
-  {
-    name: {
-      en: 'Imperial Bribe',
-      de: 'Imperiale Bestechung',
-    },
-    faction: 'emperor',
-    persuasionCosts: 1,
-    fieldAccess: ['bene', 'guild', 'landsraad'],
-    imageUrl: '/assets/images/action-backgrounds/wealth_2.png',
-    cardAmount: 1,
-    canInfiltrate: false,
-    agentEffectSize: 'large',
-    customAgentEffect: {
-      en: '',
-      de: '',
-      fontSize: 'medium',
-    },
-    revealEffectSize: 'large',
-    customRevealEffect: {
-      en: '',
-      de: '',
-      fontSize: 'medium',
-    },
-    buyEffects: [],
-    agentEffects: [],
-    revealEffects: [
-      {
-        type: 'persuasion',
-        amount: 1,
-      },
-      {
-        type: 'helper-or',
-      },
-      {
-        type: 'solari',
-        amount: 3,
-      },
-      {
-        type: 'helper-trade',
-      },
-      {
-        type: 'faction-influence-up-choice',
-      },
-    ],
-    rarity: 'normal',
   },
   {
     name: {
@@ -2773,6 +2719,52 @@ export const imperiumCards: ImperiumCard[] = [
         amount: 2,
       },
     ],
+  },
+  {
+    name: {
+      en: 'Imperial Bribe',
+      de: 'Imperiale Bestechung',
+    },
+    faction: 'emperor',
+    persuasionCosts: 2,
+    fieldAccess: ['bene', 'guild', 'landsraad'],
+    imageUrl: '/assets/images/action-backgrounds/wealth_2.png',
+    cardAmount: 1,
+    canInfiltrate: false,
+    agentEffectSize: 'large',
+    customAgentEffect: {
+      en: '',
+      de: '',
+      fontSize: 'medium',
+    },
+    revealEffectSize: 'large',
+    customRevealEffect: {
+      en: '',
+      de: '',
+      fontSize: 'medium',
+    },
+    buyEffects: [],
+    agentEffects: [],
+    revealEffects: [
+      {
+        type: 'persuasion',
+        amount: 1,
+      },
+      {
+        type: 'helper-or',
+      },
+      {
+        type: 'solari',
+        amount: 3,
+      },
+      {
+        type: 'helper-trade',
+      },
+      {
+        type: 'faction-influence-up-choice',
+      },
+    ],
+    rarity: 'normal',
   },
   {
     name: {
@@ -3012,7 +3004,7 @@ export const imperiumCards: ImperiumCard[] = [
     rarity: 'normal',
     cardAmount: 1,
     imageUrl: '/assets/images/action-backgrounds/emperor_3.png',
-    persuasionCosts: 2,
+    persuasionCosts: 3,
     faction: 'emperor',
     backgroundColor: 'orange',
   },
@@ -3256,11 +3248,11 @@ export const imperiumCards: ImperiumCard[] = [
     imageUrl: '/assets/images/action-backgrounds/battle.png',
     cardAmount: 2,
     canInfiltrate: false,
-    agentEffectSize: 'large',
+    agentEffectSize: 'small',
     rarity: 'normal',
     customAgentEffect: {
-      en: 'Put {resource:troop} on up to <b>1</b> board space of your choice. It is blocked for this round.',
-      de: 'Lege {resource:troop} auf bis zu <b>1</b> Feld deiner Wahl. Es ist für diese Runde blockiert.',
+      en: '',
+      de: '',
       fontSize: 'small',
     },
     revealEffectSize: 'large',
@@ -3270,7 +3262,12 @@ export const imperiumCards: ImperiumCard[] = [
       fontSize: 'medium',
     },
     buyEffects: [],
-    agentEffects: [],
+    agentEffects: [
+      {
+        type: 'board-space-block',
+        amount: 1,
+      },
+    ],
     revealEffects: [
       {
         type: 'persuasion',
@@ -3322,7 +3319,7 @@ export const imperiumCards: ImperiumCard[] = [
     buyEffects: [],
     agentEffects: [
       {
-        type: 'loose-troop',
+        type: 'troop-trash',
       },
       {
         type: 'helper-trade',
@@ -3482,7 +3479,7 @@ export const imperiumCards: ImperiumCard[] = [
         action: 'spice',
       },
       {
-        type: 'loose-troop',
+        type: 'troop-trash',
       },
     ],
     revealEffects: [
@@ -3501,7 +3498,7 @@ export const imperiumCards: ImperiumCard[] = [
         faction: 'emperor',
       },
       {
-        type: 'loose-troop',
+        type: 'troop-trash',
       },
       {
         type: 'helper-trade',
@@ -3549,7 +3546,7 @@ export const imperiumCards: ImperiumCard[] = [
         type: 'card-discard',
       },
       {
-        type: 'loose-troop',
+        type: 'troop-trash',
       },
     ],
     revealEffects: [
@@ -3772,7 +3769,7 @@ export const imperiumCards: ImperiumCard[] = [
     ],
     agentEffects: [
       {
-        type: 'loose-troop',
+        type: 'troop-trash',
       },
       {
         type: 'helper-trade',
@@ -4713,7 +4710,7 @@ export const imperiumCards: ImperiumCard[] = [
     cardAmount: 1,
     imageUrl: '/assets/images/action-backgrounds/worm_assault.png',
     faction: 'fremen',
-    persuasionCosts: 2,
+    persuasionCosts: 3,
     backgroundColor: 'orange',
   },
   {
@@ -4746,7 +4743,7 @@ export const imperiumCards: ImperiumCard[] = [
         action: 'choam',
       },
       {
-        type: 'loose-troop',
+        type: 'troop-trash',
       },
       {
         type: 'helper-separator',
@@ -5205,7 +5202,7 @@ export const imperiumCards: ImperiumCard[] = [
         type: 'card-discard',
       },
       {
-        type: 'loose-troop',
+        type: 'troop-trash',
       },
       {
         type: 'helper-separator',
@@ -5890,7 +5887,7 @@ export const imperiumCards: ImperiumCard[] = [
     revealEffects: [
       {
         type: 'spice',
-        amount: 3,
+        amount: 4,
       },
       {
         type: 'helper-trade',
@@ -6351,39 +6348,6 @@ export const imperiumCards: ImperiumCard[] = [
   },
   {
     name: {
-      en: 'Trade blockade',
-      de: 'Handelsblockade',
-    },
-    buyEffects: [],
-    agentEffects: [],
-    revealEffects: [
-      {
-        type: 'persuasion',
-        amount: 2,
-      },
-    ],
-    fieldAccess: [],
-    agentEffectSize: 'large',
-    revealEffectSize: 'medium',
-    customAgentEffect: {
-      en: '',
-      de: '',
-      fontSize: 'medium',
-    },
-    customRevealEffect: {
-      en: 'If you have <b>2</b> {resource:dreadnought} in your garrison and <b>4</b> {faction:guild}-influence: {resource:trash-self} {resource:victory-point}',
-      de: 'Wenn du <b>2</b> {resource:dreadnought} in deiner Garnison und <b>4</b> {faction:guild}-Einfluss hast: {resource:trash-self} {resource:victory-point}',
-      fontSize: 'small',
-    },
-    rarity: 'normal',
-    cardAmount: 1,
-    imageUrl: '/assets/images/action-backgrounds/spaceship_fleet.png',
-    faction: 'guild',
-    persuasionCosts: 2,
-    backgroundColor: 'orange',
-  },
-  {
-    name: {
       en: 'Guild Ship Engineer',
       de: 'Gilden Schiffsingenieur',
     },
@@ -6424,6 +6388,39 @@ export const imperiumCards: ImperiumCard[] = [
         type: 'tech',
       },
     ],
+  },
+  {
+    name: {
+      en: 'Trade blockade',
+      de: 'Handelsblockade',
+    },
+    buyEffects: [],
+    agentEffects: [],
+    revealEffects: [
+      {
+        type: 'persuasion',
+        amount: 2,
+      },
+    ],
+    fieldAccess: [],
+    agentEffectSize: 'large',
+    revealEffectSize: 'medium',
+    customAgentEffect: {
+      en: '',
+      de: '',
+      fontSize: 'medium',
+    },
+    customRevealEffect: {
+      en: 'If you have <b>2</b> {resource:dreadnought} in your garrison and <b>4</b> {faction:guild}-influence: {resource:trash-self} {resource:victory-point}',
+      de: 'Wenn du <b>2</b> {resource:dreadnought} in deiner Garnison und <b>4</b> {faction:guild}-Einfluss hast: {resource:trash-self} {resource:victory-point}',
+      fontSize: 'small',
+    },
+    rarity: 'normal',
+    cardAmount: 1,
+    imageUrl: '/assets/images/action-backgrounds/spaceship_fleet.png',
+    faction: 'guild',
+    persuasionCosts: 3,
+    backgroundColor: 'orange',
   },
   {
     name: {
@@ -7026,11 +7023,11 @@ export const imperiumCards: ImperiumCard[] = [
     imageUrl: '/assets/images/action-backgrounds/highliner_2.png',
     cardAmount: 1,
     canInfiltrate: true,
-    agentEffectSize: 'medium',
+    agentEffectSize: 'small',
     rarity: 'normal',
     customAgentEffect: {
-      en: 'Put {resource:troop} on up to <b>3</b> board spaces of your choice. They are blocked for this round.',
-      de: 'Lege {resource:troop} auf bis zu <b>3</b> Felder deiner Wahl. Sie sind für diese Runde blockiert.',
+      en: '',
+      de: '',
       fontSize: 'small',
     },
     revealEffectSize: 'large',
@@ -7049,6 +7046,13 @@ export const imperiumCards: ImperiumCard[] = [
       },
       {
         type: 'card-draw',
+      },
+      {
+        type: 'helper-separator',
+      },
+      {
+        type: 'board-space-block',
+        amount: 3,
       },
     ],
     revealEffects: [

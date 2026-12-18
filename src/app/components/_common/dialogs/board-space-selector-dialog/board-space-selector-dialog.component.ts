@@ -37,7 +37,7 @@ export class BoardSpaceSelectorDialogComponent implements OnInit {
 
   ngOnInit(): void {
     this.locations = this.data.locations;
-    if (this.data.minSelected) {
+    if (this.data.minSelected !== undefined) {
       this.minSelected = this.data.minSelected;
     }
     if (this.data.maxSelected) {

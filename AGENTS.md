@@ -72,7 +72,7 @@ Code is written for humans who read it later. Prefer clarity over brevity and cl
 - Avoid dense one-liners, chained ternaries and clever tricks when a few plain lines are clearer.
 - Name intermediate results instead of inlining long expressions.
 - No shorthand if statements (e.g. `if (x) return;`); use braces and a newline for clarity.
-- No magic numbers or magic strings: replace unexplained literal values with named constants (e.g. `const MAX_RETRY_ATTEMPTS = 3;`).
+- No magic numbers or magic strings: replace unexplained literal values with named constants (e.g. `const maxRetryAttempts = 3;`).
 - Write code that explains itself. Do not write comments that restate what the code does.
 - Avoid side effects in functions whose names suggest a pure computation; keep side effects visible at the call site.
 

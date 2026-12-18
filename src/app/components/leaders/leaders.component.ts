@@ -485,7 +485,7 @@ export class LeadersComponent implements OnInit, OnDestroy {
 
     if (
       !this.playerLeader.isLockedIn ||
-      this.currentRoundPhase === 'select leaders' ||
+      this.currentRoundPhase === 'select-leaders' ||
       (this.currentRoundPhase === 'agent-placement' && this.activePlayer.turnState === 'revealed') ||
       (this.currentRoundPhase === 'combat' &&
         (this.activePlayer.turnState === 'done' ||

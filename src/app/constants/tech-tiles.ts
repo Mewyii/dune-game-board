@@ -19,7 +19,7 @@ export const techTiles: TechTileCard[] = [
         type: 'helper-trade',
       },
       {
-        type: 'leader-heal',
+        type: 'leader-health',
       },
     ],
     customEffect: {
@@ -47,6 +47,38 @@ export const techTiles: TechTileCard[] = [
   },
   {
     name: {
+      en: 'Personal Suspensors',
+      de: 'Persönliche Suspensoren',
+    },
+    faction: 'emperor',
+    costs: 1,
+    imageUrl: '/assets/images/action-backgrounds/jet_packs.png',
+    effectSize: 'medium',
+    imagePosition: 'bottom',
+    buyEffects: [],
+    effects: [
+      {
+        type: 'timing-turn-start',
+      },
+      {
+        type: 'tech-tile-flip',
+      },
+      {
+        type: 'helper-trade',
+      },
+      {
+        type: 'troop-insert',
+        amount: 1,
+      },
+    ],
+    customEffect: {
+      en: '',
+      de: '',
+      fontSize: 'small',
+    },
+  },
+  {
+    name: {
       en: 'Personal Shield',
       de: 'Persönlicher Schild',
     },
@@ -63,7 +95,7 @@ export const techTiles: TechTileCard[] = [
         type: 'helper-trade',
       },
       {
-        type: 'leader-heal',
+        type: 'leader-health',
         amount: 2,
       },
     ],
@@ -80,21 +112,21 @@ export const techTiles: TechTileCard[] = [
     },
     costs: 2,
     imageUrl: '/assets/images/action-backgrounds/leighter_spice_module.png',
-    effectSize: 'large',
+    effectSize: 'medium',
     imagePosition: 'center',
     buyEffects: [],
     effects: [
       {
-        type: 'timing-turn-start',
+        type: 'timing-reveal-turn',
       },
       {
         type: 'tech-tile-flip',
       },
       {
-        type: 'dreadnought-retreat',
+        type: 'helper-trade',
       },
       {
-        type: 'helper-trade',
+        type: 'multiplier-dreadnought-in-garrison-amount',
       },
       {
         type: 'spice',
@@ -141,38 +173,6 @@ export const techTiles: TechTileCard[] = [
   },
   {
     name: {
-      en: 'Personal Suspensors',
-      de: 'Persönliche Suspensoren',
-    },
-    faction: 'emperor',
-    costs: 2,
-    imageUrl: '/assets/images/action-backgrounds/jet_packs.png',
-    effectSize: 'medium',
-    imagePosition: 'bottom',
-    buyEffects: [],
-    effects: [
-      {
-        type: 'timing-turn-start',
-      },
-      {
-        type: 'tech-tile-flip',
-      },
-      {
-        type: 'helper-trade',
-      },
-      {
-        type: 'troop-insert',
-        amount: 1,
-      },
-    ],
-    customEffect: {
-      en: '',
-      de: '',
-      fontSize: 'small',
-    },
-  },
-  {
-    name: {
       en: 'Wind Traps',
       de: 'Windfallen',
     },
@@ -197,6 +197,110 @@ export const techTiles: TechTileCard[] = [
       },
       {
         type: 'water',
+      },
+    ],
+    customEffect: {
+      en: '',
+      de: '',
+      fontSize: 'medium',
+    },
+  },
+  {
+    name: {
+      en: 'Chaumurky',
+      de: 'Chaumurky',
+    },
+    costs: 2,
+    imageUrl: '/assets/images/action-backgrounds/chaumurky.png',
+    effectSize: 'medium',
+    imagePosition: 'center',
+    buyEffects: [],
+    effects: [
+      {
+        type: 'timing-turn-start',
+      },
+      {
+        type: 'trash-self',
+      },
+      {
+        type: 'helper-trade',
+      },
+      {
+        type: 'target-enemies',
+      },
+      {
+        type: 'leader-wound',
+      },
+    ],
+    customEffect: {
+      en: '',
+      de: '',
+      fontSize: 'small',
+    },
+  },
+  {
+    name: {
+      en: 'Hunter Seekers',
+      de: 'Jäger-Sucher',
+    },
+    costs: 2,
+    imageUrl: '/assets/images/action-backgrounds/hunter_seeker.png',
+    effectSize: 'medium',
+    imagePosition: 'bottom',
+    buyEffects: [],
+    effects: [
+      {
+        type: 'timing-turn-start',
+      },
+      {
+        type: 'trash-self',
+      },
+      {
+        type: 'helper-trade',
+      },
+      {
+        type: 'target-enemies',
+      },
+      {
+        type: 'leader-wound',
+      },
+    ],
+    customEffect: {
+      en: '',
+      de: '',
+      fontSize: 'small',
+    },
+  },
+  {
+    name: {
+      en: 'Landing Ships',
+      de: 'Landungsschiffe',
+    },
+    costs: 2,
+    imageUrl: '/assets/images/action-backgrounds/landing_ships.png',
+    effectSize: 'large',
+    imagePosition: 'center',
+    buyEffects: [
+      {
+        type: 'troop',
+      },
+    ],
+    effects: [
+      {
+        type: 'timing-turn-start',
+      },
+      {
+        type: 'tech-tile-flip',
+      },
+      {
+        type: 'solari',
+        amount: 2,
+      },
+      {
+        type: 'helper-trade',
+      },
+      {
+        type: 'combat',
       },
     ],
     customEffect: {
@@ -259,110 +363,6 @@ export const techTiles: TechTileCard[] = [
   },
   {
     name: {
-      en: 'Chaumurky',
-      de: 'Chaumurky',
-    },
-    costs: 3,
-    imageUrl: '/assets/images/action-backgrounds/chaumurky.png',
-    effectSize: 'medium',
-    imagePosition: 'center',
-    buyEffects: [],
-    effects: [
-      {
-        type: 'timing-turn-start',
-      },
-      {
-        type: 'trash-self',
-      },
-      {
-        type: 'helper-trade',
-      },
-      {
-        type: 'target-enemies',
-      },
-      {
-        type: 'leader-wound',
-      },
-    ],
-    customEffect: {
-      en: '',
-      de: '',
-      fontSize: 'small',
-    },
-  },
-  {
-    name: {
-      en: 'Hunter Seekers',
-      de: 'Jäger-Sucher',
-    },
-    costs: 3,
-    imageUrl: '/assets/images/action-backgrounds/hunter_seeker.png',
-    effectSize: 'medium',
-    imagePosition: 'bottom',
-    buyEffects: [],
-    effects: [
-      {
-        type: 'timing-turn-start',
-      },
-      {
-        type: 'trash-self',
-      },
-      {
-        type: 'helper-trade',
-      },
-      {
-        type: 'target-enemies',
-      },
-      {
-        type: 'leader-wound',
-      },
-    ],
-    customEffect: {
-      en: '',
-      de: '',
-      fontSize: 'small',
-    },
-  },
-  {
-    name: {
-      en: 'Landing Ships',
-      de: 'Landungsschiffe',
-    },
-    costs: 3,
-    imageUrl: '/assets/images/action-backgrounds/landing_ships.png',
-    effectSize: 'large',
-    imagePosition: 'center',
-    buyEffects: [
-      {
-        type: 'troop',
-      },
-    ],
-    effects: [
-      {
-        type: 'timing-turn-start',
-      },
-      {
-        type: 'tech-tile-flip',
-      },
-      {
-        type: 'solari',
-        amount: 2,
-      },
-      {
-        type: 'helper-trade',
-      },
-      {
-        type: 'combat',
-      },
-    ],
-    customEffect: {
-      en: '',
-      de: '',
-      fontSize: 'medium',
-    },
-  },
-  {
-    name: {
       en: 'Improved projectile rifles',
       de: 'Verbesserte Projektilwaffen',
     },
@@ -398,7 +398,11 @@ export const techTiles: TechTileCard[] = [
     imageUrl: '/assets/images/action-backgrounds/troops_3.png',
     effectSize: 'medium',
     imagePosition: 'bottom',
-    buyEffects: [],
+    buyEffects: [
+      {
+        type: 'troop',
+      },
+    ],
     effects: [
       {
         type: 'timing-reveal-turn',
@@ -428,6 +432,75 @@ export const techTiles: TechTileCard[] = [
   },
   {
     name: {
+      en: 'Maula Pistol Works',
+      de: 'Maula-Pistolen Werk',
+    },
+    costs: 3,
+    imageUrl: '/assets/images/action-backgrounds/arrakeen_6.png',
+    effectSize: 'medium',
+    imagePosition: 'top',
+    buyEffects: [],
+    effects: [
+      {
+        type: 'timing-round-start',
+      },
+      {
+        type: 'trash-self',
+      },
+      {
+        type: 'helper-trade',
+      },
+      {
+        type: 'shield-choice',
+      },
+      {
+        type: 'helper-separator',
+      },
+      {
+        type: 'timing-reveal-turn',
+      },
+      {
+        type: 'tech-tile-flip',
+      },
+      {
+        type: 'solari',
+      },
+      {
+        type: 'helper-trade',
+      },
+      {
+        type: 'sword',
+      },
+      {
+        type: 'sword',
+      },
+    ],
+    customEffect: {
+      en: '',
+      de: '',
+      fontSize: 'medium',
+    },
+  },
+  {
+    name: {
+      en: 'Stilltents',
+      de: 'Destillzelte',
+    },
+    faction: 'fremen',
+    costs: 3,
+    imageUrl: '/assets/images/action-backgrounds/stilltent.png',
+    effectSize: 'medium',
+    imagePosition: 'center',
+    buyEffects: [],
+    effects: [],
+    customEffect: {
+      en: '<b>Reveal turn:</b> <br>If you have an agent on a <br>{faction:spice} board space: {resource:persuasion;amount:1}{resource:helper-or}{resource:focus}',
+      de: '<b>Aufdeckzug:</b> <br>Wenn du einen Agenten auf einem <br>{faction:spice}-Feld hast: {resource:persuasion;amount:1}{resource:helper-or}{resource:focus}',
+      fontSize: 'small',
+    },
+  },
+  {
+    name: {
       en: 'Axolotl-Tanks',
       de: 'Axolotl-Tanks',
     },
@@ -444,7 +517,7 @@ export const techTiles: TechTileCard[] = [
         type: 'helper-trade',
       },
       {
-        type: 'leader-heal',
+        type: 'leader-health',
         amount: 3,
       },
     ],
@@ -486,57 +559,6 @@ export const techTiles: TechTileCard[] = [
       },
       {
         type: 'sword',
-      },
-      {
-        type: 'sword',
-      },
-      {
-        type: 'sword',
-      },
-    ],
-    customEffect: {
-      en: '',
-      de: '',
-      fontSize: 'medium',
-    },
-  },
-  {
-    name: {
-      en: 'Maula Pistol Works',
-      de: 'Maula-Pistolen Werk',
-    },
-    costs: 4,
-    imageUrl: '/assets/images/action-backgrounds/arrakeen_6.png',
-    effectSize: 'medium',
-    imagePosition: 'top',
-    buyEffects: [],
-    effects: [
-      {
-        type: 'timing-round-start',
-      },
-      {
-        type: 'trash-self',
-      },
-      {
-        type: 'helper-trade',
-      },
-      {
-        type: 'shield-choice',
-      },
-      {
-        type: 'helper-separator',
-      },
-      {
-        type: 'timing-reveal-turn',
-      },
-      {
-        type: 'tech-tile-flip',
-      },
-      {
-        type: 'solari',
-      },
-      {
-        type: 'helper-trade',
       },
       {
         type: 'sword',
@@ -615,24 +637,6 @@ export const techTiles: TechTileCard[] = [
   },
   {
     name: {
-      en: 'Stilltents',
-      de: 'Destillzelte',
-    },
-    faction: 'fremen',
-    costs: 4,
-    imageUrl: '/assets/images/action-backgrounds/stilltent.png',
-    effectSize: 'medium',
-    imagePosition: 'center',
-    buyEffects: [],
-    effects: [],
-    customEffect: {
-      en: '<b>Aufdeckzug:</b> <br>Wenn du einen Agenten auf einem <br>{faction:spice}-Feld hast: {resource:persuasion;amount:1} {resource:focus}',
-      de: '<b>Aufdeckzug:</b> <br>Wenn du einen Agenten auf einem <br>{faction:spice}-Feld hast: {resource:persuasion;amount:1} {resource:focus}',
-      fontSize: 'small',
-    },
-  },
-  {
-    name: {
       en: 'Ornithoper Squadron',
       de: 'Ornithopterstaffel',
     },
@@ -660,6 +664,74 @@ export const techTiles: TechTileCard[] = [
     customEffect: {
       en: '',
       de: '',
+      fontSize: 'small',
+    },
+  },
+  {
+    name: {
+      en: 'Stillsuits Factory',
+      de: 'Destillanzugs-Fabrik',
+    },
+    costs: 4,
+    imageUrl: '/assets/images/action-backgrounds/arrakeen_5.png',
+    effectSize: 'large',
+    imagePosition: 'center',
+    buyEffects: [],
+    effects: [
+      {
+        type: 'tech-tile-flip',
+      },
+      {
+        type: 'solari',
+        amount: 2,
+      },
+      {
+        type: 'helper-trade',
+      },
+      {
+        type: 'water',
+      },
+      {
+        type: 'card-draw',
+      },
+    ],
+    customEffect: {
+      en: '',
+      de: '',
+      fontSize: 'small',
+    },
+  },
+  {
+    name: {
+      en: 'Enhanced Sandcrawler Engines',
+      de: 'Verbesserte Sandcrawler',
+    },
+    costs: 4,
+    imageUrl: '/assets/images/action-backgrounds/tech.png',
+    effectSize: 'medium',
+    imagePosition: 'top',
+    buyEffects: [],
+    effects: [],
+    customEffect: {
+      en: '<b>When you place an agent <br>on a {faction:spice} board space:</b><br>{resource:spice}',
+      de: '<b>Wenn du einen Agenten auf <br>einem {faction:spice}-Feld platzierst:</b><br>{resource:spice}',
+      fontSize: 'small',
+    },
+  },
+  {
+    name: {
+      en: 'Heavy Lasguns',
+      de: 'Schwere Lasguns',
+    },
+    costs: 4,
+    imageUrl: '/assets/images/action-backgrounds/leigther_heavy_lasguns.png',
+    effectSize: 'medium',
+    imagePosition: 'center',
+    buyEffects: [],
+    effects: [],
+    customEffect: {
+      en: '<b>Turn start:</b><br>{resource:tech-tile-flip}{resource:helper-trade}Remove enemy <br>{resource:agent} from a board space of your choice. They are no longer available for this round.',
+      de: '<b>Zugbeginn:</b><br>{resource:tech-tile-flip}{resource:helper-trade}Entferne gegnerische {resource:agent} von einem Feld deiner Wahl. Sie sind für diese Runde nicht mehr verfügbar.',
       fontSize: 'small',
     },
   },
@@ -697,23 +769,6 @@ export const techTiles: TechTileCard[] = [
   },
   {
     name: {
-      en: 'Heavy Lasguns',
-      de: 'Schwere Lasguns',
-    },
-    costs: 5,
-    imageUrl: '/assets/images/action-backgrounds/leigther_heavy_lasguns.png',
-    effectSize: 'medium',
-    imagePosition: 'center',
-    buyEffects: [],
-    effects: [],
-    customEffect: {
-      en: '<b>Turn start:</b><br>{resource:tech-tile-flip}{resource:helper-trade}Remove enemy <br>{resource:agent} from a board space of your choice. They are no longer available for this round.',
-      de: '<b>Zugbeginn:</b><br>{resource:tech-tile-flip}{resource:helper-trade}Entferne gegnerische {resource:agent} von einem Feld deiner Wahl. Sie sind für diese Runde nicht mehr verfügbar.',
-      fontSize: 'small',
-    },
-  },
-  {
-    name: {
       en: 'Barrage Rockets',
       de: 'Sperrfeuerraketen',
     },
@@ -730,21 +785,37 @@ export const techTiles: TechTileCard[] = [
         type: 'tech-tile-flip',
       },
       {
-        type: 'dreadnought-retreat',
+        type: 'helper-trade',
+      },
+      {
+        type: 'board-space-block',
+        amount: 1,
+      },
+      {
+        type: 'helper-separator',
+      },
+      {
+        type: 'timing-reveal-turn',
+      },
+      {
+        type: 'tech-tile-flip',
       },
       {
         type: 'helper-trade',
       },
       {
+        type: 'multiplier-dreadnought-in-garrison-amount',
+      },
+      {
         type: 'target-enemies',
       },
       {
-        type: 'loose-troop',
+        type: 'troop-trash',
       },
     ],
     customEffect: {
-      en: '<b>Turn start:</b><br>{resource:tech-tile-flip}{resource:helper-trade}Put {resource:troop} on <b>1</b> board space of your choice. It is blocked for this round.',
-      de: '<b>Zugbeginn:</b><br>{resource:tech-tile-flip}{resource:helper-trade}Lege {resource:troop} auf <b>1</b> Feld deiner Wahl. Es ist für diese Runde blockiert.',
+      en: '',
+      de: '',
       fontSize: 'small',
     },
   },
@@ -767,15 +838,23 @@ export const techTiles: TechTileCard[] = [
   },
   {
     name: {
-      en: 'Stillsuits Factory',
-      de: 'Destillanzugs-Fabrik',
+      en: 'Botanical Research Station',
+      de: 'Botanische Forschungsstation',
     },
+    faction: 'fremen',
     costs: 5,
-    imageUrl: '/assets/images/action-backgrounds/arrakeen_5.png',
-    effectSize: 'large',
+    imageUrl: '/assets/images/action-backgrounds/ecological_testing_station.png',
+    effectSize: 'small',
     imagePosition: 'center',
-    buyEffects: [],
+    buyEffects: [
+      {
+        type: 'focus',
+      },
+    ],
     effects: [
+      {
+        type: 'timing-round-start',
+      },
       {
         type: 'tech-tile-flip',
       },
@@ -789,30 +868,48 @@ export const techTiles: TechTileCard[] = [
       {
         type: 'water',
       },
-      {
-        type: 'card-draw',
-      },
     ],
     customEffect: {
-      en: '',
-      de: '',
+      en: '<b>Reveal turn:</b> <br>{faction:fremen} -Connections<br> 1 {resource:persuasion;amount:1}{resource:helper-or}2 {resource:focus}{resource:helper-or} 3+ {resource:persuasion;amount:1} {resource:focus}',
+      de: '<b>Aufdeckzug:</b> <br>{faction:fremen} -Verbindungen<br> 1 {resource:persuasion;amount:1}{resource:helper-or}2 {resource:focus}{resource:helper-or} 3+ {resource:persuasion;amount:1} {resource:focus}',
       fontSize: 'small',
     },
   },
   {
     name: {
-      en: 'Enhanced Sandcrawler Engines',
-      de: 'Verbesserte Sandcrawler',
+      en: 'Sardaukar Commando Post',
+      de: 'Sardaukar Kommando-Posten',
     },
+    faction: 'emperor',
     costs: 5,
-    imageUrl: '/assets/images/action-backgrounds/tech.png',
-    effectSize: 'medium',
+    imageUrl: '/assets/images/action-backgrounds/emperor_camp.png',
+    effectSize: 'small',
     imagePosition: 'top',
-    buyEffects: [],
-    effects: [],
+    buyEffects: [
+      {
+        type: 'troop',
+      },
+    ],
+    effects: [
+      {
+        type: 'timing-round-start',
+      },
+      {
+        type: 'tech-tile-flip',
+      },
+      {
+        type: 'card-draw',
+      },
+      {
+        type: 'helper-trade',
+      },
+      {
+        type: 'card-discard',
+      },
+    ],
     customEffect: {
-      en: '<b>When you place an agent <br>on a {faction:spice} board space:</b><br>{resource:spice}',
-      de: '<b>Wenn du einen Agenten auf <br>einem {faction:spice}-Feld platzierst:</b><br>{resource:spice}',
+      en: '<b>Reveal turn:</b> <br>{faction:emperor} -Connections<br> 1 {resource:sword}{resource:helper-or}2 {resource:sword}{resource:sword}{resource:helper-or} 3+ {resource:sword}{resource:sword}{resource:intrigue}',
+      de: '<b>Aufdeckzug:</b> <br>{faction:emperor} -Verbindungen<br> 1 {resource:sword}{resource:helper-or}2 {resource:sword}{resource:sword}{resource:helper-or} 3+ {resource:sword}{resource:sword}{resource:intrigue}',
       fontSize: 'small',
     },
   },
@@ -879,8 +976,7 @@ export const techTiles: TechTileCard[] = [
     imagePosition: 'bottom',
     buyEffects: [
       {
-        type: 'solari',
-        amount: 2,
+        type: 'foldspace',
       },
     ],
     effects: [
@@ -898,89 +994,12 @@ export const techTiles: TechTileCard[] = [
       },
       {
         type: 'solari',
-        amount: 3,
+        amount: 4,
       },
     ],
     customEffect: {
       en: '<b>Reveal turn:</b> <br>{faction:guild} -Connections<br> 1 {resource:solari}{resource:helper-or}2 {resource:tech}{resource:helper-or} 3+ {resource:solari;amount:2} {resource:tech}',
       de: '<b>Aufdeckzug:</b> <br>{faction:guild} -Verbindungen<br> 1 {resource:solari}{resource:helper-or}2 {resource:tech}{resource:helper-or} 3+ {resource:solari;amount:2} {resource:tech}',
-      fontSize: 'small',
-    },
-  },
-  {
-    name: {
-      en: 'Botanical Research Station',
-      de: 'Botanische Forschungsstation',
-    },
-    faction: 'fremen',
-    costs: 6,
-    imageUrl: '/assets/images/action-backgrounds/ecological_testing_station.png',
-    effectSize: 'small',
-    imagePosition: 'center',
-    buyEffects: [
-      {
-        type: 'focus',
-      },
-    ],
-    effects: [
-      {
-        type: 'timing-round-start',
-      },
-      {
-        type: 'tech-tile-flip',
-      },
-      {
-        type: 'solari',
-        amount: 2,
-      },
-      {
-        type: 'helper-trade',
-      },
-      {
-        type: 'water',
-      },
-    ],
-    customEffect: {
-      en: '<b>Reveal turn:</b> <br>{faction:fremen} -Connections<br> 1 {resource:persuasion;amount:1}{resource:helper-or}2 {resource:focus}{resource:helper-or} 3+ {resource:persuasion;amount:1} {resource:focus}',
-      de: '<b>Aufdeckzug:</b> <br>{faction:fremen} -Verbindungen<br> 1 {resource:persuasion;amount:1}{resource:helper-or}2 {resource:focus}{resource:helper-or} 3+ {resource:persuasion;amount:1} {resource:focus}',
-      fontSize: 'small',
-    },
-  },
-  {
-    name: {
-      en: 'Sardaukar Commando Post',
-      de: 'Sardaukar Kommando-Posten',
-    },
-    faction: 'emperor',
-    costs: 6,
-    imageUrl: '/assets/images/action-backgrounds/emperor_camp.png',
-    effectSize: 'small',
-    imagePosition: 'top',
-    buyEffects: [
-      {
-        type: 'troop',
-      },
-    ],
-    effects: [
-      {
-        type: 'timing-round-start',
-      },
-      {
-        type: 'tech-tile-flip',
-      },
-      {
-        type: 'card-draw',
-      },
-      {
-        type: 'helper-trade',
-      },
-      {
-        type: 'card-discard',
-      },
-    ],
-    customEffect: {
-      en: '<b>Reveal turn:</b> <br>{faction:emperor} -Connections<br> 1 {resource:sword}{resource:helper-or}2 {resource:sword}{resource:sword}{resource:helper-or} 3+ {resource:sword}{resource:sword}{resource:intrigue}',
-      de: '<b>Aufdeckzug:</b> <br>{faction:emperor} -Verbindungen<br> 1 {resource:sword}{resource:helper-or}2 {resource:sword}{resource:sword}{resource:helper-or} 3+ {resource:sword}{resource:sword}{resource:intrigue}',
       fontSize: 'small',
     },
   },
@@ -1023,7 +1042,7 @@ export const techTiles: TechTileCard[] = [
       en: 'Upgraded Ornithoper Engines',
       de: 'Verbesserte Ornithopertriebwerke',
     },
-    costs: 7,
+    costs: 6,
     imageUrl: '/assets/images/action-backgrounds/ornithopter.png',
     effectSize: 'small',
     imagePosition: 'top',
@@ -1064,13 +1083,32 @@ export const techTiles: TechTileCard[] = [
         type: 'tech-tile-flip',
       },
       {
-        type: 'dreadnought-retreat',
+        type: 'solari',
+        amount: 2,
       },
       {
         type: 'helper-trade',
       },
       {
-        type: 'sword',
+        type: 'target-enemies',
+      },
+      {
+        type: 'dreadnought-retreat',
+      },
+      {
+        type: 'helper-separator',
+      },
+      {
+        type: 'timing-reveal-turn',
+      },
+      {
+        type: 'tech-tile-flip',
+      },
+      {
+        type: 'helper-trade',
+      },
+      {
+        type: 'multiplier-dreadnought-in-conflict-amount',
       },
       {
         type: 'sword',
@@ -1083,8 +1121,8 @@ export const techTiles: TechTileCard[] = [
       },
     ],
     customEffect: {
-      en: '<b>Turn start:</b><br>{resource:tech-tile-flip} {resource:solari;amount:2}{resource:helper-trade} Each opponent retreats one of his {resource:dreadnought}.',
-      de: '<b>Zugbeginn:</b><br>{resource:tech-tile-flip} {resource:solari;amount:2}{resource:helper-trade} Jeder Gegner zieht eines seiner {resource:dreadnought} zurück.',
+      en: '',
+      de: '',
       fontSize: 'small',
     },
   },
@@ -1093,7 +1131,7 @@ export const techTiles: TechTileCard[] = [
       en: 'Spice Refineries',
       de: 'Spice Raffinerien',
     },
-    costs: 8,
+    costs: 7,
     imageUrl: '/assets/images/action-backgrounds/spice_port.png',
     effectSize: 'medium',
     imagePosition: 'center',
@@ -1110,7 +1148,7 @@ export const techTiles: TechTileCard[] = [
       en: 'Gunship',
       de: 'Panzerschiff',
     },
-    costs: 8,
+    costs: 7,
     imageUrl: '/assets/images/action-backgrounds/dreadnought.png',
     effectSize: 'medium',
     imagePosition: 'center',
@@ -1169,28 +1207,11 @@ export const techTiles: TechTileCard[] = [
   },
   {
     name: {
-      en: 'Deployment Ship',
-      de: 'Einsatzsschiff',
-    },
-    costs: 9,
-    imageUrl: '/assets/images/action-backgrounds/landing_ship_2.png',
-    effectSize: 'medium',
-    imagePosition: 'bottom',
-    buyEffects: [],
-    effects: [],
-    customEffect: {
-      en: '<b>Reveal turn:</b> <br>{resource:tech-tile-flip} {resource:helper-trade}Acquire a card for {resource:persuasion;amount:-1}. Immediately execute its reveal effect.',
-      de: '<b>Aufdeckzug:</b> <br>{resource:tech-tile-flip} {resource:helper-trade}Erwirb eine Karte für {resource:persuasion;amount:-1}. Führe ihren Aufdeck-Effekt sofort aus.',
-      fontSize: 'small',
-    },
-  },
-  {
-    name: {
       en: 'Sietch',
       de: 'Sietch',
     },
     faction: 'fremen',
-    costs: 9,
+    costs: 8,
     imageUrl: '/assets/images/action-backgrounds/desert_4.png',
     effectSize: 'medium',
     imagePosition: 'top',
@@ -1249,7 +1270,7 @@ export const techTiles: TechTileCard[] = [
       de: 'Gilden-Bank',
     },
     faction: 'guild',
-    costs: 9,
+    costs: 8,
     imageUrl: '/assets/images/action-backgrounds/arrakeen_13.png',
     effectSize: 'medium',
     imagePosition: 'center',
@@ -1300,11 +1321,28 @@ export const techTiles: TechTileCard[] = [
   },
   {
     name: {
+      en: 'Deployment Ship',
+      de: 'Einsatzsschiff',
+    },
+    costs: 9,
+    imageUrl: '/assets/images/action-backgrounds/landing_ship_2.png',
+    effectSize: 'medium',
+    imagePosition: 'bottom',
+    buyEffects: [],
+    effects: [],
+    customEffect: {
+      en: '<b>Reveal turn:</b> <br>{resource:tech-tile-flip} {resource:helper-trade}Acquire a card for {resource:persuasion;amount:-1}. Immediately execute its reveal effect.',
+      de: '<b>Aufdeckzug:</b> <br>{resource:tech-tile-flip} {resource:helper-trade}Erwirb eine Karte für {resource:persuasion;amount:-1}. Führe ihren Aufdeck-Effekt sofort aus.',
+      fontSize: 'small',
+    },
+  },
+  {
+    name: {
       en: "Governor's Palace",
       de: 'Statthalterpalast',
     },
     faction: 'emperor',
-    costs: 10,
+    costs: 9,
     imageUrl: '/assets/images/action-backgrounds/arrakeen_12.png',
     effectSize: 'medium',
     imagePosition: 'top',
@@ -1358,7 +1396,7 @@ export const techTiles: TechTileCard[] = [
       de: 'Bene Gesserit Konklave',
     },
     faction: 'bene',
-    costs: 10,
+    costs: 9,
     imageUrl: '/assets/images/action-backgrounds/arrakeen_7.png',
     effectSize: 'medium',
     imagePosition: 'center',
@@ -1472,7 +1510,7 @@ export const techTiles: TechTileCard[] = [
       en: 'Planetary Surveillance',
       de: 'Planetare Überwachung',
     },
-    costs: 12,
+    costs: 10,
     imageUrl: '/assets/images/action-backgrounds/surveillance.png',
     effectSize: 'small',
     imagePosition: 'top',
@@ -1554,7 +1592,7 @@ export const techTiles: TechTileCard[] = [
       en: 'Flagship',
       de: 'Flaggschiff',
     },
-    costs: 14,
+    costs: 15,
     imageUrl: '/assets/images/action-backgrounds/lighter.png',
     effectSize: 'large',
     imagePosition: 'center',

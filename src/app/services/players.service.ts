@@ -71,7 +71,7 @@ export class PlayersService {
         permanentPersuasion: 0,
         isAI: true,
         turnNumber: 0,
-        hasSwordmaster: false,
+        hasMentat: false,
         hasCouncilSeat: false,
       });
     }
@@ -97,7 +97,7 @@ export class PlayersService {
       persuasionSpentThisRound: 0,
       permanentPersuasion: 0,
       hasCouncilSeat: false,
-      hasSwordmaster: false,
+      hasMentat: false,
       turnNumber: 0,
     }));
     this.playersSubject.next(players);
@@ -151,7 +151,7 @@ export class PlayersService {
 
     const playerIndex = players.findIndex((x) => x.id === playerId);
     const player = players[playerIndex];
-    players[playerIndex] = { ...player, agents: player.agents + 1, hasSwordmaster: true };
+    players[playerIndex] = { ...player, agents: player.agents + 1, hasMentat: true };
 
     this.playersSubject.next(players);
   }

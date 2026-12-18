@@ -88,7 +88,7 @@ export class PlayerResourcesService {
       solari: 0,
       focus: 0,
       signet: 0,
-      'leader-heal': 0,
+      'leader-health': 0,
       persuasion: 0,
       leadermarker: 0,
     };

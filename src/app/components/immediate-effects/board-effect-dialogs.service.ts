@@ -64,6 +64,8 @@ export class BoardEffectDialogsService {
         return this.createBoardSpaceDialog(request, options.getBoardSpacesWithPlayerAgents(playerId), (location) =>
           this.gameManager.liftPlayerAgentFromField(playerId, location.actionField),
         );
+      case 'board-space-block':
+        return this.createBoardSpaceBlockDialog(request, options.getBlockableBoardSpaces());
       default:
         return undefined;
     }
@@ -140,6 +142,35 @@ export class BoardEffectDialogsService {
       component: BoardSpaceSelectorDialogComponent,
       data,
       applySelection: (location) => applyLocation(location as DuneLocation),
+    };
+  }
+
+  /** The player may pick fewer board spaces than the amount, including none. */
+  private createBoardSpaceBlockDialog(
+    request: ImmediateEffectDialogRequest,
+    locations: DuneLocation[],
+  ): ImmediateEffectDialog | undefined {
+    if (locations.length < 1) {
+      return undefined;
+    }
+
+    const playerId = request.effect.playerId;
+    const data: BoardSpaceSelectorData = {
+      title: request.title,
+      playerId,
+      locations,
+      mode: request.mode,
+      colorScheme: 'positive',
+      minSelected: 0,
+      maxSelected: request.effect.amount ?? 1,
+    };
+    return {
+      component: BoardSpaceSelectorDialogComponent,
+      data,
+      applySelection: (selectedLocations) => {
+        const boardSpaceIds = (selectedLocations as DuneLocation[]).map((location) => location.actionField.title.en);
+        this.gameManager.blockBoardSpacesForRound(playerId, boardSpaceIds);
+      },
     };
   }
 }

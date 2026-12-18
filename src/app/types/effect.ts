@@ -38,8 +38,7 @@ export const effectRewards = [
   'intrigue-trash',
   'location-control',
   'location-control-choice',
-  'loose-troop',
-  'mentat',
+  'troop-trash',
   'placeholder',
   'recruitment-bene',
   'recruitment-emperor',
@@ -51,7 +50,6 @@ export const effectRewards = [
   'specimen',
   'spice-accumulation',
   'sword',
-  'sword-master',
   'tech',
   'tech-or-solari',
   'tech-tile',
@@ -70,6 +68,7 @@ export const effectRewards = [
   'wall-break',
   'sandworm',
   'shield-choice',
+  'board-space-block',
 ] as const;
 
 export const effectSeparators = ['helper-separator'] as const;
@@ -212,7 +211,7 @@ export type EffectChoiceConversionMultiplierTargetOrReward =
   | EffectMultiplier
   | EffectTarget
   | EffectReward;
-export type EffectConversionMultiplierOrReward = EffectConversion | EffectMultiplier | EffectTarget | EffectReward;
+export type EffectConversionMultiplierTargetOrReward = EffectConversion | EffectMultiplier | EffectTarget | EffectReward;
 export type EffectMultiplierTargetOrReward = EffectMultiplier | EffectTarget | EffectReward;
 
 export interface StructuredEffectBase {

@@ -63,6 +63,14 @@
         } @else if (logEntry.type === 'player-pick-conflict') {
           Player {{ logEntry.playerId }} picked conflict {{ logEntry.conflictTitle }}
           {{ logEntry.boardSpaceTitle ? ' at ' + logEntry.boardSpaceTitle : '' }}.
+        } @else if (logEntry.type === 'leader-lock-in') {
+          Player {{ logEntry.playerId }} chose leader {{ logEntry.leaderName }}.
+        } @else if (logEntry.type === 'leader-heal') {
+          Player {{ logEntry.playerId }} healed their leader.
+        } @else if (logEntry.type === 'defending-troops-deployed') {
+          Player {{ logEntry.playerId }} defends {{ logEntry.locationName }} with {{ logEntry.amount }} troops.
+        } @else if (logEntry.type === 'conflict-pass') {
+          Player {{ logEntry.playerId }} passed the conflict.
         }
       </div>
     }

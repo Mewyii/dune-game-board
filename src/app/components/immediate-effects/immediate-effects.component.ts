@@ -78,7 +78,7 @@ export class ImmediateEffectsComponent implements OnInit, OnDestroy {
     ]).subscribe(([roundPhase, activePlayerId, playerLeaders]) => {
       const activePlayerLeader = playerLeaders.find((playerLeader) => playerLeader.playerId === activePlayerId);
       const isActivePlayerSelectingLeaderHere =
-        roundPhase === 'select leaders' &&
+        roundPhase === 'select-leaders' &&
         !!activePlayerLeader &&
         !activePlayerLeader.isLockedIn &&
         this.gameSessionService.isPlayerDecidedOnThisDevice(activePlayerId);
@@ -202,7 +202,11 @@ export class ImmediateEffectsComponent implements OnInit, OnDestroy {
           return;
         }
         this.gameManager.lockInLeader(playerId, confirmedLeader);
-        this.gameManager.endPlayerTurn(playerId);
+        if (this.leadersService.playerLeaders.every((x) => x.isLockedIn)) {
+          this.gameManager.beginPlay();
+        } else {
+          this.gameManager.endPlayerTurn(playerId);
+        }
       },
     });
   }

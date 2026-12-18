@@ -152,7 +152,11 @@ export class AICardsService {
       gameState.currentRoundPhase === 'agent-placement' ? intrigue.structuredPlotEffects : intrigue.structuredCombatEffects;
 
     if (intrigueEffects) {
-      return this.effectEvaluationService.getStructuredEffectUsefulnesAndCosts(intrigueEffects, player, gameState);
+      return this.effectEvaluationService.getStructuredEffectUsefulnesAndCostsForTurnState(
+        intrigueEffects,
+        player,
+        gameState,
+      );
     }
     return { isUseful: false, costs: [] };
   }

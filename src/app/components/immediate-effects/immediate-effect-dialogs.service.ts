@@ -21,6 +21,7 @@ const effectTitleTranslationKeys: Partial<Record<ImmediateEffect['choice'], Loca
   'location-control-choice': 'commonEffectLocationChoice',
   'shield-choice': 'commonEffectLocationChoice',
   'agent-lift': 'commonEffectLocationChoice',
+  'board-space-block': 'commonEffectLocationChoice',
 };
 
 @Injectable({

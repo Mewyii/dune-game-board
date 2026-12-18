@@ -1,11 +1,6 @@
 import { shuffle } from 'lodash';
-import { DuneLocation } from 'src/app/types';
 import { CustomEffectFunctionWithGameElement, GameState } from 'src/app/types/ai';
 import { Player } from 'src/app/types/player';
-import {
-  BoardSpaceSelectorData,
-  BoardSpaceSelectorDialogComponent,
-} from '../components/_common/dialogs/board-space-selector-dialog/board-space-selector-dialog.component';
 import {
   CombatUnitsSelectorData,
   CombatUnitsSelectorDialogComponent,
@@ -128,119 +123,6 @@ export const imperiumCardsGameAdjustments: ImperiumCardsGameAdjustments[] = [
       for (const enemy of gameState.enemyCombatUnits) {
         if (enemy.troopsInCombat > 0) {
           game.removePlayerTroopsFromCombat(enemy.playerId, 1);
-        }
-      }
-    },
-  },
-  {
-    id: 'Insurgents',
-    aiAgentEvaluation: (player, gameState) =>
-      0.75 + 0.1 * gameState.currentRound - 1 * gameState.playerAgentsOnFields.length,
-    customAgentFunction: (player, gameState, game) => {
-      if (player.isAI || !gameState.playerLeader) return;
-
-      const blockableBoardSpaces = gameState.boardSpaces.filter(
-        (field) => !gameState.agentsOnFields.some((agent) => agent.fieldId === field.title.en),
-      );
-
-      if (blockableBoardSpaces.length < 1) {
-        return;
-      }
-
-      const dialogRef = game.dialog.open(BoardSpaceSelectorDialogComponent, {
-        data: {
-          title: `${game.translation.translateLS(gameState.playerLeader.name)}: ${game.translation.translate('commonEffectLocationChoice')}`,
-          playerId: player.id,
-          locations: blockableBoardSpaces.map((x) => ({ actionField: x, color: game.getBoardSpaceColor(x.actionType) })),
-          mode: 'select',
-          colorScheme: 'positive',
-        } as BoardSpaceSelectorData,
-        disableClose: true,
-      });
-
-      dialogRef.afterClosed().subscribe((location: DuneLocation) => {
-        game.addPlayerGameModifiers(player.id, {
-          fieldBlock: [{ id: 'embargo-field-block', fieldId: location.actionField.title.en, currentRoundOnly: true }],
-        });
-        for (const enemyPlayer of gameState.enemyPlayers) {
-          game.addPlayerGameModifiers(enemyPlayer.id, {
-            fieldBlock: [{ id: 'embargo-field-block', fieldId: location.actionField.title.en, currentRoundOnly: true }],
-          });
-        }
-      });
-    },
-    customAgentAIFunction: (player, gameState, game) => {
-      const blockableBoardSpaces = gameState.boardSpaces.filter(
-        (field) => !gameState.agentsOnFields.some((agent) => agent.fieldId === field.title.en),
-      );
-
-      const randomizedBoardSpaces = shuffle(blockableBoardSpaces).slice(0, 1);
-      for (const boardSpace of randomizedBoardSpaces) {
-        game.addPlayerGameModifiers(player.id, {
-          fieldBlock: [{ id: 'embargo-field-block', fieldId: boardSpace.title.en, currentRoundOnly: true }],
-        });
-        for (const enemyPlayer of gameState.enemyPlayers) {
-          game.addPlayerGameModifiers(enemyPlayer.id, {
-            fieldBlock: [{ id: 'embargo-field-block', fieldId: boardSpace.title.en, currentRoundOnly: true }],
-          });
-        }
-      }
-    },
-  },
-  {
-    id: 'Embargo',
-    aiAgentEvaluation: (player, gameState) => 2 + 0.1 * gameState.currentRound - 1 * gameState.playerAgentsOnFields.length,
-    customAgentFunction: (player, gameState, game) => {
-      if (player.isAI || !gameState.playerLeader) return;
-
-      const blockableBoardSpaces = gameState.boardSpaces.filter(
-        (field) => !gameState.agentsOnFields.some((agent) => agent.fieldId === field.title.en),
-      );
-
-      if (blockableBoardSpaces.length < 1) {
-        return;
-      }
-
-      const dialogRef = game.dialog.open(BoardSpaceSelectorDialogComponent, {
-        data: {
-          title: `${game.translation.translateLS(gameState.playerLeader.name)}: ${game.translation.translate('commonEffectLocationChoice')} (max. 3)`,
-          playerId: player.id,
-          locations: blockableBoardSpaces.map((x) => ({ actionField: x, color: game.getBoardSpaceColor(x.actionType) })),
-          mode: 'select',
-          colorScheme: 'positive',
-          minSelected: 0,
-          maxSelected: 3,
-        } as BoardSpaceSelectorData,
-        disableClose: true,
-      });
-
-      dialogRef.afterClosed().subscribe((locations: DuneLocation[]) => {
-        for (const location of locations) {
-          game.addPlayerGameModifiers(player.id, {
-            fieldBlock: [{ id: 'embargo-field-block', fieldId: location.actionField.title.en, currentRoundOnly: true }],
-          });
-          for (const enemyPlayer of gameState.enemyPlayers) {
-            game.addPlayerGameModifiers(enemyPlayer.id, {
-              fieldBlock: [{ id: 'embargo-field-block', fieldId: location.actionField.title.en, currentRoundOnly: true }],
-            });
-          }
-        }
-      });
-    },
-    customAgentAIFunction: (player, gameState, game) => {
-      const blockableBoardSpaces = gameState.boardSpaces.filter(
-        (field) => !gameState.agentsOnFields.some((agent) => agent.fieldId === field.title.en),
-      );
-
-      const randomizedBoardSpaces = shuffle(blockableBoardSpaces).slice(0, 3);
-      for (const boardSpace of randomizedBoardSpaces) {
-        game.addPlayerGameModifiers(player.id, {
-          fieldBlock: [{ id: 'embargo-field-block', fieldId: boardSpace.title.en, currentRoundOnly: true }],
-        });
-        for (const enemyPlayer of gameState.enemyPlayers) {
-          game.addPlayerGameModifiers(enemyPlayer.id, {
-            fieldBlock: [{ id: 'embargo-field-block', fieldId: boardSpace.title.en, currentRoundOnly: true }],
-          });
         }
       }
     },

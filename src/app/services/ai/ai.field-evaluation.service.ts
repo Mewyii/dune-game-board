@@ -102,7 +102,9 @@ export class AIFieldEvaluationService {
     }
 
     for (const boardSpace of boardSpaces) {
-      const boardSpaceId = boardSpace.title.en;
+      // Board spaces might have a reward indicator behind them
+      const fieldEvaluationID = boardSpace.title.en;
+      const boardSpaceId = fieldEvaluationID.split('(')[0].trim();
 
       let boardSpaceEvaluation = 0;
       for (const reward of boardSpace.rewards) {
@@ -115,13 +117,13 @@ export class AIFieldEvaluationService {
               rewardAmount,
               player,
               gameState,
-              boardSpace,
+              { ...boardSpace, title: { ...boardSpace.title, en: boardSpaceId } },
             ) * rewardAmount;
 
           boardSpaceEvaluation += rewardEvaluation;
         }
       }
-      const isLocation = gameState.locations.some((x) => x.actionField.title.en === boardSpaceId);
+      const isLocation = !!boardSpace.ownerReward;
       if (isLocation) {
         const playerOwnsLocation = gameState.playerLocations.some((pl) => pl.locationId === boardSpaceId);
         if (!gameState.conflict) {
@@ -177,7 +179,7 @@ export class AIFieldEvaluationService {
             fieldEvaluation.value = boardSpaceEvaluation;
           }
         } else {
-          fieldEvaluations.push({ fieldId: boardSpaceId, value: boardSpaceEvaluation });
+          fieldEvaluations.push({ fieldId: fieldEvaluationID, value: boardSpaceEvaluation });
         }
       }
     }

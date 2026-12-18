@@ -22,7 +22,7 @@ export const gameContentCustomExpert: GameContent = {
     { score: 8, reward: { type: 'persuasion', amount: 1 } },
   ],
   troopCombatStrength: 3,
-  dreadnoughtCombatStrength: 6,
+  dreadnoughtCombatStrength: 5,
   maxPlayerDreadnoughtCount: 2,
   maxPlayerIntrigueCount: 3,
   startingResources: [],

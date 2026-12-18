@@ -3,7 +3,7 @@ import { cloneDeep } from 'lodash';
 import { BehaviorSubject } from 'rxjs';
 import { GameStatePersistenceService } from './persistence/game-state-persistence.service';
 
-export type RoundPhaseType = 'none' | 'select leaders' | 'agent-placement' | 'combat' | 'combat-resolvement' | 'done';
+export type RoundPhaseType = 'none' | 'select-leaders' | 'agent-placement' | 'combat' | 'combat-resolvement' | 'done';
 
 @Injectable({
   providedIn: 'root',

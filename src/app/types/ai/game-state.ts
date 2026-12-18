@@ -1,5 +1,6 @@
 import { GameContent } from 'src/app/constants/board-settings';
 import { DuneEvent } from 'src/app/constants/events';
+import { AIPlayer } from 'src/app/services/ai/ai-players.service';
 import { SpiceAccumulation } from 'src/app/services/board-spaces.service';
 import {
   ImperiumDeckCard,
@@ -26,9 +27,11 @@ import { TurnInfo } from 'src/app/types/turn-info';
 export type PlayerGameElementRewards = { [key in EffectRewardType]: number };
 export type PlayerGameElementFactions = { [key in ActiveFactionType]: number };
 export type PlayerGameElementFieldAccess = { [key in ActionType]: number };
+export type SwordsWithCards = { handCards: number; cards: number; techTiles: number };
+export type PlayerSwordsWithCards = SwordsWithCards & { playerId: number };
 
 export type GameState = Readonly<{
-  aiGameStateEvaluations?: { conflictEvaluation?: number; techEvaluation?: number; imperiumRowEvaluation?: number };
+  aiPlayer: AIPlayer | undefined;
   playersCount: number;
   playerScore: PlayerScore;
   enemyScore: PlayerScore[];
@@ -82,6 +85,7 @@ export type GameState = Readonly<{
   enemyLocations: OwnedLocation[];
   enemyLeaders: PlayerLeader[];
   enemyDiscardPiles: PlayerCardStack[];
+  aiEstimatedEnemySwordsOnCards: PlayerSwordsWithCards[];
   rival?: Player;
   playerTurnInfos?: TurnInfo;
   playerCardsFactions: PlayerGameElementFactions;
@@ -108,7 +112,10 @@ export type GameState = Readonly<{
     | 'dreadnoughtCombatStrength'
     | 'factionInfluenceMaxScore'
     | 'factionInfluenceAllianceTreshold'
-  > & { finaleTrigger: number };
+  > &
+    Required<Pick<GameContent, 'ownedLocationDefendingTroops' | 'shieldedLocationDefendingTroops'>> & {
+      finaleTrigger: number;
+    };
   boardSpaces: ActionField[];
   playerAgentPlacedOnFieldThisTurn?: string;
   playerResources: Resources;

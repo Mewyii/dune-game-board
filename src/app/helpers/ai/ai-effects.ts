@@ -1,5 +1,5 @@
 import { clamp } from 'lodash';
-import { GameState } from 'src/app/types/ai';
+import { GameState, SwordsWithCards } from 'src/app/types/ai';
 import { PlayerCombatUnits } from '../../services/combat-manager.service';
 import { getPlayerCombatStrength, getPlayerGarrisonStrength } from '../combat';
 
@@ -72,11 +72,12 @@ export function getWinCombatDesire(gameState: GameState) {
       desire -= 0.3;
     }
   } else {
+    let unbeatableEnemyCount = 0;
     for (const enemyCombatScore of enemyCombatScores) {
       desire += 0.02 * enemyCombatScore.combatStrength;
 
       const enemyAgentsAvailable = gameState.enemyAgentsAvailable.filter(
-        (x) => x.playerId === highestEnemyCombatScore.playerId,
+        (x) => x.playerId === enemyCombatScore.playerId,
       ).length;
 
       if (
@@ -88,12 +89,16 @@ export function getWinCombatDesire(gameState: GameState) {
           gameState,
         ) < 1
       ) {
-        desire = desire - 0.5;
+        unbeatableEnemyCount++;
       } else {
         desire += 0.05 * (2.5 - enemyAgentsAvailable);
         desire -= 0.005 * getPlayerGarrisonStrength(enemyCombatScore, gameState);
       }
     }
+
+    const unbeabatleEnemiesWinDesirePenalty = 0.5;
+    // Normalized to the enemy count, as a single unbeatable enemy still leaves the second place open in larger games.
+    desire -= (unbeabatleEnemiesWinDesirePenalty * unbeatableEnemyCount) / enemyCombatScores.length;
   }
 
   return clamp(desire, 0.0, 1.0);
@@ -144,13 +149,16 @@ export function getPlayerCombatStrengthPotential(
       ? maxAddableTroopCombatStrengthTotal
       : playerGarrisonStrength;
 
+  const expectedUnknownSwordsPerAdditionalAgent = 0.5;
+
+  const knownCardSwordPotential = getCardSwordPotential(getKnownCardSwords(playerCombatUnits.playerId, gameState));
+  const unknownCardSwordPotential = expectedUnknownSwordsPerAdditionalAgent * Math.max(0, playerAgentsAvailable - 1);
+
   return (
     troopCombatStrengthPotential +
-    0.5 * gameState.playerHandCardsRewards.sword +
-    0.025 * gameState.playerCardsRewards.sword +
+    knownCardSwordPotential +
+    unknownCardSwordPotential +
     1.0 * playerIntrigueCount +
-    0.3 * gameState.playerTechTilesRewards.sword +
-    1 * (playerAgentsAvailable - 1) * Math.random() +
     0.25 * (gameState.currentRound - 1)
   );
 }
@@ -169,4 +177,21 @@ export function getAvoidCombatTiesModifier(gameState: GameState) {
   } else {
     return 0;
   }
+}
+
+function getKnownCardSwords(playerId: number, gameState: GameState): SwordsWithCards {
+  if (playerId === gameState.playerCombatUnits.playerId) {
+    return {
+      handCards: gameState.playerHandCardsRewards.sword,
+      cards: gameState.playerCardsRewards.sword,
+      techTiles: gameState.playerTechTilesRewards.sword,
+    };
+  }
+
+  const estimatedEnemySwords = gameState.aiEstimatedEnemySwordsOnCards.find((x) => x.playerId === playerId);
+  return estimatedEnemySwords ?? { handCards: 0, cards: 0, techTiles: 0 };
+}
+
+function getCardSwordPotential(cardSwords: SwordsWithCards) {
+  return 0.5 * cardSwords.handCards + 0.025 * cardSwords.cards + 0.3 * cardSwords.techTiles;
 }

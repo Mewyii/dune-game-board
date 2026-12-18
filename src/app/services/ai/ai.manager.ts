@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { clamp, take } from 'lodash';
 import { getLeastDesiredFactionScoreType, getMostDesiredFactionScoreType } from 'src/app/helpers/ai';
-import { getPlayerCombatStrength } from 'src/app/helpers/combat';
+import { getTrashableDreadnoughtsAfterCombatWin } from 'src/app/helpers/combat';
 import { getNumberAverage, normalizeNumber } from 'src/app/helpers/common';
 import { getImperiumCardModifier, getTechTileCostModifier } from 'src/app/helpers/game-modifiers';
 import { isResourceType } from 'src/app/helpers/resources';
@@ -13,7 +13,7 @@ import {
   isStructuredConversionEffect,
   playerCanPayCosts,
 } from 'src/app/helpers/rewards';
-import { StructuredConversionEffect, StructuredConversionOrRewardEffect } from 'src/app/types';
+import { EffectReward, StructuredConversionEffect, StructuredConversionOrRewardEffect } from 'src/app/types';
 import { GameState } from 'src/app/types/ai';
 import { IntrigueDeckCard } from 'src/app/types/intrigue';
 import { Player } from 'src/app/types/player';
@@ -21,7 +21,7 @@ import { StructuredConversionEffectWithGameElement } from 'src/app/types/turn-in
 import { AudioManager } from '../audio-manager.service';
 import { BoardSpacesService } from '../board-spaces.service';
 import { CardsService, ImperiumDeckCard, ImperiumRowCard, ImperiumRowPlot } from '../cards.service';
-import { CombatManager, PlayerCombatScore, PlayerCombatUnits } from '../combat-manager.service';
+import { CombatManager } from '../combat-manager.service';
 import { EffectsService } from '../game-effects.service';
 import { GameElement } from '../game-manager.service';
 import { GameModifiersService, TechTileModifier } from '../game-modifier.service';
@@ -29,7 +29,6 @@ import { GameStateService } from '../game-state.service';
 import { IntriguesService } from '../intrigues.service';
 import { LeadersService } from '../leaders.service';
 import { LoggingService } from '../log.service';
-import { PlayerAgentsService } from '../player-agents.service';
 import { PlayerResourcesService } from '../player-resources.service';
 import { PlayerFactionScoreType, PlayerScoreManager } from '../player-score-manager.service';
 import { TurnInfoService } from '../player-turn-info.service';
@@ -44,6 +43,7 @@ import { AIPlayersService } from './ai-players.service';
 import { AITechTilesService } from './ai-tech-tiles.service';
 import { AIEffectEvaluationService } from './ai.effect-evaluation.service';
 import { AIFieldEvaluationService, ViableField } from './ai.field-evaluation.service';
+
 @Injectable({
   providedIn: 'root',
 })
@@ -61,7 +61,6 @@ export class AIManager {
   private t = inject(TranslateService);
   private intriguesService = inject(IntriguesService);
   private turnInfoService = inject(TurnInfoService);
-  private playerAgentsService = inject(PlayerAgentsService);
   private playersResourcesService = inject(PlayerResourcesService);
   private gameStateService = inject(GameStateService);
   private boardSpaceService = inject(BoardSpacesService);
@@ -157,7 +156,7 @@ export class AIManager {
   aiHealLeadersIfUsefulAndPossible(playerId: number, timing: RoundPhaseType) {
     const playerLeader = this.leadersService.getPlayerLeader(playerId);
     if (playerLeader && playerLeader.isFlipped) {
-      const healTokens = this.playersResourcesService.getPlayerResourceAmount(playerId, 'leader-heal');
+      const healTokens = this.playersResourcesService.getPlayerResourceAmount(playerId, 'leader-health');
       const healCosts = timing === 'combat-resolvement' ? 1 : 2;
 
       if (healTokens < healCosts) {
@@ -176,7 +175,7 @@ export class AIManager {
       }
 
       if (shouldHealLeader) {
-        this.effectsService.payCostForPlayer(playerId, { type: 'leader-heal', amount: healCosts });
+        this.effectsService.payCostForPlayer(playerId, { type: 'leader-health', amount: healCosts });
         this.leadersService.unflipLeader(playerId);
       }
     }
@@ -461,8 +460,6 @@ export class AIManager {
     let addedUnitsToCombat = false;
 
     const playerCombatUnits = this.combatManager.getPlayerCombatUnits(player.id);
-    const enemyCombatScores = this.combatManager.getEnemyCombatScores(player.id);
-    const playerHasAgentsLeft = this.playerAgentsService.getAvailablePlayerAgentCount(player.id) > 1;
 
     if (playerCombatUnits) {
       const troopsInGarrison = playerCombatUnits.troopsInGarrison;
@@ -511,80 +508,47 @@ export class AIManager {
         }
       }
       if (addableTroops <= troopsInGarrison) {
-        addableTroops -= minimumTroopsToKeep;
+        addableTroops = Math.max(0, addableTroops - minimumTroopsToKeep);
       }
 
       const addUnitsDecision = this.aiConflictService.getAddAdditionalUnitsToCombatDecision(playerCombatUnits, gameState);
 
-      if (addUnitsDecision === 'all' || this.roundService.isFinale) {
+      if (this.roundService.isFinale) {
         this.effectsService.addUnitsToCombatIfPossible(player.id, 'troop', addableTroops);
         this.effectsService.addUnitsToCombatIfPossible(player.id, 'dreadnought', addableDreadnoughts);
-        addedUnitsToCombat = true;
-      } else if (addUnitsDecision === 'minimum') {
-        this.aiAddMinimumUnitsToCombat(player.id, playerCombatUnits, enemyCombatScores, playerHasAgentsLeft, gameState);
-        addedUnitsToCombat = true;
-      } else if (addUnitsDecision !== 'none') {
-        let addedShipCombatStrength = 0;
-        if (addableDreadnoughts) {
-          this.effectsService.addUnitsToCombatIfPossible(player.id, 'dreadnought', addableDreadnoughts);
-          addedShipCombatStrength = this.settingsService.getDreadnoughtStrength() * addableDreadnoughts;
-          addedUnitsToCombat = true;
-        }
+        return true;
+      }
 
-        if (addUnitsDecision > addedShipCombatStrength) {
-          const strengthToAdd = addUnitsDecision - addedShipCombatStrength;
-          const troopsToAdd = Math.round(strengthToAdd / this.settingsService.getTroopStrength());
-          this.effectsService.addUnitsToCombatIfPossible(
-            player.id,
-            'troop',
-            addableTroops > troopsToAdd ? troopsToAdd : addableTroops,
-          );
-          addedUnitsToCombat = true;
-        }
+      const troopsToAdd = this.getTroopsToAddForDecision(addUnitsDecision, addableTroops);
+      const dreadnoughtsToAdd = this.aiConflictService.getDreadnoughtsToDeployAmount(
+        playerCombatUnits,
+        troopsToAdd,
+        addableDreadnoughts,
+        gameState,
+      );
+
+      if (troopsToAdd > 0) {
+        this.effectsService.addUnitsToCombatIfPossible(player.id, 'troop', troopsToAdd);
+        addedUnitsToCombat = true;
+      }
+      if (dreadnoughtsToAdd > 0) {
+        this.effectsService.addUnitsToCombatIfPossible(player.id, 'dreadnought', dreadnoughtsToAdd);
+        addedUnitsToCombat = true;
       }
     }
     return addedUnitsToCombat;
   }
 
-  private aiAddMinimumUnitsToCombat(
-    playerId: number,
-    playerCombatUnits: PlayerCombatUnits,
-    enemyCombatScores: PlayerCombatScore[],
-    playerHasAgentsLeft: boolean,
-    gameState: GameState,
-  ) {
-    if (playerHasAgentsLeft) {
-      let troopsAdded = 0;
-
-      if (playerCombatUnits.troopsInGarrison > 0) {
-        const maxTroopAddChance = playerCombatUnits.troopsInGarrison * 0.2;
-        const troopsToAdd = playerCombatUnits.troopsInGarrison > 1 && Math.random() < maxTroopAddChance ? 2 : 1;
-
-        this.effectsService.addUnitsToCombatIfPossible(playerId, 'troop', troopsToAdd);
-        troopsAdded = troopsToAdd;
-      }
-
-      if (troopsAdded === 0 && playerCombatUnits.shipsInGarrison > 0) {
-        if (playerCombatUnits.shipsInGarrison > 0 || Math.random() > 0.75) {
-          this.effectsService.addUnitsToCombatIfPossible(playerId, 'dreadnought', 1);
-        }
-      }
-    } else {
-      const maxTroopAddChance = playerCombatUnits.troopsInGarrison * 0.2;
-      let troopsToAdd = playerCombatUnits.troopsInGarrison > 1 && Math.random() < maxTroopAddChance ? 2 : 1;
-
-      const projectedCombatStrength =
-        getPlayerCombatStrength(playerCombatUnits, gameState) + this.combatManager.getCombatScore(troopsToAdd, 0);
-
-      if (enemyCombatScores.some((x) => projectedCombatStrength === x.score)) {
-        if (troopsToAdd === 1 && playerCombatUnits.troopsInGarrison > 1) {
-          troopsToAdd++;
-        } else {
-          troopsToAdd--;
-        }
-      }
-      this.effectsService.addUnitsToCombatIfPossible(playerId, 'troop', troopsToAdd);
+  private getTroopsToAddForDecision(addUnitsDecision: 'none' | 'all' | number, addableTroops: number) {
+    if (addUnitsDecision === 'none') {
+      return 0;
     }
+    if (addUnitsDecision === 'all') {
+      return addableTroops;
+    }
+
+    const troopsNeeded = Math.ceil(addUnitsDecision / this.settingsService.getTroopStrength());
+    return Math.min(troopsNeeded, addableTroops);
   }
 
   getFactionInfluenceIncreaseChoice(player: Player) {
@@ -793,26 +757,7 @@ export class AIManager {
       return;
     }
 
-    let conflictEvaluation =
-      0.4 + 0.025 * gameState.playerCombatUnits.troopsInGarrison + 0.1 * gameState.playerCombatUnits.shipsInGarrison;
-    if (gameState.conflict) {
-      const evaluation = normalizeNumber(
-        this.effectEvaluationService.getRewardArrayEvaluation(gameState.conflict.rewards[0], player, gameState),
-        30,
-        0,
-      );
-      const evaluationForTurnState = normalizeNumber(
-        this.effectEvaluationService.getRewardArrayEvaluationForTurnState(gameState.conflict.rewards[0], player, gameState),
-        30,
-        0,
-      );
-      const dreadnoughtEvaluation =
-        (gameState.playerCombatUnits.shipsInCombat *
-          this.effectEvaluationService.getRewardEffectEvaluation('location-control-choice', player, gameState)) /
-        2;
-
-      conflictEvaluation = (evaluation + evaluationForTurnState) / 2 + dreadnoughtEvaluation;
-    }
+    const conflictEvaluation = this.getConflictEvaluation(player, gameState);
 
     const techEvaluation = clamp(
       normalizeNumber(
@@ -848,6 +793,60 @@ export class AIManager {
       techEvaluation,
       imperiumRowEvaluation,
     });
+  }
+
+  // The AI often ends up second, so the second place reward adds a share to the value of the conflict.
+  private getConflictEvaluation(player: Player, gameState: GameState) {
+    if (!gameState.conflict) {
+      return 0.4 + 0.025 * gameState.playerCombatUnits.troopsInGarrison + 0.1 * gameState.playerCombatUnits.shipsInGarrison;
+    }
+
+    const [firstPlaceRewards, secondPlaceRewards] = gameState.conflict.rewards;
+
+    const trashableDreadnoughtsInCombat = Math.min(
+      gameState.playerCombatUnits.shipsInCombat,
+      getTrashableDreadnoughtsAfterCombatWin(gameState),
+    );
+    const dreadnoughtTrashEvaluation =
+      this.effectEvaluationService.getRewardEffectEvaluation('victory-point', player, gameState) +
+      this.effectEvaluationService.getRewardEffectEvaluation('shield-choice', player, gameState);
+
+    const maxConflictEvaluation = 30;
+
+    const firstPlaceEvaluation =
+      this.getConflictPlaceRewardsEvaluation(firstPlaceRewards, player, gameState, maxConflictEvaluation) +
+      normalizeNumber(trashableDreadnoughtsInCombat * dreadnoughtTrashEvaluation, maxConflictEvaluation, 0);
+    const secondPlaceEvaluation = this.getConflictPlaceRewardsEvaluation(
+      secondPlaceRewards,
+      player,
+      gameState,
+      maxConflictEvaluation,
+    );
+
+    return 0.75 * firstPlaceEvaluation + 0.5 * secondPlaceEvaluation;
+  }
+
+  private getConflictPlaceRewardsEvaluation(
+    placeRewards: EffectReward[] | undefined,
+    player: Player,
+    gameState: GameState,
+    maxConflictEvaluation: number,
+  ) {
+    if (!placeRewards) {
+      return 0;
+    }
+
+    const evaluation = normalizeNumber(
+      this.effectEvaluationService.getRewardArrayEvaluation(placeRewards, player, gameState),
+      maxConflictEvaluation,
+      0,
+    );
+    const evaluationForTurnState = normalizeNumber(
+      this.effectEvaluationService.getRewardArrayEvaluationForTurnState(placeRewards, player, gameState),
+      maxConflictEvaluation,
+      0,
+    );
+    return (evaluation + evaluationForTurnState) / 2;
   }
 
   private getGameState(player: Player) {

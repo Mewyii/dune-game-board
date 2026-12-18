@@ -54,6 +54,18 @@ describe('PlayerRewardChoicesService', () => {
 
     expect(openEffectTypes).toEqual(['intrigue-trash', 'conflict-pick']);
   });
+
+  it('keeps the amount of a pending board space block as open immediate effect', () => {
+    const playerId = 5;
+    rewardChoicesService.addPlayerRewardChoice(playerId, { type: 'board-space-block', amount: 3 });
+
+    const playerRewardChoices = rewardChoicesService.getPlayerRewardChoices(playerId);
+    const openEffects = playerRewardChoices ? getOpenImmediateEffects(playerRewardChoices) : [];
+
+    expect(openEffects.map((effect) => ({ choice: effect.choice, amount: effect.amount }))).toEqual([
+      { choice: 'board-space-block', amount: 3 },
+    ]);
+  });
 });
 
 function createInMemoryStorage(): GameStateStorage {

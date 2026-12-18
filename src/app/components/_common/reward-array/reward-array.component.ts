@@ -8,6 +8,7 @@ import {
   EffectActionMultiplierType,
   EffectFactionMultiplierType,
   EffectMultiplierType,
+  EffectRewardType,
   EffectTargetType,
   EffectTimingConditionChoiceConversionMultiplierTargetOrReward,
   EffectTimingType,
@@ -15,7 +16,8 @@ import {
 } from 'src/app/types';
 
 type MultiplierType = EffectMultiplierType | EffectFactionMultiplierType | EffectActionMultiplierType;
-type TextRewardType =
+type TextRewardType = Extract<
+  EffectRewardType,
   | 'troop-insert'
   | 'troop-insert-or-retreat'
   | 'troop-retreat'
@@ -24,7 +26,9 @@ type TextRewardType =
   | 'card-return-to-hand'
   | 'card-trash-from-hand'
   | 'card-trash-in-play'
-  | 'turn-pass';
+  | 'turn-pass'
+  | 'board-space-block'
+>;
 
 interface EffectDescription {
   text: string;
@@ -72,6 +76,7 @@ const rewardTranslationKeys: Record<TextRewardType, LocaleType> = {
   'card-trash-from-hand': 'commonEffectRewardCardTrashFromHand',
   'card-trash-in-play': 'commonEffectRewardCardTrashInPlay',
   'turn-pass': 'commonEffectTurnPass',
+  'board-space-block': 'commonEffectBoardSpaceBlock',
 };
 
 function isMultiplierType(type: EffectType): type is MultiplierType {
@@ -174,6 +179,16 @@ export class RewardArrayComponent implements OnInit, OnChanges {
   public textEffect(effect: EffectTimingConditionChoiceConversionMultiplierTargetOrReward): RewardDescription | undefined {
     if (!isTextRewardType(effect.type)) {
       return undefined;
+    }
+
+    if (effect.type === 'board-space-block') {
+      let translationkey =
+        !effect.amount || effect.amount < 2 ? rewardTranslationKeys[effect.type] : 'commonEffectBoardSpaceBlockMultiple';
+
+      return {
+        text: this.t.translate(translationkey, true, effect.amount),
+        customWithReward: false,
+      };
     }
 
     return {

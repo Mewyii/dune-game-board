@@ -85,7 +85,7 @@
               </div>
             </div>
             <div class="info-container">
-              @if (currentRoundPhase === 'select leaders' || currentRound) {
+              @if (currentRoundPhase === 'select-leaders' || currentRound) {
                 <button
                   mat-fab
                   color="accent"
@@ -224,12 +224,12 @@
               <div class="resource-container">
                 <div
                   class="resource-display"
-                  (click)="onAddRewardClicked(activePlayer, 'leader-heal')"
-                  (contextmenu)="onRemoveResourceClicked(activePlayer, 'leader-heal')"
+                  (click)="onAddRewardClicked(activePlayer, 'leader-health')"
+                  (contextmenu)="onRemoveResourceClicked(activePlayer, 'leader-health')"
                 >
-                  <img class="resource heal dark" [src]="'leader-heal' | effectTypePath" />
+                  <img class="resource heal dark" [src]="'leader-health' | effectTypePath" />
                   <div class="resource-amount on-background">
-                    <span>{{ activePlayerResources['leader-heal'] }}</span>
+                    <span>{{ activePlayerResources['leader-health'] }}</span>
                   </div>
                 </div>
               </div>

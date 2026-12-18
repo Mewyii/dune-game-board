@@ -162,6 +162,25 @@ export interface PlayerPickedConflict extends LogBase {
   boardSpaceTitle?: string;
 }
 
+export interface PlayerLeaderLockInLog extends LogBase {
+  type: 'leader-lock-in';
+  leaderName: string;
+}
+
+export interface PlayerLeaderHealLog extends LogBase {
+  type: 'leader-heal';
+}
+
+export interface PlayerPassedConflictLog extends LogBase {
+  type: 'conflict-pass';
+}
+
+export interface PlayerDefendingTroopsDeployedLog extends LogBase {
+  type: 'defending-troops-deployed';
+  locationName: string;
+  amount: number;
+}
+
 export type PlayerActionLog =
   | playerRewardGainLog
   | playerRewardPayLog
@@ -191,7 +210,11 @@ export type PlayerActionLog =
   | PlayerPickedFactionInfluenceDownChoice
   | PlayerGainedFactionAlliance
   | PlayerlostFactionAlliance
-  | PlayerPickedConflict;
+  | PlayerPickedConflict
+  | PlayerLeaderLockInLog
+  | PlayerLeaderHealLog
+  | PlayerPassedConflictLog
+  | PlayerDefendingTroopsDeployedLog;
 
 @Injectable({
   providedIn: 'root',
@@ -396,6 +419,25 @@ export class LoggingService {
     this.playerActionLogSubject.next([
       ...this.playerActionLogs,
       { playerId, type: 'player-pick-conflict', conflictTitle, boardSpaceTitle, roundNumber },
+    ]);
+  }
+
+  logPlayerLockedInLeader(playerId: number, leaderName: string) {
+    this.playerActionLogSubject.next([...this.playerActionLogs, { playerId, type: 'leader-lock-in', leaderName }]);
+  }
+
+  logPlayerHealedLeader(playerId: number) {
+    this.playerActionLogSubject.next([...this.playerActionLogs, { playerId, type: 'leader-heal' }]);
+  }
+
+  logPlayerPassedConflict(playerId: number) {
+    this.playerActionLogSubject.next([...this.playerActionLogs, { playerId, type: 'conflict-pass' }]);
+  }
+
+  logPlayerDefendingTroopsDeployed(playerId: number, locationName: string, amount: number) {
+    this.playerActionLogSubject.next([
+      ...this.playerActionLogs,
+      { playerId, type: 'defending-troops-deployed', locationName, amount },
     ]);
   }
 

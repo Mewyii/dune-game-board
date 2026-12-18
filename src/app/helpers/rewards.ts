@@ -10,7 +10,7 @@ import {
   EffectConditionChoiceConversionMultiplierTargetOrReward,
   effectConditions,
   EffectConversion,
-  EffectConversionMultiplierOrReward,
+  EffectConversionMultiplierTargetOrReward,
   effectConversions,
   EffectConversionType,
   effectFactionConditions,
@@ -181,7 +181,7 @@ export function isNegativeEffect(effect: Effect): boolean {
   if (
     effect.type === 'card-discard' ||
     effect.type === 'card-trash' ||
-    effect.type === 'loose-troop' ||
+    effect.type === 'troop-trash' ||
     effect.type === 'intrigue-trash' ||
     effect.type === 'dreadnought-retreat' ||
     effect.type === 'troop-retreat' ||
@@ -378,13 +378,13 @@ export function getStructuredEffectConditionIfPossible(
 
 export function getStructuredChoiceEffectIfPossible(
   effects: EffectChoiceConversionMultiplierTargetOrReward[],
-): [EffectConversionMultiplierOrReward[], undefined] | [undefined, StructuredChoiceEffect] {
+): [EffectConversionMultiplierTargetOrReward[], undefined] | [undefined, StructuredChoiceEffect] {
   for (const [index, effect] of effects.entries()) {
     if (isChoiceEffect(effect)) {
       let structuredLeftEffect = undefined;
       let structuredRightEffect = undefined;
 
-      const leftEffects = effects.slice(0, index) as EffectConversionMultiplierOrReward[];
+      const leftEffects = effects.slice(0, index) as EffectConversionMultiplierTargetOrReward[];
       const [nonConversionEffectLeft, conversionEffectLeft] = getStructuredConversionEffectIfPossible(leftEffects);
       if (conversionEffectLeft) {
         structuredLeftEffect = conversionEffectLeft;
@@ -392,7 +392,7 @@ export function getStructuredChoiceEffectIfPossible(
         structuredLeftEffect = getStructuredEffectReward(nonConversionEffectLeft);
       }
 
-      const rightEffects = effects.slice(index + 1) as EffectConversionMultiplierOrReward[];
+      const rightEffects = effects.slice(index + 1) as EffectConversionMultiplierTargetOrReward[];
       const [nonConversionEffectRight, conversionEffectRight] = getStructuredConversionEffectIfPossible(rightEffects);
       if (conversionEffectRight) {
         structuredRightEffect = conversionEffectRight;
@@ -408,11 +408,11 @@ export function getStructuredChoiceEffectIfPossible(
       return [undefined, choiceEffect];
     }
   }
-  return [effects as EffectConversionMultiplierOrReward[], undefined];
+  return [effects as EffectConversionMultiplierTargetOrReward[], undefined];
 }
 
 export function getStructuredConversionEffectIfPossible(
-  effects: EffectConversionMultiplierOrReward[],
+  effects: EffectConversionMultiplierTargetOrReward[],
 ): [EffectMultiplierTargetOrReward[], undefined] | [undefined, StructuredConversionEffect] {
   for (const [index, effect] of effects.entries()) {
     if (isConversionEffect(effect)) {
@@ -474,6 +474,10 @@ export function isEffectTimingFullfilled(
     }
   } else if (effectTimingType === 'timing-reveal-turn') {
     if (player.turnState === 'reveal') {
+      timingFullfilled = true;
+    }
+  } else if (effectTimingType === 'timing-combat') {
+    if (gameState.currentRoundPhase === 'combat') {
       timingFullfilled = true;
     }
   }
@@ -763,7 +767,7 @@ export function playerCanPayCosts(
       if (playerCombatStrength < costAmount) {
         canPayCosts = false;
       }
-    } else if (costType === 'troop' || costType === 'loose-troop') {
+    } else if (costType === 'troop' || costType === 'troop-trash') {
       if (gameState.playerCombatUnits.troopsInGarrison < costAmount) {
         canPayCosts = false;
       }
