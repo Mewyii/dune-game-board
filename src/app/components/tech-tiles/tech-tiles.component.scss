@@ -1,3 +1,5 @@
+@use '../../../styles/card-hover';
+
 .available-techs {
   position: absolute;
   top: -4px;
@@ -16,7 +18,7 @@
 dune-tech-tile {
   display: block;
   filter: drop-shadow(0px 0px 5px rgba(0, 0, 0, 0.66));
-  transition: 0.9s;
+  @include card-hover.stable-card-hover-transition(0.9s);
   transform: scale(0.95);
   user-select: none;
   animation-name: tech-tile-row-anim;

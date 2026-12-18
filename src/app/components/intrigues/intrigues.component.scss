@@ -1,3 +1,5 @@
+@use '../../../styles/card-hover';
+
 .intrigue-card {
   position: absolute;
   bottom: -2px;
@@ -20,7 +22,7 @@
 }
 
 .intrigue-card.background.clickable {
-  transition: 0.7s;
+  @include card-hover.stable-card-hover-transition(0.7s);
   cursor:
     url('/assets/images/cursors/pointer.png') 6 6,
     pointer !important;
@@ -58,7 +60,7 @@
   border: 0px solid #2d0505;
   border-right: 2px solid #2d0505;
   border-top: 2px solid #2d0505;
-  transition: 0.7s;
+  @include card-hover.stable-card-hover-transition(0.7s);
   z-index: 2;
 }
 

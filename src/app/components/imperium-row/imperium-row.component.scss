@@ -1,3 +1,5 @@
+@use '../../../styles/card-hover';
+
 .imperium-row-container {
   width: 430px;
   height: calc(100% - 128px);
@@ -39,14 +41,8 @@ dune-imperium-row-card,
 dune-plot-card,
 .imperium-deck-container {
   position: relative;
-  transition:
-    transform 0.9s,
-    filter 0.9s;
+  @include card-hover.stable-card-hover-transition(0.9s);
   transform: scale(0.75) translateY(-150px);
-  // Safari drops animated filter/transform layers when neighbouring particle canvases are added or removed.
-  will-change: transform, filter;
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
   max-height: 200px;
   cursor:
     url('/assets/images/cursors/pointer.png') 6 6,

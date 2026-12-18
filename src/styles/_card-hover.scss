@@ -1,0 +1,11 @@
+// Safari sometimes stops painting elements whose transform and filter are transitioned together,
+// especially when neighbouring particle canvases are added or removed on hover.
+// A permanent own compositing layer and a restricted transition prevent the layer from being rebuilt.
+@mixin stable-card-hover-transition($duration) {
+  transition:
+    transform $duration,
+    filter $duration;
+  will-change: transform, filter;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}

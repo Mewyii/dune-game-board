@@ -15,7 +15,9 @@
 .card-container {
   position: relative;
   filter: drop-shadow(0px 0px 5px rgba(0, 0, 0, 0.66));
-  transition: 0.9s;
+  transition:
+    transform 0.9s,
+    filter 0.9s;
   transform: scale(0.95);
   user-select: none;
 

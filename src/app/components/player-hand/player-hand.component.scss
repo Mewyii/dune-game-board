@@ -1,3 +1,5 @@
+@use '../../../styles/card-hover';
+
 .container-wrapper {
   display: flex;
   width: 100%;
@@ -41,7 +43,9 @@
   top: 0;
   left: 0;
   transform: translate(0rem, -320px);
-  transition: 0.7s;
+  transition:
+    transform 0.7s,
+    left 0.7s;
 }
 
 .card-container:hover {
@@ -55,7 +59,7 @@
 dune-imperium-row-card,
 dune-plot-card {
   position: relative;
-  transition: 0.7s;
+  @include card-hover.stable-card-hover-transition(0.7s);
   cursor:
     url('/assets/images/cursors/pointer.png') 6 6,
     pointer;
@@ -133,7 +137,9 @@ dune-imperium-row-card.not-played {
   top: 0;
   left: 0;
   transform: translate(0rem, -210px);
-  transition: 0.7s;
+  transition:
+    transform 0.7s,
+    left 0.7s;
 }
 
 .intrigue-container:hover {
@@ -158,7 +164,7 @@ dune-imperium-row-card.not-played {
 dune-intrigue-card,
 .intrigue-card {
   position: relative;
-  transition: 0.7s;
+  @include card-hover.stable-card-hover-transition(0.7s);
   cursor:
     url('/assets/images/cursors/pointer.png') 6 6,
     pointer;

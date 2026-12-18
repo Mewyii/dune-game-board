@@ -1,3 +1,5 @@
+@use '../../../styles/card-hover';
+
 .event-board {
   background: rgba(52, 44, 37, 0.8);
   display: flex;
@@ -11,7 +13,7 @@
 }
 
 dune-event-card {
-  transition: 0.9s;
+  @include card-hover.stable-card-hover-transition(0.9s);
   animation-name: event-anim;
   animation-timing-function: ease-in-out;
   animation-duration: 3s;

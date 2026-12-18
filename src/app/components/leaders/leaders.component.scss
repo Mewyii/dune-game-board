@@ -1,3 +1,5 @@
+@use '../../../styles/card-hover';
+
 .leader-board {
   background: rgba(52, 44, 37, 0.8);
   max-width: 700px;
@@ -29,7 +31,7 @@
 }
 
 dune-leader-card {
-  transition: 0.9s;
+  @include card-hover.stable-card-hover-transition(0.9s);
   animation-name: leader-glow-anim;
   animation-timing-function: ease-in-out;
   animation-duration: 15s;
