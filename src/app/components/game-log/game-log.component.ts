@@ -3,11 +3,13 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  OnDestroy,
   OnInit,
   QueryList,
   ViewChildren,
   inject,
 } from '@angular/core';
+import { Subscription } from 'rxjs';
 
 import { LoggingService, PlayerActionLog } from 'src/app/services/log.service';
 
@@ -18,21 +20,30 @@ import { LoggingService, PlayerActionLog } from 'src/app/services/log.service';
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
-export class GameLogComponent implements OnInit, AfterViewInit {
+export class GameLogComponent implements OnInit, AfterViewInit, OnDestroy {
   private logService = inject(LoggingService);
 
   @ViewChildren('rewardLogs') rewardLogElements!: QueryList<ElementRef>;
 
   public playerActionLog: PlayerActionLog[] = [];
 
+  private subscriptions: Subscription[] = [];
+
   ngOnInit(): void {
-    this.logService.playerActionLog$.subscribe((playerActionLog) => {
+    const playerActionLogSub = this.logService.playerActionLog$.subscribe((playerActionLog) => {
       this.playerActionLog = playerActionLog;
     });
+    this.subscriptions.push(playerActionLogSub);
+  }
+
+  ngOnDestroy(): void {
+    for (const subscription of this.subscriptions) {
+      subscription.unsubscribe();
+    }
   }
 
   ngAfterViewInit() {
-    this.rewardLogElements.changes.subscribe((res) => {
+    const rewardLogElementsSub = this.rewardLogElements.changes.subscribe((res) => {
       setTimeout(() => {
         if (res.last && res.last.nativeElement) {
           const parent = (res.last.nativeElement as HTMLDivElement).parentElement;
@@ -42,6 +53,7 @@ export class GameLogComponent implements OnInit, AfterViewInit {
         }
       });
     });
+    this.subscriptions.push(rewardLogElementsSub);
   }
 
   onDownloadLogClicked() {

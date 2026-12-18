@@ -88,7 +88,7 @@ html {
 
 .mdc-form-field,
 .mdc-form-field > label {
-  color: white !important;
+  color: white;
 }
 
 .mdc-dialog__surface {
@@ -135,7 +135,7 @@ button:hover {
 
 .mat-internal-form-field > label,
 .mat-internal-form-field > .mat-internal-form-field-label {
-  color: #101010 !important;
+  color: #101010;
 }
 
 // Animations

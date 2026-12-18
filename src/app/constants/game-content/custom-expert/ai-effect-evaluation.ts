@@ -439,12 +439,12 @@ export function getRewardEffectEvaluationForTurnState(
 
       const participateDesire = getParticipateInCombatDesire(gameState);
       const winDesire = getWinCombatDesire(gameState);
-      const pickConflictBonus = !gameState.conflict ? 1 : 0;
+      const pickConflictBonus = !gameState.conflict ? 0.75 + 0.05 * (gameState.currentRound - 1) : 0;
       // Opening the conflict needs at least one deployable troop, but no chance to win.
       const openConflictLocationBonus =
         gameState.playerCombatUnits.troopsInGarrison > 0 ? getOpenConflictLocationValue(gameState, targetLocationId) : 0;
       const burnTroopsBonus =
-        gameState.playerCombatUnits.troopsInGarrison > 8 ? gameState.playerCombatUnits.troopsInGarrison - 8 : 0;
+        gameState.playerCombatUnits.troopsInGarrison > 7 ? gameState.playerCombatUnits.troopsInGarrison - 7 : 0;
       const conflictEvaluation = gameState.aiPlayer?.gameStateEvaluations?.conflictEvaluation ?? 1;
       return (
         2 * (2 * (winDesire > participateDesire ? winDesire : participateDesire)) * (2 * (0.25 + conflictEvaluation / 2)) +
@@ -506,8 +506,10 @@ export function getRewardEffectEvaluationForTurnState(
     case 'faction-influence-down-fremen':
       return value;
     case 'agent-lift':
-      if (player.turnState !== 'agent-placement' || !hasPlacedAgents) {
+      if (player.turnState !== 'agent-placement') {
         return -3;
+      } else if (!hasPlacedAgents) {
+        return targetBoardSpace ? value * 0.5 : -3;
       } else {
         if (!gameState.conflict || getPlayerCombatStrength(gameState.playerCombatUnits, gameState) <= 0) {
           return value;

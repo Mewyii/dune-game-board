@@ -36,7 +36,8 @@ export function getParticipateInCombatDesire(gameState: GameState) {
 export function getWinCombatDesire(gameState: GameState) {
   let desire = 0.1;
 
-  desire += 0.05 * getPlayerGarrisonStrength(gameState.playerCombatUnits, gameState);
+  desire +=
+    (0.1 / gameState.gameSettings.troopCombatStrength) * getPlayerGarrisonStrength(gameState.playerCombatUnits, gameState);
   desire += 0.05 * gameState.playerAgentsAvailable;
   desire += 0.015 * gameState.playerHandCardsRewards.sword;
   desire += 0.0025 * gameState.playerCardsRewards.sword;
@@ -74,7 +75,7 @@ export function getWinCombatDesire(gameState: GameState) {
   } else {
     let unbeatableEnemyCount = 0;
     for (const enemyCombatScore of enemyCombatScores) {
-      desire += 0.02 * enemyCombatScore.combatStrength;
+      desire += (0.04 / gameState.gameSettings.troopCombatStrength) * enemyCombatScore.combatStrength;
 
       const enemyAgentsAvailable = gameState.enemyAgentsAvailable.filter(
         (x) => x.playerId === enemyCombatScore.playerId,
@@ -92,7 +93,8 @@ export function getWinCombatDesire(gameState: GameState) {
         unbeatableEnemyCount++;
       } else {
         desire += 0.05 * (2.5 - enemyAgentsAvailable);
-        desire -= 0.005 * getPlayerGarrisonStrength(enemyCombatScore, gameState);
+        desire -=
+          (0.01 / gameState.gameSettings.troopCombatStrength) * getPlayerGarrisonStrength(enemyCombatScore, gameState);
       }
     }
 

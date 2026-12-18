@@ -954,8 +954,8 @@ export const leaders: Leader[] = [
       de: 'In den Schatten',
     },
     passiveDescription: {
-      en: "Enemy agents don't block board spaces for you.<br><br>All {faction:landsraad} board spaces cost you {resource:solari;amount:2} more.",
-      de: 'Gegnerische Agenten blockieren {faction:guild}, {faction:emperor}, {faction:bene} und {faction:fremen}-Felder für dich nicht.<br><br>{faction:landsraad}-Felder kosten dich zusätzlich {resource:solari;amount:2}.',
+      en: "Enemy agents don't block {faction:guild}, {faction:emperor}, {faction:bene}, {faction:fremen} and {faction:landsraad} board spaces for you.<br><br>All {faction:landsraad} board spaces cost you {resource:solari;amount:2} more.",
+      de: 'Gegnerische Agenten blockieren {faction:guild}, {faction:emperor}, {faction:bene}, {faction:fremen} und {faction:landsraad}-Felder für dich nicht.<br><br>{faction:landsraad}-Felder kosten dich zusätzlich {resource:solari;amount:2}.',
     },
     signetName: {
       en: 'Extortion',

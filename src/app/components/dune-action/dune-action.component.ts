@@ -198,9 +198,10 @@ export class DuneActionComponent implements OnInit, OnChanges {
       (x) => x.type === 'council-seat-small' || x.type === 'council-seat-large',
     );
     if (this.isHighCouncilField) {
-      this.playersService.players$.subscribe((players) => {
+      const highCouncilSeatsSub = this.playersService.players$.subscribe((players) => {
         this.highCouncilSeats = players.filter((x) => x.hasCouncilSeat).map((x) => x.color);
       });
+      this.subscriptions.push(highCouncilSeatsSub);
     }
 
     this.subscriptions.push(

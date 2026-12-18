@@ -8,7 +8,6 @@ import { fire, spice } from './constants';
 import { welcome } from './constants/welcome';
 
 export interface Effect {
-  id: string;
   title: LanguageString;
   effect: ISourceOptions;
   duration: number;
@@ -22,7 +21,6 @@ export class AnimationService {
   private roundService = inject(RoundService);
 
   private welcomeAnimationSubject = new BehaviorSubject<Effect>({
-    id: 'welcomeEffect',
     title: { en: 'Dune: Imperium', de: 'Dune: Imperium' },
     effect: welcome,
     duration: 5,
@@ -31,7 +29,6 @@ export class AnimationService {
   welcomeAnimation$ = this.welcomeAnimationSubject.asObservable();
 
   private combatAnimationSubject = new BehaviorSubject<Effect>({
-    id: 'combatEffect',
     title: { en: 'Combat', de: 'Kampf' },
     effect: fire,
     duration: 5,
@@ -40,7 +37,6 @@ export class AnimationService {
   combatAnimation$ = this.combatAnimationSubject.asObservable();
 
   private spiceAnimationSubject = new BehaviorSubject<Effect>({
-    id: 'spiceEffect',
     title: { en: 'Round Start', de: 'Rundenbeginn' },
     effect: spice,
     duration: 5,

@@ -11,13 +11,7 @@
         (mouseleave)="hoveredBoardSpaceId = ''"
       >
         @if (isSelected(location)) {
-          <dune-highlighting
-            [id]="location.actionField.title.en"
-            [width]="220"
-            [height]="300"
-            [bottom]="-20"
-            [left]="-25"
-          ></dune-highlighting>
+          <dune-highlighting [width]="220" [height]="300" [bottom]="-20" [left]="-25"></dune-highlighting>
         }
         <dune-location [location]="location" [readonly]="true"></dune-location>
       </div>
@@ -29,21 +23,14 @@
     <button
       mat-mini-fab
       [color]="'accent'"
-      [disabled]="
-        selectedCards.length < minSelected || selectedCards.length > maxSelected
-      "
+      [disabled]="selectedCards.length < minSelected || selectedCards.length > maxSelected"
       (click)="onConfirm()"
       [matTooltip]="t.translate('commonConfirm')"
     >
       <mat-icon>check</mat-icon>
     </button>
   } @else {
-    <button
-      mat-mini-fab
-      [color]="'accent'"
-      (click)="onClose()"
-      [matTooltip]="t.translate('commonCancel')"
-    >
+    <button mat-mini-fab [color]="'accent'" (click)="onClose()" [matTooltip]="t.translate('commonCancel')">
       <mat-icon>close</mat-icon>
     </button>
   }

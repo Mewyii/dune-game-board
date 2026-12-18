@@ -350,13 +350,7 @@
               (mouseleave)="hoveredTechTileId = ''"
             >
               @if (playerTechTile.techTile.id === activeTechTileId || playerTechTile.techTile.id === hoveredTechTileId) {
-                <dune-highlighting
-                  [id]="playerTechTile.techTile.id"
-                  [width]="480"
-                  [height]="340"
-                  [bottom]="-85"
-                  [left]="-115"
-                ></dune-highlighting>
+                <dune-highlighting [width]="480" [height]="340" [bottom]="-85" [left]="-115"></dune-highlighting>
               }
               @if (playerTechTile.isFlipped) {
                 <div [class]="'tech-tile' + (playerTechTile.techTile.id === activeTechTileId ? ' active' : '')"></div>

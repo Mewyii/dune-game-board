@@ -34,7 +34,7 @@
               </button>
               @if (activePlayer?.turnState === 'reveal' && factionRecruitment.length > 0) {
                 <button
-                    class="card-buy-button"
+                  class="card-buy-button"
                   mat-fab
                   [color]="'accent'"
                   (click)="onRecruitFromImperiumRowClicked()"
@@ -55,14 +55,7 @@
           (mouseleave)="hoveredCardId = ''"
         >
           @if (unlimitedCard.name.en === activeCardId || unlimitedCard.name.en === hoveredCardId) {
-            <dune-highlighting
-              [id]="unlimitedCard.name.en"
-              [width]="420"
-              [height]="570"
-              [bottom]="-100"
-              [left]="-80"
-            >
-            </dune-highlighting>
+            <dune-highlighting [width]="420" [height]="570" [bottom]="-100" [left]="-80"> </dune-highlighting>
           }
           <dune-imperium-row-card
             [class]="
@@ -100,14 +93,7 @@
           (mouseleave)="hoveredCardId = ''"
         >
           @if (limitedCard.name.en === activeCardId || limitedCard.name.en === hoveredCardId) {
-            <dune-highlighting
-              [id]="limitedCard.name.en"
-              [width]="420"
-              [height]="570"
-              [bottom]="-100"
-              [left]="-80"
-            >
-            </dune-highlighting>
+            <dune-highlighting [width]="420" [height]="570" [bottom]="-100" [left]="-80"> </dune-highlighting>
           }
           <dune-imperium-row-card
             [class]="
@@ -146,14 +132,7 @@
           (mouseleave)="hoveredCardId = ''"
         >
           @if (card.id === activeCardId || card.id === hoveredCardId) {
-            <dune-highlighting
-              [id]="card.id"
-              [width]="420"
-              [height]="570"
-              [bottom]="-100"
-              [left]="-80"
-            >
-            </dune-highlighting>
+            <dune-highlighting [width]="420" [height]="570" [bottom]="-100" [left]="-80"> </dune-highlighting>
           }
           @if (card.type === 'imperium-card') {
             <dune-imperium-row-card
@@ -233,14 +212,7 @@
           (mouseleave)="hoveredCardId = ''"
         >
           @if (card.id === activeCardId || card.id === hoveredCardId) {
-            <dune-highlighting
-              [id]="card.id"
-              [width]="420"
-              [height]="570"
-              [bottom]="-100"
-              [left]="-80"
-            >
-            </dune-highlighting>
+            <dune-highlighting [width]="420" [height]="570" [bottom]="-100" [left]="-80"> </dune-highlighting>
           }
           @if (card.type === 'imperium-card') {
             <dune-imperium-row-card

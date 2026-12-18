@@ -9,16 +9,8 @@
       (mouseenter)="hoveredFactionId = factionType"
       (mouseleave)="hoveredFactionId = ''"
     >
-      @if (
-        factionType === selectedFaction || factionType === hoveredFactionId
-      ) {
-        <dune-highlighting
-          [id]="factionType"
-          [width]="75"
-          [height]="75"
-          [bottom]="-5"
-          [left]="-10"
-        ></dune-highlighting>
+      @if (factionType === selectedFaction || factionType === hoveredFactionId) {
+        <dune-highlighting [width]="75" [height]="75" [bottom]="-5" [left]="-10"></dune-highlighting>
       }
       <div class="resource-container">
         <img class="resource" [src]="factionType | factionTypePath" />
@@ -38,12 +30,7 @@
       <mat-icon>check</mat-icon>
     </button>
   } @else {
-    <button
-      mat-mini-fab
-      [color]="'accent'"
-      (click)="onClose()"
-      [matTooltip]="t.translate('commonCancel')"
-    >
+    <button mat-mini-fab [color]="'accent'" (click)="onClose()" [matTooltip]="t.translate('commonCancel')">
       <mat-icon>close</mat-icon>
     </button>
   }

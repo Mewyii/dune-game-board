@@ -33,13 +33,7 @@
             (mouseleave)="hoveredCardId = ''"
           >
             @if (intrigue.id === activeIntrigueId || intrigue.id === hoveredCardId) {
-              <dune-highlighting
-                [id]="intrigue.id"
-                [width]="290"
-                [height]="420"
-                [bottom]="-50"
-                [left]="-60"
-              ></dune-highlighting>
+              <dune-highlighting [width]="290" [height]="420" [bottom]="-50" [left]="-60"></dune-highlighting>
             }
             @if (!areShownCardsHidden) {
               <dune-intrigue-card
@@ -87,7 +81,7 @@
             (mouseleave)="hoveredCardId = ''"
           >
             @if (plot.id === activeCardId || plot.id === hoveredCardId) {
-              <dune-highlighting [id]="plot.id" [width]="420" [height]="570" [bottom]="-70" [left]="-80"></dune-highlighting>
+              <dune-highlighting [width]="420" [height]="570" [bottom]="-70" [left]="-80"></dune-highlighting>
             }
             @if (!areShownCardsHidden || revealPlots) {
               <dune-plot-card [plot]="plot" [class]="plot.id === activeCardId ? 'active' : ''"></dune-plot-card>
@@ -118,13 +112,7 @@
               <div [class]="'imperium-card background' + (handCard.id === activeCardId ? ' active' : '')"></div>
             } @else {
               @if (handCard.id === activeCardId || handCard.id === hoveredCardId) {
-                <dune-highlighting
-                  [id]="handCard.id"
-                  [width]="420"
-                  [height]="570"
-                  [bottom]="-70"
-                  [left]="-80"
-                ></dune-highlighting>
+                <dune-highlighting [width]="420" [height]="570" [bottom]="-70" [left]="-80"></dune-highlighting>
               }
               <dune-imperium-row-card
                 [class]="

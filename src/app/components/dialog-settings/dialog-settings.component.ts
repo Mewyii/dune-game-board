@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, inject } from '@angular/core';
 import { MAT_CHECKBOX_DEFAULT_OPTIONS, MatCheckboxDefaultOptions } from '@angular/material/checkbox';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { Subscription } from 'rxjs';
 import { AppMode, GameContent } from 'src/app/constants/board-settings';
 import { AIDIfficultyTypes, AIPlayersService } from 'src/app/services/ai/ai-players.service';
 import { SettingsService } from 'src/app/services/settings.service';
@@ -18,7 +19,7 @@ import { SettingsService } from 'src/app/services/settings.service';
     },
   ],
 })
-export class DialogSettingsComponent {
+export class DialogSettingsComponent implements OnDestroy {
   private dialogRef = inject<MatDialogRef<DialogSettingsComponent>>(MatDialogRef);
   data = inject<{
     title: string;
@@ -33,22 +34,32 @@ export class DialogSettingsComponent {
   public appMode: AppMode | undefined;
   public hasCustomGameContent = false;
 
+  private subscriptions: Subscription[] = [];
+
   constructor() {
-    this.aIPlayersService.aiDifficulty$.subscribe((aiDifficulty) => {
-      this.aiDifficulty = aiDifficulty;
-    });
-    this.settingsService.gameContent$.subscribe((gameContent) => {
-      this.gameContentName = gameContent.name;
-    });
-    this.settingsService.mode$.subscribe((mode) => {
-      this.appMode = mode;
-    });
-    this.settingsService.eventsEnabled$.subscribe((eventsEnabled) => {
-      this.eventsEnabled = eventsEnabled;
-    });
-    this.settingsService.gameContents$.subscribe((contents) => {
-      this.hasCustomGameContent = contents.some((x) => x.name === 'custom');
-    });
+    this.subscriptions.push(
+      this.aIPlayersService.aiDifficulty$.subscribe((aiDifficulty) => {
+        this.aiDifficulty = aiDifficulty;
+      }),
+      this.settingsService.gameContent$.subscribe((gameContent) => {
+        this.gameContentName = gameContent.name;
+      }),
+      this.settingsService.mode$.subscribe((mode) => {
+        this.appMode = mode;
+      }),
+      this.settingsService.eventsEnabled$.subscribe((eventsEnabled) => {
+        this.eventsEnabled = eventsEnabled;
+      }),
+      this.settingsService.gameContents$.subscribe((contents) => {
+        this.hasCustomGameContent = contents.some((x) => x.name === 'custom');
+      }),
+    );
+  }
+
+  ngOnDestroy(): void {
+    for (const subscription of this.subscriptions) {
+      subscription.unsubscribe();
+    }
   }
 
   get dialogTitle(): string {

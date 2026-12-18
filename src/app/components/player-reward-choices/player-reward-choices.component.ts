@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject } from '@angular/core';
 
-import { combineLatest } from 'rxjs';
+import { Subscription, combineLatest } from 'rxjs';
 import { isStructuredConversionEffect } from 'src/app/helpers/rewards';
 import { EffectsService } from 'src/app/services/game-effects.service';
 import { GameManager } from 'src/app/services/game-manager.service';
@@ -26,7 +26,7 @@ import { StructuredChoiceEffectWithGameElement, StructuredConversionEffectWithGa
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
-export class PlayerRewardChoicesComponent implements OnInit {
+export class PlayerRewardChoicesComponent implements OnInit, OnDestroy {
   t = inject(TranslateService);
   private gameManager = inject(GameManager);
   private playerRewardChoicesService = inject(PlayerRewardChoicesService);
@@ -49,8 +49,10 @@ export class PlayerRewardChoicesComponent implements OnInit {
 
   activeEffectId = '';
 
+  private subscriptions: Subscription[] = [];
+
   ngOnInit(): void {
-    this.gameManager.activePlayer$.subscribe((activePlayer) => {
+    const activePlayerSub = this.gameManager.activePlayer$.subscribe((activePlayer) => {
       this.activeEffectId = '';
 
       this.activePlayerId = activePlayer?.id ?? 0;
@@ -58,11 +60,13 @@ export class PlayerRewardChoicesComponent implements OnInit {
       this.updateActivePlayerRewardChoices(this.playerRewardChoicesService.playersRewardChoices);
     });
 
-    this.playerRewardChoicesService.playersRewardChoices$.subscribe((playersRewardChoices) => {
-      this.updateActivePlayerRewardChoices(playersRewardChoices);
-    });
+    const playersRewardChoicesSub = this.playerRewardChoicesService.playersRewardChoices$.subscribe(
+      (playersRewardChoices) => {
+        this.updateActivePlayerRewardChoices(playersRewardChoices);
+      },
+    );
 
-    combineLatest([
+    const activePlayerDecisionSub = combineLatest([
       this.gameManager.activePlayerId$,
       this.gameSessionService.activeSession$,
       this.gameSessionService.seats$,
@@ -70,7 +74,7 @@ export class PlayerRewardChoicesComponent implements OnInit {
       this.isActivePlayerDecidedHere = this.gameSessionService.isPlayerDecidedOnThisDevice(activePlayerId);
     });
 
-    this.turnInfoService.turnInfos$.subscribe((turnInfos) => {
+    const turnInfosSub = this.turnInfoService.turnInfos$.subscribe(() => {
       const playerTurnInfos = this.turnInfoService.getPlayerTurnInfos(this.activePlayerId);
       if (playerTurnInfos) {
         this.deployableUnits = playerTurnInfos.deployableUnits - playerTurnInfos.deployedUnits;
@@ -82,6 +86,14 @@ export class PlayerRewardChoicesComponent implements OnInit {
         this.deployableDreadnoughts = 0;
       }
     });
+
+    this.subscriptions.push(activePlayerSub, playersRewardChoicesSub, activePlayerDecisionSub, turnInfosSub);
+  }
+
+  ngOnDestroy(): void {
+    for (const subscription of this.subscriptions) {
+      subscription.unsubscribe();
+    }
   }
 
   private updateActivePlayerRewardChoices(playersRewardChoices: PlayerRewardChoices[]) {

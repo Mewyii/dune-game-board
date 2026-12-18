@@ -20,9 +20,9 @@
       [checked]="autoplayMusic"
       (change)="onAutoplayMusicClicked()"
       [style.marginBottom]="'12px'"
-      >Autoplay Audio</mat-slide-toggle
+      ><span [style.color]="'#fffcfa'" [style.marginLeft]="'2px'">Play Music</span></mat-slide-toggle
     >
-    <span class="subtitle">Music</span>
+    <span class="subtitle">Music Volume</span>
     <input
       class="volume-slider"
       type="range"
@@ -38,9 +38,10 @@
       [type]="'playlists'"
       [autoplay]="autoplayMusic"
       [volume]="musicVolume * 40"
-      [style.marginBottom]="'12px'"
+      [style.visibility]="'hidden'"
+      [style.height]="0"
     ></dune-soundcloud-player>
-    <span class="subtitle">Effects</span>
+    <span class="subtitle">Effects Volume</span>
     <input
       class="volume-slider"
       type="range"
@@ -56,6 +57,8 @@
       [type]="'playlists'"
       [autoplay]="autoplayMusic"
       [volume]="effectsVolume * 40"
+      [style.visibility]="'hidden'"
+      [style.height]="0"
     ></dune-soundcloud-player>
   </div>
 </div>

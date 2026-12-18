@@ -154,6 +154,7 @@ export class GameManager {
       for (const subscription of this.playerEffectChoiceSubscriptions) {
         subscription.unsubscribe();
       }
+      this.playerEffectChoiceSubscriptions = [];
       for (const playerId of playerIds) {
         const subscription = this.playerRewardChoicesService
           .playerRewardChoicesNeedingProcessing$(playerId)
@@ -583,6 +584,24 @@ export class GameManager {
     }
 
     const playedCard = this.cardsService.getPlayerHandCard(activePlayer.id, playerCard.cardId);
+
+    if (!playedCard || !playedCard.fieldAccess?.some((x) => x === field.actionType)) {
+      this.notificationService.showWarning(this.t.translate('playerboardWarningCardNeedsToHaveFieldAccess'));
+      return;
+    }
+
+    const playerAgentsOnField = this.playerAgentsService.getPlayerAgentsOnField(field.title.en);
+    const cardCanInfiltrate = playedCard.canInfiltrate;
+    if (playerAgentsOnField.length > 0) {
+      const ownPlayerAgentsOnField = playerAgentsOnField.some((x) => x.playerId === activePlayer.id);
+      if (ownPlayerAgentsOnField) {
+        this.notificationService.showWarning(this.t.translate('playerboardWarningBoardSpaceAlreadyOccupiedByOwnAgent'));
+        return;
+      } else if (!cardCanInfiltrate) {
+        this.notificationService.showWarning(this.t.translate('playerboardWarningBoardSpaceAlreadyOccupied'));
+        return;
+      }
+    }
 
     if (!playedCard || !playedCard.fieldAccess?.some((x) => x === field.actionType)) {
       this.notificationService.showWarning(this.t.translate('playerboardWarningCardNeedsToHaveFieldAccess'));
@@ -2114,10 +2133,16 @@ export class GameManager {
       const playerIntrigues = this.intriguesService.getPlayerIntrigues(player.id, 'complot') ?? [];
 
       let intriguesPlayed = false;
-      let playerIntrigueCount = playerIntrigues.length;
       for (const intrigue of playerIntrigues) {
+        const currentPlotIntrigues = this.intriguesService.getPlayerIntrigues(playerId, 'complot');
+        const isStillInHand = currentPlotIntrigues.some((x) => x.id === intrigue.id);
+        if (!isStillInHand) {
+          continue;
+        }
+
         const player = this.playersService.getPlayer(playerId)!;
         const gameState = this.getGameState(player);
+        const playerIntrigueCount = currentPlotIntrigues.length;
 
         const isPlayableAndUseful = this.aiCardsService.aiIsPlayableAndUsefulIntrigue(player, intrigue, gameState);
         if (isPlayableAndUseful && (Math.random() < 0.4 + 0.4 * playerIntrigueCount || gameState.isFinale)) {
@@ -2125,7 +2150,6 @@ export class GameManager {
           this.resolveRewardChoices();
 
           intriguesPlayed = true;
-          playerIntrigueCount -= 1;
           await delay(2000);
 
           if (this.turnInfoService.getPlayerTurnInfo(playerId, 'needsToPassTurn')) {

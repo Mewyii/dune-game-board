@@ -119,6 +119,8 @@ export const enLocale = {
   playerboardWarningNotEnoughResources: "You don't have enough resources",
   playerboardWarningCardNeededToPlaceAgent: 'Play a card to place an agent',
   playerboardWarningCardNeedsToHaveFieldAccess: 'You cannot place an agent on this board space with this card',
+  playerboardWarningBoardSpaceAlreadyOccupied: 'This board space is already occupied',
+  playerboardWarningBoardSpaceAlreadyOccupiedByOwnAgent: 'You already have an agent on this board space',
   playerboardButtonToggleAI: 'Toggle AI',
   playerHandTooltipPlay: 'Play',
   playerHandTooltipTrash: 'Trash',

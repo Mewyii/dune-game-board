@@ -5,13 +5,7 @@
       @for (troop of data.troops | numberToArray; track $index; let it = $index) {
         <div class="troop-marker-container" (mouseenter)="hoveredUnitId = 'troop-' + it" (mouseleave)="hoveredUnitId = ''">
           @if (isSelected(it, 'troop')) {
-            <dune-highlighting
-              [id]="'troop-' + it"
-              [width]="60"
-              [height]="45"
-              [bottom]="-5"
-              [left]="-5"
-            ></dune-highlighting>
+            <dune-highlighting [width]="60" [height]="45" [bottom]="-5" [left]="-5"></dune-highlighting>
           }
           <div
             class="troop-marker"
@@ -31,13 +25,7 @@
           (mouseleave)="hoveredUnitId = ''"
         >
           @if (isSelected(id, 'dreadnought')) {
-            <dune-highlighting
-              [id]="'dreadnought-' + id"
-              [width]="80"
-              [height]="55"
-              [bottom]="-5"
-              [left]="-5"
-            ></dune-highlighting>
+            <dune-highlighting [width]="80" [height]="55" [bottom]="-5" [left]="-5"></dune-highlighting>
           }
           <div
             class="ship-marker"

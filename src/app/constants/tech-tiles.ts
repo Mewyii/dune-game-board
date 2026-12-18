@@ -145,7 +145,7 @@ export const techTiles: TechTileCard[] = [
     },
     costs: 2,
     imageUrl: '/assets/images/action-backgrounds/leighter_spy_module.png',
-    effectSize: 'large',
+    effectSize: 'medium',
     imagePosition: 'top',
     buyEffects: [],
     effects: [
@@ -156,13 +156,14 @@ export const techTiles: TechTileCard[] = [
         type: 'tech-tile-flip',
       },
       {
-        type: 'dreadnought-retreat',
-      },
-      {
         type: 'helper-trade',
       },
       {
-        type: 'card-draw',
+        type: 'multiplier-dreadnought-in-garrison-amount',
+      },
+      {
+        type: 'persuasion',
+        amount: 1,
       },
     ],
     customEffect: {
@@ -1131,7 +1132,7 @@ export const techTiles: TechTileCard[] = [
       en: 'Spice Refineries',
       de: 'Spice Raffinerien',
     },
-    costs: 7,
+    costs: 8,
     imageUrl: '/assets/images/action-backgrounds/spice_port.png',
     effectSize: 'medium',
     imagePosition: 'center',

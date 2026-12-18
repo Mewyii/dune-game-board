@@ -12,6 +12,9 @@ import {
 import { Subscription } from 'rxjs';
 import { SettingsService } from 'src/app/services/settings.service';
 
+const delayBeforePlayAttemptInMs = 5000;
+const maxPlayAttempts = 3;
+
 @Component({
   selector: 'dune-soundcloud-player',
   templateUrl: './soundcloud-player.component.html',
@@ -36,11 +39,15 @@ export class SoundcloudPlayerComponent implements OnInit, OnChanges, AfterViewIn
 
   subscriptions: Subscription[] = [];
 
+  private playAttemptTimeoutId: ReturnType<typeof setTimeout> | undefined;
+  private remainingPlayAttempts = 0;
+
   ngOnInit(): void {
     const autoPlaySub = this.settingsService.autoplayMusic$.subscribe((value) => {
       if (value === true) {
-        this.playRandomSound();
+        this.startPlayingRandomSound();
       } else {
+        clearTimeout(this.playAttemptTimeoutId);
         this.widget?.pause();
       }
     });
@@ -68,8 +75,8 @@ export class SoundcloudPlayerComponent implements OnInit, OnChanges, AfterViewIn
 
           this.widget?.getSounds((sounds) => {
             this.playlistLength = sounds.length;
-
-            this.waitForSoundsToLoadAndPlayRandomSound();
+            this.remainingPlayAttempts = maxPlayAttempts;
+            this.schedulePlayAttempt();
           });
         } else {
           this.widget?.play();
@@ -79,40 +86,55 @@ export class SoundcloudPlayerComponent implements OnInit, OnChanges, AfterViewIn
 
       this.widget.bind('finish', () => {
         if (this.type === 'playlists') {
-          this.playRandomSound();
+          this.startPlayingRandomSound();
         }
       });
     }
   }
 
   ngOnDestroy(): void {
+    clearTimeout(this.playAttemptTimeoutId);
     for (const subscription of this.subscriptions) {
       subscription.unsubscribe();
     }
   }
 
-  private waitForSoundsToLoadAndPlayRandomSound() {
-    setTimeout(() => {
-      this.widget?.setVolume(this.volume);
-      this.playRandomSound();
-    }, 5000);
+  private startPlayingRandomSound() {
+    this.remainingPlayAttempts = maxPlayAttempts;
+    this.playRandomSound();
   }
 
+  private schedulePlayAttempt() {
+    clearTimeout(this.playAttemptTimeoutId);
+    this.playAttemptTimeoutId = setTimeout(() => {
+      this.widget?.setVolume(this.volume);
+      this.playRandomSound();
+    }, delayBeforePlayAttemptInMs);
+  }
+
+  /**
+   * Retries a few times, because the sounds of a playlist may not be loaded yet.
+   * The attempts are limited, since every skip makes the widget load another track, e.g. while the browser blocks autoplay.
+   */
   private playRandomSound() {
     if (!this.widget) {
       return;
     }
 
+    this.remainingPlayAttempts--;
     const randomIndex = Math.floor(Math.random() * this.playlistLength);
     this.widget.skip(randomIndex);
 
     this.widget.isPaused((isPaused) => {
-      if (isPaused) {
-        this.waitForSoundsToLoadAndPlayRandomSound();
-      } else {
+      if (!isPaused) {
         this.widget?.getCurrentSound((sound) => {
           console.log('Now playing: ' + sound.user.username + ': ' + sound.title);
         });
+        return;
+      }
+
+      if (this.remainingPlayAttempts > 0) {
+        this.schedulePlayAttempt();
       }
     });
   }

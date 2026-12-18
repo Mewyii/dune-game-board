@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { MatDialogRef } from '@angular/material/dialog';
 import { compact } from 'lodash';
+import { Subscription } from 'rxjs';
 import { isFactionType } from 'src/app/helpers/faction-types';
 
 import { AIManager } from 'src/app/services/ai/ai.manager';
@@ -26,7 +27,7 @@ import { Player } from 'src/app/types/player';
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
-export class AdditionalPlayerActionsDialogComponent implements OnInit {
+export class AdditionalPlayerActionsDialogComponent implements OnInit, OnDestroy {
   t = inject(TranslateService);
   private dialogRef = inject<MatDialogRef<AdditionalPlayerActionsDialogComponent>>(MatDialogRef);
   private audioManager = inject(AudioManager);
@@ -51,8 +52,10 @@ export class AdditionalPlayerActionsDialogComponent implements OnInit {
   activePlayerScore: PlayerScore | undefined;
   playerCanRetreatUnits: boolean | undefined;
 
+  private subscriptions: Subscription[] = [];
+
   ngOnInit(): void {
-    this.gameManager.activePlayer$.subscribe((activePlayer) => {
+    const activePlayerSub = this.gameManager.activePlayer$.subscribe((activePlayer) => {
       this.activePlayer = activePlayer;
       this.activePlayerId = activePlayer?.id ?? 0;
 
@@ -60,19 +63,26 @@ export class AdditionalPlayerActionsDialogComponent implements OnInit {
       this.playerCanRetreatUnits = this.turnInfoService.getPlayerTurnInfo(this.activePlayerId, 'canRetreatUnits');
     });
 
-    this.gameModifiersService.playerGameModifiers$.subscribe((modifiers) => {
+    const playerGameModifiersSub = this.gameModifiersService.playerGameModifiers$.subscribe((modifiers) => {
       this.blockedFieldIds = compact(modifiers.flatMap((x) => x.fieldBlock));
     });
 
-    this.playerScoreManager.playerScores$.subscribe((playerScores) => {
+    const playerScoresSub = this.playerScoreManager.playerScores$.subscribe((playerScores) => {
       this.activePlayerScore = playerScores.find((x) => x.playerId === this.activePlayerId);
     });
 
-    this.turnInfoService.turnInfos$.subscribe(() => {
+    const turnInfosSub = this.turnInfoService.turnInfos$.subscribe(() => {
       this.playerCanRetreatUnits = this.turnInfoService.getPlayerTurnInfo(this.activePlayerId, 'canRetreatUnits');
     });
 
+    this.subscriptions.push(activePlayerSub, playerGameModifiersSub, playerScoresSub, turnInfosSub);
     this.boardFields = this.boardSpacesService.boardSpaces;
+  }
+
+  ngOnDestroy(): void {
+    for (const subscription of this.subscriptions) {
+      subscription.unsubscribe();
+    }
   }
 
   onClose() {

@@ -11,13 +11,7 @@
         (mouseleave)="hoveredBoardSpaceId = ''"
       >
         @if (techTile.id === selectedCard?.id) {
-          <dune-highlighting
-            [id]="techTile.id"
-            [width]="220"
-            [height]="300"
-            [bottom]="-20"
-            [left]="-25"
-          ></dune-highlighting>
+          <dune-highlighting [width]="220" [height]="300" [bottom]="-20" [left]="-25"></dune-highlighting>
         }
         <dune-tech-tile [card]="techTile"></dune-tech-tile>
       </div>
@@ -36,12 +30,7 @@
       <mat-icon>check</mat-icon>
     </button>
   } @else {
-    <button
-      mat-mini-fab
-      [color]="'accent'"
-      (click)="onClose()"
-      [matTooltip]="t.translate('commonCancel')"
-    >
+    <button mat-mini-fab [color]="'accent'" (click)="onClose()" [matTooltip]="t.translate('commonCancel')">
       <mat-icon>close</mat-icon>
     </button>
   }

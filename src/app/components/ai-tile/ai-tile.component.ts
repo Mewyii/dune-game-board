@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, Input, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, OnDestroy, OnInit, inject } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { aiPersonalities } from 'src/app/constants/ai';
 import { AIPlayer, AIPlayersService } from 'src/app/services/ai/ai-players.service';
 import { AIManager } from 'src/app/services/ai/ai.manager';
@@ -13,7 +14,7 @@ import { Player } from 'src/app/types/player';
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
-export class AITileComponent implements OnInit {
+export class AITileComponent implements OnInit, OnDestroy {
   t = inject(TranslateService);
   private gameManager = inject(GameManager);
   private aiManager = inject(AIManager);
@@ -25,19 +26,29 @@ export class AITileComponent implements OnInit {
   activePlayer: Player | undefined;
   activeAIPlayer: AIPlayer | undefined;
 
+  private subscriptions: Subscription[] = [];
+
   ngOnInit(): void {
-    this.aIPlayersService.activeAIPlayerId$.subscribe((playerId) => {
+    const activeAIPlayerIdSub = this.aIPlayersService.activeAIPlayerId$.subscribe((playerId) => {
       this.activeAIPlayerId = playerId;
       this.activeAIPlayer = this.aIPlayersService.getAIPlayer(playerId);
     });
 
-    this.aIPlayersService.aiPlayers$.subscribe((aiPlayers) => {
+    const aiPlayersSub = this.aIPlayersService.aiPlayers$.subscribe((aiPlayers) => {
       this.activeAIPlayer = aiPlayers.find((x) => x.playerId === this.activePlayer?.id);
     });
 
-    this.gameManager.activePlayer$.subscribe((activePlayer) => {
+    const activePlayerSub = this.gameManager.activePlayer$.subscribe((activePlayer) => {
       this.activePlayer = activePlayer;
     });
+
+    this.subscriptions.push(activeAIPlayerIdSub, aiPlayersSub, activePlayerSub);
+  }
+
+  ngOnDestroy(): void {
+    for (const subscription of this.subscriptions) {
+      subscription.unsubscribe();
+    }
   }
 
   onChangeFieldAccessClicked(canAccessBlockedFields: boolean) {

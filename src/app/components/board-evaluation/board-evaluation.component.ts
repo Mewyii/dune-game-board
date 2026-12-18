@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { splitFieldByRewardChoices } from 'src/app/helpers/ai';
 import { isActiveFactionType } from 'src/app/helpers/faction-types';
 import { BoardSpacesService } from 'src/app/services/board-spaces.service';
@@ -25,16 +26,22 @@ interface FieldValue {
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
-export class BoardEvaluationComponent implements OnInit {
+export class BoardEvaluationComponent implements OnInit, OnDestroy {
   boardSpacesService = inject(BoardSpacesService);
 
   public fieldValues: FieldValue[] = [];
 
+  private boardSpacesSubscription: Subscription | undefined;
+
   ngOnInit(): void {
-    this.boardSpacesService.boardSpaces$.subscribe((boardSpaces) => {
+    this.boardSpacesSubscription = this.boardSpacesService.boardSpaces$.subscribe((boardSpaces) => {
       this.fieldValues = boardSpaces.map((boardSpace) => this.getFieldValue(boardSpace));
       this.fieldValues.sort((a, b) => b.value - a.value);
     });
+  }
+
+  ngOnDestroy(): void {
+    this.boardSpacesSubscription?.unsubscribe();
   }
 
   private getFieldValue(field: ActionField): FieldValue {

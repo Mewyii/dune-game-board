@@ -9,7 +9,6 @@ import { ISourceOptions } from '@tsparticles/engine';
   styleUrl: './highlighting.component.scss',
 })
 export class HighlightingComponent implements OnInit {
-  @Input() id!: string;
   @Input() width = 100;
   @Input() height = 100;
   @Input() left = 0;

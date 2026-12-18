@@ -190,18 +190,20 @@ export class EffectsService {
       this.audioManager.playSound('tech-agent', rewardAmount);
       this.turnInfoService.updatePlayerTurnInfo(playerId, { canBuyTech: true });
     } else if (rewardType == 'tech-or-solari') {
-      const choiceEffect: StructuredChoiceEffect = {
-        type: 'helper-or',
-        effectLeft: {
-          type: 'reward',
-          effectRewards: [{ type: 'tech' }],
-        },
-        effectRight: {
-          type: 'reward',
-          effectRewards: [{ type: 'solari' }],
-        },
-      };
-      this.playerRewardChoicesService.addPlayerEitherOrChoice(playerId, choiceEffect);
+      for (let i = 0; i < rewardAmount; i++) {
+        const choiceEffect: StructuredChoiceEffect = {
+          type: 'helper-or',
+          effectLeft: {
+            type: 'reward',
+            effectRewards: [{ type: 'tech' }],
+          },
+          effectRight: {
+            type: 'reward',
+            effectRewards: [{ type: 'solari' }],
+          },
+        };
+        this.playerRewardChoicesService.addPlayerEitherOrChoice(playerId, choiceEffect);
+      }
     } else if (rewardType === 'shipping') {
       this.addPlayerRewardChoiceIfResolvable(playerId, {
         type: 'shipping',
@@ -277,6 +279,8 @@ export class EffectsService {
       this.audioManager.playSound('troops', rewardAmount);
       this.combatManager.addPlayerTroopsToGarrison(playerId, rewardAmount);
       this.turnInfoService.updatePlayerTurnInfo(playerId, { troopsGained: rewardAmount });
+    } else if (rewardType === 'troop-trash') {
+      this.combatManager.removePlayerTroopsFromGarrison(playerId, rewardAmount);
     } else if (rewardType === 'dreadnought') {
       this.audioManager.playSound('dreadnought');
       this.combatManager.addPlayerShipsToGarrison(playerId, 1);
@@ -297,18 +301,20 @@ export class EffectsService {
       this.audioManager.playSound('sword');
       this.addPlayerRewardChoiceIfResolvable(playerId, { type: 'card-trash-in-play', amount: rewardAmount });
     } else if (rewardType == 'card-draw-or-destroy') {
-      const choiceEffect: StructuredChoiceEffect = {
-        type: 'helper-or',
-        effectLeft: {
-          type: 'reward',
-          effectRewards: [{ type: 'card-draw' }],
-        },
-        effectRight: {
-          type: 'reward',
-          effectRewards: [{ type: 'focus' }],
-        },
-      };
-      this.playerRewardChoicesService.addPlayerEitherOrChoice(playerId, choiceEffect);
+      for (let i = 0; i < rewardAmount; i++) {
+        const choiceEffect: StructuredChoiceEffect = {
+          type: 'helper-or',
+          effectLeft: {
+            type: 'reward',
+            effectRewards: [{ type: 'card-draw' }],
+          },
+          effectRight: {
+            type: 'reward',
+            effectRewards: [{ type: 'focus' }],
+          },
+        };
+        this.playerRewardChoicesService.addPlayerEitherOrChoice(playerId, choiceEffect);
+      }
     } else if (rewardType === 'card-discard') {
       this.addPlayerRewardChoiceIfResolvable(playerId, {
         type: 'card-discard',

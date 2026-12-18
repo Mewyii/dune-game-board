@@ -10,23 +10,12 @@
       (mouseleave)="hoveredCardId = ''"
     >
       @if (card.id === selectedIntrigue?.id || card.id === hoveredCardId) {
-        <dune-highlighting
-          [id]="card.id"
-          [width]="220"
-          [height]="300"
-          [bottom]="-20"
-          [left]="-25"
-        ></dune-highlighting>
+        <dune-highlighting [width]="220" [height]="300" [bottom]="-20" [left]="-25"></dune-highlighting>
       }
       <dune-intrigue-card [card]="card"></dune-intrigue-card>
       @if (data.canAquireCards) {
         <div class="card-action-container">
-          <button
-            class="card-buy-button"
-            mat-fab
-            [color]="'accent'"
-            (click)="onBuyCardClicked(card)"
-          >
+          <button class="card-buy-button" mat-fab [color]="'accent'" (click)="onBuyCardClicked(card)">
             <mat-icon>check</mat-icon>
           </button>
         </div>
@@ -46,12 +35,7 @@
       <mat-icon>check</mat-icon>
     </button>
   } @else {
-    <button
-      mat-mini-fab
-      [color]="'accent'"
-      (click)="onClose()"
-      [matTooltip]="t.translate('commonCancel')"
-    >
+    <button mat-mini-fab [color]="'accent'" (click)="onClose()" [matTooltip]="t.translate('commonCancel')">
       <mat-icon>close</mat-icon>
     </button>
   }

@@ -1,18 +1,18 @@
 @if (combatAnimation && combatAnimation.show) {
   <div class="combat-animation" [style.animation-duration]="combatAnimation.duration + 's'">
-    <ngx-particles class="combat-particles" [id]="combatAnimation.id" [options]="combatAnimation.effect"> </ngx-particles>
+    <dune-particles class="combat-particles" [options]="combatAnimation.effect"> </dune-particles>
     <div class="effect-title font-medieval red">{{ t.translateLS(combatAnimation.title) }}</div>
   </div>
 }
 @if (spiceAnimation && spiceAnimation.show) {
   <div class="spice-animation" [style.animation-duration]="spiceAnimation.duration + 's'">
-    <ngx-particles class="spice-particles" [id]="spiceAnimation.id" [options]="spiceAnimation.effect"> </ngx-particles>
+    <dune-particles class="spice-particles" [options]="spiceAnimation.effect"> </dune-particles>
     <div class="effect-title font-medieval gold">{{ t.translateLS(spiceAnimation.title) }}</div>
   </div>
 }
 @if (welcomeAnimation && welcomeAnimation.show) {
   <div class="spice-animation" [style.animation-duration]="welcomeAnimation.duration + 's'">
-    <ngx-particles class="spice-particles" [id]="welcomeAnimation.id" [options]="welcomeAnimation.effect"> </ngx-particles>
+    <dune-particles class="spice-particles" [options]="welcomeAnimation.effect"> </dune-particles>
     <div class="effect-title font-medieval gold">{{ t.translateLS(welcomeAnimation.title) }}</div>
   </div>
 }

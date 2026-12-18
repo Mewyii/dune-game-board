@@ -1614,7 +1614,7 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
       fieldEnemyAgentAccess: [
         {
           id: 'dara-enemy-access',
-          actionTypes: ['bene', 'emperor', 'fremen', 'guild'],
+          actionTypes: ['bene', 'emperor', 'fremen', 'guild', 'landsraad'],
         },
       ],
       fieldCost: [{ id: 'dara-landsraad-costs', actionType: 'landsraad', costType: 'solari', amount: 2 }],
