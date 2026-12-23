@@ -190,7 +190,15 @@ export class EffectsService {
       );
     } else if (rewardType === 'tech') {
       this.audioManager.playSound('tech-agent', rewardAmount);
-      this.turnInfoService.updatePlayerTurnInfo(playerId, { canBuyTech: true });
+
+      const techReplacementConversion = this.settingsService.getTechReplacementConversion();
+      if (techReplacementConversion) {
+        for (let i = 0; i < rewardAmount; i++) {
+          this.playerRewardChoicesService.addPlayerConversionChoice(playerId, techReplacementConversion);
+        }
+      } else {
+        this.turnInfoService.updatePlayerTurnInfo(playerId, { canBuyTech: true });
+      }
     } else if (rewardType == 'tech-or-solari') {
       for (let i = 0; i < rewardAmount; i++) {
         const choiceEffect: StructuredChoiceEffect = {

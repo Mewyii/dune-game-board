@@ -55,7 +55,6 @@ export class BoardSpacesService {
       this.boardSpacesSubject.next([
         ...this.settingsService.gameContent.locations.map((x) => x.actionField),
         ...gameContent.factions.flatMap((x) => x.actionFields),
-        ...(gameContent.useTech ? [gameContent.useTech] : []),
       ]);
 
       this.unblockableBoardSpaces = this.boardSpaces.filter((x) => x.isNonBlockingField);
@@ -75,7 +74,6 @@ export class BoardSpacesService {
       this.boardSpacesSubject.next([
         ...gameContent.locations.map((x) => x.actionField),
         ...gameContent.factions.flatMap((x) => x.actionFields),
-        ...(gameContent.useTech ? [gameContent.useTech] : []),
       ]);
 
       this.unblockableBoardSpaces = this.boardSpaces.filter((x) => x.isNonBlockingField);

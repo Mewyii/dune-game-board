@@ -6,6 +6,7 @@ import {
   EffectReward,
   EffectRewardType,
   EffectTimingType,
+  EffectType,
   FactionType,
   StructuredConversionEffect,
 } from 'src/app/types';
@@ -217,51 +218,7 @@ export class GameManager {
     this.cardsService.setLimitedCustomCards();
     this.cardsService.setUnlimitedCustomCards();
 
-    if (this.settingsService.getUseTechtiles() && this.settingsService.getUseDreadnoughts()) {
-      this.cardsService.createImperiumDeck();
-      this.techTilesService.createTechTileDeck();
-      this.intriguesService.createIntrigueDeck();
-    } else if (this.settingsService.getUseTechtiles()) {
-      this.techTilesService.createTechTileDeck(
-        (card) =>
-          !card.buyEffects?.some((x) => isDreadnoughtEffectType(x.type)) &&
-          !card.effects?.some((x) => isDreadnoughtEffectType(x.type)),
-      );
-
-      this.cardsService.createImperiumDeck(
-        (card) =>
-          !card.buyEffects?.some((x) => isDreadnoughtEffectType(x.type)) &&
-          !card.agentEffects?.some((x) => isDreadnoughtEffectType(x.type)) &&
-          !card.revealEffects?.some((x) => isDreadnoughtEffectType(x.type)),
-      );
-      this.intriguesService.createIntrigueDeck(
-        (card) =>
-          !card.plotEffects?.some((x) => isDreadnoughtEffectType(x.type)) &&
-          !card.combatEffects?.some((x) => isDreadnoughtEffectType(x.type)),
-      );
-    } else if (this.settingsService.getUseDreadnoughts()) {
-      this.cardsService.createImperiumDeck(
-        (card) =>
-          !card.buyEffects?.some((x) => x.type === 'tech') &&
-          !card.agentEffects?.some((x) => x.type === 'tech') &&
-          !card.revealEffects?.some((x) => x.type === 'tech'),
-      );
-      this.intriguesService.createIntrigueDeck(
-        (card) => !card.plotEffects?.some((x) => x.type === 'tech') && !card.combatEffects?.some((x) => x.type === 'tech'),
-      );
-    } else {
-      this.cardsService.createImperiumDeck(
-        (card) =>
-          !card.buyEffects?.some((x) => x.type === 'tech' || isDreadnoughtEffectType(x.type)) &&
-          !card.agentEffects?.some((x) => x.type === 'tech' || isDreadnoughtEffectType(x.type)) &&
-          !card.revealEffects?.some((x) => x.type === 'tech' || isDreadnoughtEffectType(x.type)),
-      );
-      this.intriguesService.createIntrigueDeck(
-        (card) =>
-          !card.plotEffects?.some((x) => x.type === 'tech' || isDreadnoughtEffectType(x.type)) &&
-          !card.combatEffects?.some((x) => x.type === 'tech' || isDreadnoughtEffectType(x.type)),
-      );
-    }
+    this.createCardDecks();
 
     this.cardsService.setInitialPlayerDecks();
 
@@ -297,6 +254,29 @@ export class GameManager {
     }
 
     this.turnInfoService.resetTurnInfos();
+  }
+
+  private createCardDecks() {
+    const useTechTiles = this.settingsService.getUseTechtiles();
+    const hasTechEffects = useTechTiles || !!this.settingsService.getTechReplacementConversion();
+    const useDreadnoughts = this.settingsService.getUseDreadnoughts();
+
+    const isUnusableEffectType = (type: EffectType) =>
+      (!hasTechEffects && type === 'tech') || (!useDreadnoughts && isDreadnoughtEffectType(type));
+    const hasUnusableEffect = (effects?: { type: EffectType }[]) => !!effects?.some((x) => isUnusableEffectType(x.type));
+
+    this.techTilesService.createTechTileDeck(
+      (card) => useTechTiles && !hasUnusableEffect(card.buyEffects) && !hasUnusableEffect(card.effects),
+    );
+    this.cardsService.createImperiumDeck(
+      (card) =>
+        !hasUnusableEffect(card.buyEffects) &&
+        !hasUnusableEffect(card.agentEffects) &&
+        !hasUnusableEffect(card.revealEffects),
+    );
+    this.intriguesService.createIntrigueDeck(
+      (card) => !hasUnusableEffect(card.plotEffects) && !hasUnusableEffect(card.combatEffects),
+    );
   }
 
   beginPlay() {

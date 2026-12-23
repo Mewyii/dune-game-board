@@ -1,13 +1,12 @@
 import { inject, Injectable } from '@angular/core';
 import { cloneDeep } from 'lodash';
 import { BehaviorSubject, distinctUntilChanged, map } from 'rxjs';
-import { ActionField, ActionType, FactionInfluenceReward, FactionType, LanguageType } from 'src/app/types';
+import { ActionType, FactionInfluenceReward, FactionType, LanguageType } from 'src/app/types';
 import { Conflict } from 'src/app/types/conflict';
 import { AI, AppMode, boardSettings, GameContent, Settings } from '../constants/board-settings';
-import { gameContentCustomBeginner, gameContentCustomExpert, gameContentOriginal } from '../constants/game-content';
+import { gameContentCustomBeginner, gameContentCustomExpert } from '../constants/game-content';
 import { aiCustomBeginner } from '../constants/game-content/custom-beginner/ai';
 import { aiCustomExpert } from '../constants/game-content/custom-expert/ai';
-import { aiOriginal } from '../constants/game-content/original/ai';
 import { GameStatePersistenceService } from './persistence/game-state-persistence.service';
 
 @Injectable({
@@ -16,15 +15,11 @@ import { GameStatePersistenceService } from './persistence/game-state-persistenc
 export class SettingsService {
   private gameStatePersistenceService = inject(GameStatePersistenceService);
 
-  private AIs = [aiOriginal, aiCustomBeginner, aiCustomExpert];
-  private AISubject = new BehaviorSubject<AI>(aiOriginal);
+  private AIs = [aiCustomBeginner, aiCustomExpert];
+  private AISubject = new BehaviorSubject<AI>(aiCustomExpert);
   AI$ = this.AISubject.asObservable();
 
-  private gameContentsSubject = new BehaviorSubject<GameContent[]>([
-    gameContentOriginal,
-    gameContentCustomBeginner,
-    gameContentCustomExpert,
-  ]);
+  private gameContentsSubject = new BehaviorSubject<GameContent[]>([gameContentCustomBeginner, gameContentCustomExpert]);
   gameContents$ = this.gameContentsSubject.asObservable();
 
   factionInfluenceRewards: { factionId: FactionType; rewards: FactionInfluenceReward }[] = [];
@@ -191,6 +186,10 @@ export class SettingsService {
     return cloneDeep(this.settingsSubject.value.gameContent.useTechTiles);
   }
 
+  getTechReplacementConversion() {
+    return cloneDeep(this.settingsSubject.value.gameContent.techReplacementConversion);
+  }
+
   getUseDreadnoughts() {
     return cloneDeep(this.settingsSubject.value.gameContent.useDreadnoughts);
   }
@@ -252,20 +251,6 @@ export class SettingsService {
 
   setFields(players = 0) {
     const gameContent = this.gameContent;
-    const result: ActionField[] = [];
-    for (const faction of gameContent.factions) {
-      for (const field of faction.actionFields) {
-        result.push(field);
-      }
-    }
-    for (const location of gameContent.locations) {
-      result.push(location.actionField);
-    }
-
-    if (gameContent.useTech) {
-      result.push(gameContent.useTech);
-    }
-
     this.factionInfluenceRewards = gameContent.factions
       .filter((x) => x.influenceRewards)
       .map((x) => ({ factionId: x.type, rewards: x.influenceRewards! }));
@@ -309,7 +294,7 @@ export class SettingsService {
   }
 
   private selectAIForGameContent(gameContent: GameContent) {
-    const ai = this.AIs.find((x) => x.name === gameContent.aiName) ?? aiOriginal;
+    const ai = this.AIs.find((x) => x.name === gameContent.aiName) ?? aiCustomExpert;
     if (ai !== this.AISubject.value) {
       this.AISubject.next(ai);
     }

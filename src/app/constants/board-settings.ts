@@ -6,6 +6,7 @@ import {
   EffectRewardType,
   Faction,
   LanguageType,
+  StructuredConversionEffect,
   StructuredEffect,
 } from 'src/app/types';
 import { GameState } from 'src/app/types/ai';
@@ -94,8 +95,8 @@ export interface GameContent {
   locations: DuneLocation[];
   conflicts: Conflict[];
   conflictsMode: 'random' | 'pick';
-  useTech?: ActionField;
   useTechTiles: boolean;
+  techReplacementConversion?: StructuredConversionEffect;
   useDreadnoughts: boolean;
   victoryPointBoni?: VictoryPointReward[];
   maxVictoryPoints?: number;

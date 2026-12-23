@@ -20,7 +20,7 @@ import { MultiplayerDialogLauncherService } from 'src/app/services/multiplayer/m
 import { GameSessionService } from 'src/app/services/persistence/game-session.service';
 import { RoundPhaseType, RoundService } from 'src/app/services/round.service';
 import { SettingsService } from 'src/app/services/settings.service';
-import { ActionField, DuneLocation, Faction } from 'src/app/types';
+import { DuneLocation, Faction } from 'src/app/types';
 
 @Component({
   selector: 'dune-game-board',
@@ -59,7 +59,6 @@ export class GameBoardComponent implements OnInit, AfterViewInit, OnDestroy {
 
   factions: Faction[] = [];
   locations: DuneLocation[] = [];
-  ix: ActionField | undefined;
   useTechTiles = false;
   useDreadnoughts = false;
 
@@ -70,7 +69,6 @@ export class GameBoardComponent implements OnInit, AfterViewInit, OnDestroy {
     this.subscriptions.push(
       this.settingsService.gameContent$.subscribe((gameContent) => {
         this.factions = gameContent.factions;
-        this.ix = gameContent.useTech;
         this.useTechTiles = gameContent.useTechTiles;
         this.useDreadnoughts = gameContent.useDreadnoughts;
       }),
