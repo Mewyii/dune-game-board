@@ -3,9 +3,6 @@
   <div class="setting-container">
     <div>Game Content</div>
     <div class="options-container">
-      <mat-checkbox [checked]="gameContentName === 'Original'" (click)="onSetGameContentClicked('Original')"
-        >Original</mat-checkbox
-      >
       <mat-checkbox [checked]="gameContentName === 'New Beginnings'" (click)="onSetGameContentClicked('New Beginnings')"
         >New Beginnings</mat-checkbox
       >
@@ -63,3 +60,4 @@
 <div mat-dialog-actions>
   <button mat-button (click)="onCancel()">Close</button>
 </div>
+

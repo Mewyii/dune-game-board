@@ -136,7 +136,7 @@ export class PlayerboardComponent implements OnInit, OnDestroy {
 
   showSettingsDialog() {
     const dialogRef = this.dialog.open(DialogSettingsComponent, {
-      width: '600px',
+      width: '500px',
       data: {
         title: 'Settings',
       },
