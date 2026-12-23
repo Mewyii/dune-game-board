@@ -16,6 +16,7 @@ import { GameManager } from 'src/app/services/game-manager.service';
 import { LeadersService } from 'src/app/services/leaders.service';
 import { LocationsService } from 'src/app/services/location-manager.service';
 import { PlayersService } from 'src/app/services/players.service';
+import { TranslateService } from 'src/app/services/translate-service';
 import { Player } from 'src/app/types/player';
 
 @Component({
@@ -31,6 +32,7 @@ export class DuneLocationComponent implements OnInit, OnChanges, OnDestroy {
   private leaderService = inject(LeadersService);
   private gameManager = inject(GameManager);
   private elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
+  t = inject(TranslateService);
 
   subscriptions: Subscription[] = [];
   private headingResizeObserver: ResizeObserver | undefined;
@@ -58,6 +60,7 @@ export class DuneLocationComponent implements OnInit, OnChanges, OnDestroy {
   public owner: Player | undefined;
   public leaderInitials = '';
   public isShielded = false;
+  public isImperialFief = false;
 
   public isActiveForPlayerCount = true;
   ngOnChanges(changes: SimpleChanges): void {
@@ -94,6 +97,10 @@ export class DuneLocationComponent implements OnInit, OnChanges, OnDestroy {
         }
       });
 
+    const imperialFiefSub = this.locationsService.imperialFiefLocationId$.subscribe((imperialFiefLocationId) => {
+      this.isImperialFief = imperialFiefLocationId === this.location.actionField.title.en;
+    });
+
     const activePlayerIdSub = this.gameManager.activePlayerId$.subscribe((activePlayerId) => {
       this.activePlayerId = activePlayerId;
     });
@@ -104,7 +111,7 @@ export class DuneLocationComponent implements OnInit, OnChanges, OnDestroy {
       }
     });
 
-    this.subscriptions.push(locationOwnerIdSub, activePlayerIdSub, playersSub);
+    this.subscriptions.push(locationOwnerIdSub, imperialFiefSub, activePlayerIdSub, playersSub);
   }
 
   ngOnDestroy(): void {

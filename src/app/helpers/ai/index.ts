@@ -1,3 +1,4 @@
+export * from './ai-combat-outlook';
 export * from './ai-conflict-locations';
 export * from './ai-effects';
 export * from './ai-enemy-sword-estimation';

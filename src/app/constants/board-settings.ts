@@ -109,6 +109,9 @@ export interface GameContent {
   recruitmentCardAmount: number;
   ownedLocationDefendingTroops?: number;
   shieldedLocationDefendingTroops?: number;
+  locationControlVictoryPoints?: number;
+  imperialFiefLocationIds?: string[];
+  imperialFiefBonusVictoryPoints?: number;
   combatMaxDeployableUnits: number;
   factionInfluenceMaxScore: number;
   factionInfluenceAllianceTreshold: number;

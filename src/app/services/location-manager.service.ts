@@ -26,8 +26,14 @@ export class LocationsService {
   private ownedLocationsSubject = new BehaviorSubject<OwnedLocation[]>([]);
   ownedLocations$ = this.ownedLocationsSubject.asObservable();
 
+  private imperialFiefLocationIdSubject = new BehaviorSubject<string | undefined>(undefined);
+  imperialFiefLocationId$ = this.imperialFiefLocationIdSubject.asObservable();
+
   constructor() {
     this.gameStatePersistenceService.bindSubjectToStorage('ownedLocations', this.ownedLocationsSubject, { scope: 'game' });
+    this.gameStatePersistenceService.bindSubjectToStorage('imperialFiefLocationId', this.imperialFiefLocationIdSubject, {
+      scope: 'game',
+    });
 
     this.playersService.players$.subscribe((players) => {
       this.locationsSubject.next(this.settingsService.gameContent.locations);
@@ -46,6 +52,10 @@ export class LocationsService {
     return cloneDeep(this.ownedLocationsSubject.value);
   }
 
+  get imperialFiefLocationId() {
+    return this.imperialFiefLocationIdSubject.value;
+  }
+
   getLocation(locationId: string) {
     return this.locations.find((x) => x.actionField.title.en === locationId);
   }
@@ -60,6 +70,30 @@ export class LocationsService {
 
   getEnemyLocations(playerId: number) {
     return this.ownedLocations.filter((x) => x.playerId !== playerId);
+  }
+
+  // A player who already controls a fief location (e.g. Rabban with Carthag) can only pick that one.
+  getAvailableImperialFiefLocations(playerId: number) {
+    const imperialFiefLocationIds = this.settingsService.getImperialFiefLocationIds();
+    const fiefLocations = this.locations.filter((x) => imperialFiefLocationIds.includes(x.actionField.title.en));
+    const ownedLocations = this.ownedLocations;
+
+    const playerFiefLocations = fiefLocations.filter((x) =>
+      ownedLocations.some((owned) => owned.locationId === x.actionField.title.en && owned.playerId === playerId),
+    );
+    if (playerFiefLocations.length > 0) {
+      return playerFiefLocations;
+    }
+
+    return fiefLocations.filter((x) => !ownedLocations.some((owned) => owned.locationId === x.actionField.title.en));
+  }
+
+  getLocationControlVictoryPoints(locationId: string) {
+    const locationControlVictoryPoints = this.settingsService.getLocationControlVictoryPoints();
+    if (locationId === this.imperialFiefLocationId) {
+      return locationControlVictoryPoints + this.settingsService.getImperialFiefBonusVictoryPoints();
+    }
+    return locationControlVictoryPoints;
   }
 
   locationOwner$(locationId: string) {
@@ -102,7 +136,12 @@ export class LocationsService {
     this.ownedLocationsSubject.next(ownedLocations);
   }
 
+  setImperialFiefLocation(locationId: string) {
+    this.imperialFiefLocationIdSubject.next(locationId);
+  }
+
   resetLocationOwners() {
     this.ownedLocationsSubject.next([]);
+    this.imperialFiefLocationIdSubject.next(undefined);
   }
 }

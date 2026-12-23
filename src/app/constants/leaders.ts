@@ -846,8 +846,8 @@ export const leaders: Leader[] = [
       de: 'Bedrängtes Haus',
     },
     passiveDescription: {
-      en: '<b>Game start</b>: Place a debt token {resource:troop} on this card. As soon as you have {resource:solari;amount:4}, remove them and the token, and receive {resource:faction-influence-up-choice}.',
-      de: '<b>Spielbeginn</b>: Lege einen Schuldenmarker {resource:troop} auf diese Karte. Sobald du {resource:solari;amount:4} besitzt, entferne sie und den Marker und erhalte {resource:faction-influence-up-choice}.',
+      en: '<b>Game start</b>: Place a debt token {resource:troop} on this card. If you have {resource:solari;amount:4} at your reveal turn, remove them and the token, and receive {resource:faction-influence-up-choice}.',
+      de: '<b>Spielbeginn</b>: Lege einen Schuldenmarker {resource:troop} auf diese Karte. Besitzt du bei deinem Aufdeckzug {resource:solari;amount:4}, entferne sie und den Marker und erhalte {resource:faction-influence-up-choice}.',
     },
     signetName: {
       en: 'Thorough Approach',

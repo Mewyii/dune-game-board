@@ -1,5 +1,4 @@
 import { Injectable, inject } from '@angular/core';
-import { AudioManager } from 'src/app/services/audio-manager.service';
 import { ConflictDeckCard, ConflictsService } from 'src/app/services/conflicts.service';
 import { GameManager } from 'src/app/services/game-manager.service';
 import { ImmediateEffectOptionsService } from 'src/app/services/immediate-effect-options.service';
@@ -27,10 +26,9 @@ import { ImmediateEffectDialog, ImmediateEffectDialogRequest } from './immediate
 export class BoardEffectDialogsService {
   private gameManager = inject(GameManager);
   private immediateEffectOptionsService = inject(ImmediateEffectOptionsService);
-  private locationsService = inject(LocationsService);
   private playerAgentsService = inject(PlayerAgentsService);
   private conflictsService = inject(ConflictsService);
-  private audioManager = inject(AudioManager);
+  private locationsService = inject(LocationsService);
 
   createBoardEffectDialog(request: ImmediateEffectDialogRequest): ImmediateEffectDialog | undefined {
     const playerId = request.effect.playerId;
@@ -55,11 +53,16 @@ export class BoardEffectDialogsService {
         return this.createBoardSpaceDialog(request, options.getLocationsWithPlayerAgents(playerId), (location) =>
           this.gameManager.changeLocationOwner(location.actionField.title.en, playerId),
         );
+      case 'imperial-fief-choice':
+        return this.createBoardSpaceDialog(
+          request,
+          this.locationsService.getAvailableImperialFiefLocations(playerId),
+          (location) => this.gameManager.setImperialFief(playerId, location.actionField.title.en),
+        );
       case 'shield-choice':
-        return this.createBoardSpaceDialog(request, options.getUnshieldedPlayerLocations(playerId), (location) => {
-          this.audioManager.playSound('shield');
-          this.locationsService.setLocationIsShielded(location.actionField.title.en);
-        });
+        return this.createBoardSpaceDialog(request, options.getUnshieldedPlayerLocations(playerId), (location) =>
+          this.gameManager.shieldPlayerLocation(playerId, location.actionField.title.en),
+        );
       case 'agent-lift':
         return this.createBoardSpaceDialog(request, options.getBoardSpacesWithPlayerAgents(playerId), (location) =>
           this.gameManager.liftPlayerAgentFromField(playerId, location.actionField),

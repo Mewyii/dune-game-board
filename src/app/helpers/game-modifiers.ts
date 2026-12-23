@@ -82,9 +82,7 @@ export function getTechTileCostModifier(card: TechTileCard, modifiers?: TechTile
   }
 
   for (const modifier of modifiers) {
-    if (modifier.techTileId === card.name.en) {
-      result += modifier.techAmount;
-    } else {
+    if (!modifier.techTileId || modifier.techTileId === card.name.en) {
       result += modifier.techAmount;
     }
     if (modifier.minCosts && (minCostAmount === undefined || modifier.minCosts < minCostAmount)) {

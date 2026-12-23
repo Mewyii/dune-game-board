@@ -57,6 +57,7 @@ export const NEUTRAL_REWARD_VALUES: Partial<Record<EffectType, number>> = {
   'signet-ring': 3,
   'location-control': 9,
   'location-control-choice': 9,
+  'imperial-fief-choice': 17,
   'shield-choice': 3.5,
   'troop-insert': 1,
   'troop-insert-or-retreat': 1,

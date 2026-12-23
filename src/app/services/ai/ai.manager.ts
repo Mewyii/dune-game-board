@@ -13,15 +13,16 @@ import {
   isStructuredConversionEffect,
   playerCanPayCosts,
 } from 'src/app/helpers/rewards';
-import { EffectReward, StructuredConversionEffect, StructuredConversionOrRewardEffect } from 'src/app/types';
+import { ActionField, EffectReward, StructuredConversionEffect, StructuredConversionOrRewardEffect } from 'src/app/types';
 import { GameState } from 'src/app/types/ai';
+import { CombatUnitType } from 'src/app/types/combat-unit';
 import { IntrigueDeckCard } from 'src/app/types/intrigue';
 import { Player } from 'src/app/types/player';
 import { StructuredConversionEffectWithGameElement } from 'src/app/types/turn-info';
 import { AudioManager } from '../audio-manager.service';
 import { BoardSpacesService } from '../board-spaces.service';
 import { CardsService, ImperiumDeckCard, ImperiumRowCard, ImperiumRowPlot } from '../cards.service';
-import { CombatManager } from '../combat-manager.service';
+import { CombatManager, PlayerCombatUnits } from '../combat-manager.service';
 import { EffectsService } from '../game-effects.service';
 import { GameElement } from '../game-manager.service';
 import { GameModifiersService, TechTileModifier } from '../game-modifier.service';
@@ -35,7 +36,7 @@ import { TurnInfoService } from '../player-turn-info.service';
 import { PlayersService } from '../players.service';
 import { RoundPhaseType, RoundService } from '../round.service';
 import { SettingsService } from '../settings.service';
-import { TechTilesService } from '../tech-tiles.service';
+import { TechTileDeckCard, TechTilesService } from '../tech-tiles.service';
 import { TranslateService } from '../translate-service';
 import { AICardsService } from './ai-cards.service';
 import { AIConflictService } from './ai-conflict.service';
@@ -85,27 +86,9 @@ export class AIManager {
     for (const [fieldIndex, preferredField] of preferredFields.entries()) {
       const boardField = gameState.boardSpaces.find((x) => x.title.en === preferredField.fieldId);
 
-      const cardEvaluations = playerHandCards.map((card) => {
-        const virtualGameState = { ...gameState };
-        if (boardField) {
-          for (const reward of boardField.rewards) {
-            if (isRewardEffect(reward) && isResourceType(reward.type)) {
-              const rewardAmount = reward.amount ?? 1;
-              virtualGameState.playerResources[reward.type] += rewardAmount;
-            }
-          }
-          if (boardField.costs) {
-            if (playerCanPayCosts(boardField.costs, player, gameState)) {
-              for (const cost of boardField.costs) {
-                if (isResourceType(cost.type)) {
-                  const costAmount = cost.amount ?? 1;
-                  virtualGameState.playerResources[cost.type] -= costAmount;
-                }
-              }
-            }
-          }
-        }
+      const virtualGameState = boardField ? getGameStateAfterBoardSpaceResources(boardField, player, gameState) : gameState;
 
+      const cardEvaluations = playerHandCards.map((card) => {
         return {
           card,
           evaluationValue: this.aiCardsService.getImperiumCardPlayEvaluation(card, player, virtualGameState, boardField),
@@ -328,7 +311,9 @@ export class AIManager {
 
         this.loggingService.logPlayerDiscardedCard(playerId, this.t.translateLS(cardToDiscard.name));
       }
+      return cardToDiscard;
     }
+    return undefined;
   }
 
   aiTrashCardFromHand(playerId: number) {
@@ -418,34 +403,38 @@ export class AIManager {
     return undefined;
   }
 
-  aiGetTechTileToBuyIfPossible(playerId: number, costModifiers: TechTileModifier[] | undefined) {
+  aiGetTechTileToBuyIfPossible<T extends TechTileDeckCard>(
+    playerId: number,
+    costModifiers: TechTileModifier[] | undefined,
+    buyableTechTiles: T[],
+  ) {
     const player = this.playersService.getPlayer(playerId);
     if (!player) {
       return;
     }
-    const buyableTechTiles = this.techTilesService.buyableTechTiles;
     const availablePlayerSolari = this.playersResourcesService.getPlayerResourceAmount(playerId, 'solari');
     const affordableTechTiles = buyableTechTiles.filter(
       (x) => x.costs + getTechTileCostModifier(x, costModifiers) <= availablePlayerSolari,
     );
 
-    if (affordableTechTiles.length > 0) {
-      const gameState = this.getGameState(player);
-      const desiredTechTile = buyableTechTiles.sort(
-        (a, b) =>
-          this.aiTechTilesService.getTechTileBuyEvaluation(b, player, gameState) -
-          this.aiTechTilesService.getTechTileBuyEvaluation(a, player, gameState),
-      )[0];
+    if (affordableTechTiles.length < 1) {
+      return undefined;
+    }
 
-      const desire = this.aiTechTilesService.getTechTileBuyEvaluation(desiredTechTile, player, gameState);
-      const effectiveCosts = desiredTechTile.costs - availablePlayerSolari;
+    // The option to buy a tech tile expires with the turn, so the AI buys the best affordable one
+    // unless it is barely useful. Whether waiting for a better tile is worth it is decided before triggering the effect.
+    const minimumTechTileDesire = 0.25;
+    const gameState = this.getGameState(player);
+    const evaluatedTechTiles = affordableTechTiles.map((techTile) => ({
+      techTile,
+      desire: this.aiTechTilesService.getTechTileBuyEvaluation(techTile, player, gameState),
+    }));
+    evaluatedTechTiles.sort((a, b) => b.desire - a.desire);
+    const { techTile: desiredTechTile, desire } = evaluatedTechTiles[0];
 
-      if (
-        affordableTechTiles.some((x) => x.name.en === desiredTechTile.name.en) &&
-        (desire > 0.25 || effectiveCosts < 1 || this.roundService.isFinale)
-      ) {
-        return desiredTechTile;
-      }
+    const isFree = desiredTechTile.costs + getTechTileCostModifier(desiredTechTile, costModifiers) < 1;
+    if (desire > minimumTechTileDesire || isFree || this.roundService.isFinale) {
+      return desiredTechTile;
     }
     return undefined;
   }
@@ -457,86 +446,81 @@ export class AIManager {
     deployableTroops: number,
     deployableDreadnoughts: number,
   ) {
-    let addedUnitsToCombat = false;
-
     const playerCombatUnits = this.combatManager.getPlayerCombatUnits(player.id);
-
-    if (playerCombatUnits) {
-      const troopsInGarrison = playerCombatUnits.troopsInGarrison;
-      const shipsInGarrison = playerCombatUnits.shipsInGarrison;
-
-      let addableTroops = troopsInGarrison >= deployableTroops ? deployableTroops : troopsInGarrison;
-
-      let addableDreadnoughts = shipsInGarrison >= deployableDreadnoughts ? deployableDreadnoughts : shipsInGarrison;
-
-      if (deployableUnits > 0) {
-        const potentialDreadnoughtsToAdd = shipsInGarrison - addableDreadnoughts;
-        if (potentialDreadnoughtsToAdd > 0) {
-          const additionalAddableDreadnoughts =
-            deployableUnits >= potentialDreadnoughtsToAdd ? potentialDreadnoughtsToAdd : deployableUnits;
-          addableDreadnoughts += additionalAddableDreadnoughts;
-          deployableUnits -= additionalAddableDreadnoughts;
-        }
-
-        const potentialTroopsToAdd = troopsInGarrison - addableTroops;
-        if (potentialTroopsToAdd > 0) {
-          const additionalAddableTroops = deployableUnits >= potentialTroopsToAdd ? potentialTroopsToAdd : deployableUnits;
-          addableTroops += additionalAddableTroops;
-          deployableUnits -= additionalAddableTroops;
-        }
-      }
-
-      let minimumTroopsToKeep = 0;
-      const currentConflict = gameState.conflict;
-      if (currentConflict && currentConflict.rewards[0]?.some((x) => x.type === 'location-control') && addableTroops > 0) {
-        if (gameState.enemyLocations.some((x) => x.locationId === currentConflict.boardSpaceId)) {
-          minimumTroopsToKeep += 1;
-        }
-      }
-      const cardsPlayedThisTurn = gameState.playerTurnInfos?.cardsPlayedThisTurn;
-      if (cardsPlayedThisTurn && cardsPlayedThisTurn.length > 0) {
-        for (const playedCard of cardsPlayedThisTurn) {
-          if (playedCard.agentEffects?.some((x) => x.type === 'location-control-choice')) {
-            if (
-              gameState.playerAgentsOnFields.some((agent) =>
-                gameState.enemyLocations.some((location) => location.locationId === agent.fieldId),
-              )
-            ) {
-              minimumTroopsToKeep += 1;
-            }
-          }
-        }
-      }
-      if (addableTroops <= troopsInGarrison) {
-        addableTroops = Math.max(0, addableTroops - minimumTroopsToKeep);
-      }
-
-      const addUnitsDecision = this.aiConflictService.getAddAdditionalUnitsToCombatDecision(playerCombatUnits, gameState);
-
-      if (this.roundService.isFinale) {
-        this.effectsService.addUnitsToCombatIfPossible(player.id, 'troop', addableTroops);
-        this.effectsService.addUnitsToCombatIfPossible(player.id, 'dreadnought', addableDreadnoughts);
-        return true;
-      }
-
-      const troopsToAdd = this.getTroopsToAddForDecision(addUnitsDecision, addableTroops);
-      const dreadnoughtsToAdd = this.aiConflictService.getDreadnoughtsToDeployAmount(
-        playerCombatUnits,
-        troopsToAdd,
-        addableDreadnoughts,
-        gameState,
-      );
-
-      if (troopsToAdd > 0) {
-        this.effectsService.addUnitsToCombatIfPossible(player.id, 'troop', troopsToAdd);
-        addedUnitsToCombat = true;
-      }
-      if (dreadnoughtsToAdd > 0) {
-        this.effectsService.addUnitsToCombatIfPossible(player.id, 'dreadnought', dreadnoughtsToAdd);
-        addedUnitsToCombat = true;
-      }
+    if (!playerCombatUnits) {
+      return false;
     }
-    return addedUnitsToCombat;
+
+    const deploySlots = { sharedUnits: deployableUnits, troops: deployableTroops, dreadnoughts: deployableDreadnoughts };
+
+    if (this.roundService.isFinale) {
+      // Dreadnoughts are stronger, so they get the shared slots first in the last combat.
+      const finaleDreadnoughts = getAddableUnitsAmount('dreadnought', playerCombatUnits, deploySlots, 0);
+      const finaleTroops = getAddableUnitsAmount('troop', playerCombatUnits, deploySlots, finaleDreadnoughts);
+      this.effectsService.addUnitsToCombatIfPossible(player.id, 'troop', finaleTroops);
+      this.effectsService.addUnitsToCombatIfPossible(player.id, 'dreadnought', finaleDreadnoughts);
+      return true;
+    }
+
+    const addableTroops = getAddableUnitsAmount('troop', playerCombatUnits, deploySlots, 0);
+    const addUnitsDecision = this.aiConflictService.getAddAdditionalUnitsToCombatDecision(playerCombatUnits, gameState);
+    const desiredTroops = this.getTroopsToAddForDecision(addUnitsDecision, addableTroops);
+    const { troopsToAdd, dreadnoughtsToAdd } = this.getTroopsAndDreadnoughtsToAdd(
+      playerCombatUnits,
+      deploySlots,
+      desiredTroops,
+      gameState,
+    );
+
+    if (troopsToAdd > 0) {
+      this.effectsService.addUnitsToCombatIfPossible(player.id, 'troop', troopsToAdd);
+    }
+    if (dreadnoughtsToAdd > 0) {
+      this.effectsService.addUnitsToCombatIfPossible(player.id, 'dreadnought', dreadnoughtsToAdd);
+    }
+    return troopsToAdd > 0 || dreadnoughtsToAdd > 0;
+  }
+
+  // Troops get the shared slots first. Dreadnoughts only take them over if that makes a combat win likely.
+  private getTroopsAndDreadnoughtsToAdd(
+    playerCombatUnits: PlayerCombatUnits,
+    deploySlots: CombatDeploySlots,
+    desiredTroops: number,
+    gameState: GameState,
+  ) {
+    const dreadnoughtsAddableAfterTroops = getAddableUnitsAmount(
+      'dreadnought',
+      playerCombatUnits,
+      deploySlots,
+      desiredTroops,
+    );
+    const dreadnoughtsAfterTroops = this.aiConflictService.getDreadnoughtsToDeployAmount(
+      playerCombatUnits,
+      desiredTroops,
+      dreadnoughtsAddableAfterTroops,
+      gameState,
+    );
+    const troopsUseSharedSlots = desiredTroops > deploySlots.troops;
+    if (dreadnoughtsAfterTroops > 0 || !troopsUseSharedSlots) {
+      return { troopsToAdd: desiredTroops, dreadnoughtsToAdd: dreadnoughtsAfterTroops };
+    }
+
+    const dreadnoughtsAddableFirst = getAddableUnitsAmount('dreadnought', playerCombatUnits, deploySlots, 0);
+    const troopsAfterDreadnoughts = Math.min(
+      desiredTroops,
+      getAddableUnitsAmount('troop', playerCombatUnits, deploySlots, dreadnoughtsAddableFirst),
+    );
+    const dreadnoughtsToAdd = this.aiConflictService.getDreadnoughtsToDeployAmount(
+      playerCombatUnits,
+      troopsAfterDreadnoughts,
+      dreadnoughtsAddableFirst,
+      gameState,
+    );
+    const troopsToAdd = Math.min(
+      desiredTroops,
+      getAddableUnitsAmount('troop', playerCombatUnits, deploySlots, dreadnoughtsToAdd),
+    );
+    return { troopsToAdd, dreadnoughtsToAdd };
   }
 
   private getTroopsToAddForDecision(addUnitsDecision: 'none' | 'all' | number, addableTroops: number) {
@@ -573,38 +557,27 @@ export class AIManager {
     return undefined;
   }
 
-  aiIncreaseFactionInfluenceChoiceTwice(player: Player, amount: number) {
-    const increasedFactionScoreTypes: PlayerFactionScoreType[] = [];
-    for (let i = amount; i > 0; i--) {
-      const playerScores = this.playerScoreManager.playerScores;
-      if (playerScores) {
-        const factionAllianceTreshold = this.settingsService.getFactionInfluenceAllianceTreshold();
-        const maxFactionInfluence = this.settingsService.getFactionInfluenceMaxScore();
-        const desiredScoreType = getMostDesiredFactionScoreType(
-          player.id,
-          playerScores,
-          1,
-          factionAllianceTreshold,
-          maxFactionInfluence,
-          increasedFactionScoreTypes,
-        );
+  getFactionInfluenceIncreaseTwiceChoices(player: Player, amount: number) {
+    const influenceGainPerChoice = 2;
+    const chosenFactionScoreTypes: PlayerFactionScoreType[] = [];
+    const playerScores = this.playerScoreManager.playerScores;
+    const factionAllianceTreshold = this.settingsService.getFactionInfluenceAllianceTreshold();
+    const maxFactionInfluence = this.settingsService.getFactionInfluenceMaxScore();
 
-        if (desiredScoreType) {
-          const factionRewards = this.playerScoreManager.addFactionScore(
-            player.id,
-            desiredScoreType,
-            2,
-            this.roundService.currentRound,
-          );
-          this.audioManager.playSound('influence');
-          increasedFactionScoreTypes.push(desiredScoreType);
-
-          for (const reward of factionRewards) {
-            this.effectsService.addRewardToPlayer(player.id, reward, { source: 'Influence' });
-          }
-        }
+    for (let i = 0; i < amount; i++) {
+      const desiredScoreType = getMostDesiredFactionScoreType(
+        player.id,
+        playerScores,
+        influenceGainPerChoice,
+        factionAllianceTreshold,
+        maxFactionInfluence,
+        chosenFactionScoreTypes,
+      );
+      if (desiredScoreType) {
+        chosenFactionScoreTypes.push(desiredScoreType);
       }
     }
+    return chosenFactionScoreTypes;
   }
 
   getFactionInfluenceDecreaseChoice(playerId: number) {
@@ -778,7 +751,11 @@ export class AIManager {
     const topThreeImperiumRowCardEvaluations = take(evaluatedImperiumRowCards, 3);
     const imperiumRowEvaluation = clamp(normalizeNumber(getNumberAverage(topThreeImperiumRowCardEvaluations), 20, 4), 0, 1);
 
-    (gameState as any).aiGameStateEvaluations = { conflictEvaluation, techEvaluation, imperiumRowEvaluation };
+    const gameStateEvaluations = { conflictEvaluation, techEvaluation, imperiumRowEvaluation };
+    // The field evaluation reads these values, so it needs the current ones instead of the last stored ones.
+    if (gameState.aiPlayer) {
+      gameState.aiPlayer.gameStateEvaluations = gameStateEvaluations;
+    }
 
     const { preferredFields } = this.fieldEvaluationService.getPreferredFieldsForAIPlayer(
       player,
@@ -788,11 +765,7 @@ export class AIManager {
       this.aiPlayersService.aiDifficulty,
     );
 
-    this.aiPlayersService.setPreferredFieldsForAIPlayer(player, preferredFields, {
-      conflictEvaluation,
-      techEvaluation,
-      imperiumRowEvaluation,
-    });
+    this.aiPlayersService.setPreferredFieldsForAIPlayer(player, preferredFields, gameStateEvaluations);
   }
 
   // The AI often ends up second, so the second place reward adds a share to the value of the conflict.
@@ -858,4 +831,43 @@ export class AIManager {
       this.boardSpaceService.accumulatedSpiceOnBoardSpaces,
     );
   }
+}
+
+function getGameStateAfterBoardSpaceResources(boardSpace: ActionField, player: Player, gameState: GameState): GameState {
+  const playerResources = { ...gameState.playerResources };
+  for (const reward of boardSpace.rewards) {
+    if (isRewardEffect(reward) && isResourceType(reward.type)) {
+      playerResources[reward.type] += reward.amount ?? 1;
+    }
+  }
+  if (boardSpace.costs && playerCanPayCosts(boardSpace.costs, player, gameState)) {
+    for (const cost of boardSpace.costs) {
+      if (isResourceType(cost.type)) {
+        playerResources[cost.type] -= cost.amount ?? 1;
+      }
+    }
+  }
+  return { ...gameState, playerResources };
+}
+
+interface CombatDeploySlots {
+  sharedUnits: number;
+  troops: number;
+  dreadnoughts: number;
+}
+
+// Type specific slots are used first, shared slots only for the rest.
+function getAddableUnitsAmount(
+  unitType: CombatUnitType,
+  playerCombatUnits: PlayerCombatUnits,
+  deploySlots: CombatDeploySlots,
+  otherUnitTypeAmount: number,
+) {
+  const isTroop = unitType === 'troop';
+  const unitsInGarrison = isTroop ? playerCombatUnits.troopsInGarrison : playerCombatUnits.shipsInGarrison;
+  const typeSlots = isTroop ? deploySlots.troops : deploySlots.dreadnoughts;
+  const otherTypeSlots = isTroop ? deploySlots.dreadnoughts : deploySlots.troops;
+  const sharedSlotsUsedByOtherType = Math.max(0, otherUnitTypeAmount - otherTypeSlots);
+  const remainingSharedSlots = Math.max(0, deploySlots.sharedUnits - sharedSlotsUsedByOtherType);
+  return Math.max(0, Math.min(unitsInGarrison, typeSlots + remainingSharedSlots));
 }

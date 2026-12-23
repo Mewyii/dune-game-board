@@ -76,19 +76,6 @@ export class TurnInfoService {
     this.turnInfosSubject.next([]);
   }
 
-  getDeployablePlayerUnits(playerId: number) {
-    const turnInfo = this.getPlayerTurnInfos(playerId);
-    if (!turnInfo) {
-      return undefined;
-    } else {
-      const unitAmount = turnInfo.deployableUnits - turnInfo.deployedUnits;
-      const troopAmount = turnInfo.deployableTroops - turnInfo.deployedTroops;
-      const dreadnoughtamount = turnInfo.deployableDreadnoughts - turnInfo.deployedDreadnoughts;
-
-      return { unitAmount, troopAmount, dreadnoughtamount };
-    }
-  }
-
   private getInitialTurnInfo(playerId = 0): TurnInfo {
     return {
       playerId,
@@ -105,6 +92,10 @@ export class TurnInfoService {
       deployedDreadnoughts: 0,
       retreatableTroops: 0,
       retreatableDreadnoughts: 0,
+      insertableOrRetreatableTroops: 0,
+      insertableOrRetreatableDreadnoughts: 0,
+      unitTypesDeployedThisTurn: [],
+      unitTypesRetreatedThisTurn: [],
       factionRecruitment: [],
       cardsPlayedThisTurn: [],
       cardsBoughtThisTurn: [],

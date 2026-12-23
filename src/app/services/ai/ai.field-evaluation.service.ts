@@ -200,7 +200,7 @@ export class AIFieldEvaluationService {
       .map((x) => {
         const isBlockedField =
           gameState.blockedFieldsForActionTypes.some((y) => y === x.actionType) ||
-          gameState.blockedFieldsForIds.some((y) => y.includes(x.title.en));
+          gameState.blockedFieldsForIds.some((y) => x.title.en.includes(y));
 
         if (isBlockedField) {
           return undefined;

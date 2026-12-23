@@ -181,6 +181,16 @@ export interface PlayerDefendingTroopsDeployedLog extends LogBase {
   amount: number;
 }
 
+export interface PlayerLocationShieldLog extends LogBase {
+  type: 'location-shield';
+  locationId: string;
+}
+
+export interface PlayerBoardSpaceBlockLog extends LogBase {
+  type: 'board-space-block';
+  boardSpaceId: string;
+}
+
 export type PlayerActionLog =
   | playerRewardGainLog
   | playerRewardPayLog
@@ -214,7 +224,9 @@ export type PlayerActionLog =
   | PlayerLeaderLockInLog
   | PlayerLeaderHealLog
   | PlayerPassedConflictLog
-  | PlayerDefendingTroopsDeployedLog;
+  | PlayerDefendingTroopsDeployedLog
+  | PlayerLocationShieldLog
+  | PlayerBoardSpaceBlockLog;
 
 @Injectable({
   providedIn: 'root',
@@ -432,6 +444,14 @@ export class LoggingService {
 
   logPlayerPassedConflict(playerId: number) {
     this.playerActionLogSubject.next([...this.playerActionLogs, { playerId, type: 'conflict-pass' }]);
+  }
+
+  logPlayerShieldedLocation(playerId: number, locationId: string) {
+    this.playerActionLogSubject.next([...this.playerActionLogs, { playerId, type: 'location-shield', locationId }]);
+  }
+
+  logPlayerBlockedBoardSpace(playerId: number, boardSpaceId: string) {
+    this.playerActionLogSubject.next([...this.playerActionLogs, { playerId, type: 'board-space-block', boardSpaceId }]);
   }
 
   logPlayerDefendingTroopsDeployed(playerId: number, locationName: string, amount: number) {

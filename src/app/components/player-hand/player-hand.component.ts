@@ -225,7 +225,7 @@ export class PlayerHandComponent implements OnInit, OnDestroy {
     }
 
     this.audioManager.playSound('card-discard');
-    this.aiManager.aiDiscardHandCard(this.shownPlayerId);
+    this.gameManager.aiDiscardHandCard(this.shownPlayerId);
 
     this.aiManager.setPreferredFieldsForAIPlayer(this.shownPlayerId);
   }

@@ -52,6 +52,7 @@ export const EFFECT_TYPE_PATHS: Record<EffectType, string> = {
   'tech-tile-trash': 'assets/images/reward-markers/marker_tech_tile_trash.png',
   'location-control': 'assets/images/reward-markers/marker_location_control_this.png',
   'location-control-choice': 'assets/images/reward-markers/marker_location_control.png',
+  'imperial-fief-choice': 'assets/images/reward-markers/marker_imperial_fief.svg',
   focus: 'assets/images/reward-markers/marker_focus.png',
   'trash-self': 'assets/images/reward-markers/marker_card_trash_self.png',
   'recruitment-emperor': 'assets/images/reward-markers/marker_recruitment_emperor.png',

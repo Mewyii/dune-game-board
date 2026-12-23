@@ -1,6 +1,6 @@
 <div class="imperium-card" [class.rare]="card.rarity === 'rare'" [class.dark]="disabled">
   <div class="card-header font-medieval" [class.orange]="card.backgroundColor === 'orange'">
-    {{ t.translateLS(card.name).toUpperCase() }}
+    <span class="card-title">{{ t.translateLS(card.name).toUpperCase() }}</span>
   </div>
   <div class="card-img" [style.background-image]="'url(' + card.imageUrl + ')'">
     @if (card.faction) {

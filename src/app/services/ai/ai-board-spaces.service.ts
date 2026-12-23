@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { shuffle, sum } from 'lodash';
+import { getExpectedImperialFiefBonusVictoryPoints } from 'src/app/helpers/ai';
 import { getModifiedLocationTakeoverTroopCosts } from 'src/app/helpers/game-modifiers';
 import { isResourceType } from 'src/app/helpers/resources';
 import { ActionField, DuneLocation, EffectReward } from 'src/app/types';
@@ -223,12 +224,18 @@ export class AIBoardSpacesService {
 
     for (const location of controllableLocations) {
       if (location.actionField.ownerReward) {
-        const locationValue = this.effectEvaluationService.getAmountAdjustedRewardEffectEvaluation(
+        const ownerRewardValue = this.effectEvaluationService.getAmountAdjustedRewardEffectEvaluation(
           location.actionField.ownerReward.type,
           location.actionField.ownerReward.amount ?? 1,
           player,
           gameState,
         );
+        const isImperialFief = location.actionField.title.en === gameState.imperialFiefLocationId;
+        const imperialFiefValue = isImperialFief
+          ? getExpectedImperialFiefBonusVictoryPoints(gameState) *
+            this.effectEvaluationService.getRewardEffectEvaluation('victory-point', player, gameState)
+          : 0;
+        const locationValue = ownerRewardValue + imperialFiefValue;
         if (locationValue > preferredLocationValue) {
           preferredLocation = location;
           preferredLocationValue = locationValue;

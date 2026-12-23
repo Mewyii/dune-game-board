@@ -1,12 +1,15 @@
 import { cloneDeep } from 'lodash';
 import {
   GameProgressCurvePoint,
+  getCombatUnitsToRetreat,
   getEstimatedGameProgress,
+  getExpectedImperialFiefBonusVictoryPoints,
   getOpenConflictLocationValue,
   getParticipateInCombatDesire,
   getPickableConflictLocationIds,
   getValueOnGameProgressCurve,
   getWinCombatDesire,
+  isCombatWinLikely,
   noOneHasMoreInfluence,
   playerAllianceIsContested,
   playerCanGetAllianceThisTurn,
@@ -511,19 +514,7 @@ export function getRewardEffectEvaluationForTurnState(
       } else if (!hasPlacedAgents) {
         return targetBoardSpace ? value * 0.5 : -3;
       } else {
-        if (!gameState.conflict || getPlayerCombatStrength(gameState.playerCombatUnits, gameState) <= 0) {
-          return value;
-        }
-
-        const possibleLocationControlViaConflict = gameState.conflict?.rewards[0].some(
-          (x) => x.type === 'location-control-choice',
-        );
-        const allPlayerAgentsAreOnControllableLocations = gameState.playerAgentsOnFields.every(
-          (x) =>
-            gameState.freeLocations.includes(x.fieldId) || gameState.enemyLocations.some((y) => x.fieldId === y.locationId),
-        );
-
-        return possibleLocationControlViaConflict && allPlayerAgentsAreOnControllableLocations ? -3 : value;
+        return value;
       }
     case 'signet':
       return gameState.playerLeader && gameState.playerLeader.signetTokenOrFieldMarkerValue
@@ -545,30 +536,6 @@ export function getRewardEffectEvaluationForTurnState(
         }
       }
       return value;
-    case 'location-control':
-      let canTakeOverLocation = true;
-      let needDefendlocation = false;
-
-      const conflictBoardSpaceId = gameState.conflict?.boardSpaceId;
-      if (conflictBoardSpaceId) {
-        const enemyLocation = gameState.enemyLocations.find((x) => x.locationId === conflictBoardSpaceId);
-        const effectiveTakeOverTroopCosts = getModifiedLocationTakeoverTroopCosts(
-          enemyLocation?.isShielded
-            ? game.settings.shieldedLocationDefendingTroops
-            : game.settings.ownedLocationDefendingTroops,
-          game.settings.getBoardSpace(conflictBoardSpaceId),
-          gameState.playerGameModifiers?.locationTakeoverTroopCosts,
-        );
-
-        if (enemyLocation && gameState.playerCombatUnits.troopsInGarrison < effectiveTakeOverTroopCosts) {
-          canTakeOverLocation = false;
-        }
-        if (gameState.playerLocations.some((pl) => pl.locationId === conflictBoardSpaceId)) {
-          needDefendlocation = true;
-        }
-      }
-
-      return canTakeOverLocation || needDefendlocation ? value : value * 0.5;
     case 'location-control-choice':
       const playerAgentsOnFields = cloneDeep(gameState.playerAgentsOnFields);
       if (targetBoardSpace?.ownerReward) {
@@ -603,6 +570,16 @@ export function getRewardEffectEvaluationForTurnState(
         return -3;
       }
 
+      const canControlImperialFief = [...controllableFreeLocations, ...controllableEnemyLocations].some(
+        (x) => x.fieldId === gameState.imperialFiefLocationId,
+      );
+      if (canControlImperialFief) {
+        const imperialFiefBonusValue =
+          getExpectedImperialFiefBonusVictoryPoints(gameState) *
+          game.getRewardEffectEvaluation('victory-point', player, gameState);
+        return value + imperialFiefBonusValue;
+      }
+
       return controllableFreeLocations.length > 0 ? value : controllableEnemyLocations.length > 0 ? value * 0.9 : -3;
     case 'shield-choice':
       const shieldablePlayerLocations = gameState.playerLocations.filter((x) => !x.isShielded);
@@ -613,20 +590,27 @@ export function getRewardEffectEvaluationForTurnState(
     case 'trash-self':
       return value;
     case 'troop-insert':
+      return getTroopInsertEvaluation(gameState, value);
     case 'troop-insert-or-retreat':
-      const combatBoardSpaces = gameState.boardSpaces.filter((x) => x.rewards.some((y) => y.type === 'combat'));
-      const playerAgentsOnCombatBoardSpaces = gameState.playerAgentsOnFields.filter((x) =>
-        combatBoardSpaces.some((y) => x.fieldId === y.title.en),
+      return Math.max(
+        getTroopInsertEvaluation(gameState, value),
+        getUsefulRetreatEvaluation(gameState, value, rewardAmount, 'troop'),
       );
-      return playerAgentsOnCombatBoardSpaces.length > 0 && gameState.playerCombatUnits.troopsInGarrison > 0 ? value : 0;
     case 'troop-retreat':
-      return gameState.playerCombatUnits.troopsInGarrison > 0 ? value : 0;
+      return getUsefulRetreatEvaluation(gameState, value, rewardAmount, 'troop');
     case 'dreadnought-insert':
+      return getDreadnoughtInsertEvaluation(gameState, value, rewardAmount);
     case 'dreadnought-insert-or-retreat':
-      return gameState.playerCombatUnits.shipsInGarrison > 0 ? value : 0;
+      return Math.max(
+        getDreadnoughtInsertEvaluation(gameState, value, rewardAmount),
+        getUsefulRetreatEvaluation(gameState, value, rewardAmount, 'dreadnought'),
+      );
     case 'dreadnought-retreat':
+      // Mostly paid as a cost, which is cheap if the dreadnought would only sit out a round without winning anything.
       const shipsInCombat = gameState.playerCombatUnits.shipsInCombat;
-      if (shipsInCombat < 1) {
+      const isDreadnoughtRetreatUseful =
+        getCombatUnitsToRetreat(gameState.playerCombatUnits, 0, rewardAmount, gameState).dreadnoughts > 0;
+      if (shipsInCombat < 1 || isDreadnoughtRetreatUseful) {
         return 0;
       }
 
@@ -715,19 +699,28 @@ function getTechTileEvaluationForTurnState(
     (x) => x.costs + getTechTileCostModifier(x, costModifiers) <= availablePlayerSolari,
   );
 
-  if (affordableTechTiles.length > 0) {
-    let highestTechTileEvaluation = 0;
-    for (const techTile of affordableTechTiles) {
-      const evaluation = getTechTileBuyEvaluation(techTile, player, gameState, game);
-      if (evaluation > highestTechTileEvaluation) {
-        highestTechTileEvaluation = evaluation;
-      }
-    }
-
-    return value * 0.175 * highestTechTileEvaluation;
+  if (affordableTechTiles.length < 1) {
+    return 0;
   }
 
-  return 0;
+  const highestAffordableEvaluation = getHighestTechTileBuyEvaluation(affordableTechTiles, player, gameState, game);
+  const highestEvaluation = getHighestTechTileBuyEvaluation(buyableTechTiles, player, gameState, game);
+
+  // A triggered tech effect is always used, so a clearly better but unaffordable tile is a reason to wait.
+  const unaffordableTechTilePenaltyFactor = 0.5;
+  const missedEvaluation = highestEvaluation - highestAffordableEvaluation;
+  const adjustedEvaluation = Math.max(0, highestAffordableEvaluation - unaffordableTechTilePenaltyFactor * missedEvaluation);
+
+  return value * 0.175 * adjustedEvaluation;
+}
+
+function getHighestTechTileBuyEvaluation(
+  techTiles: TechTileDeckCard[],
+  player: Player,
+  gameState: GameState,
+  game: AIRewardEffectGameInterface,
+) {
+  return Math.max(0, ...techTiles.map((techTile) => getTechTileBuyEvaluation(techTile, player, gameState, game)));
 }
 
 function getSolariEvaluationForTurnState(
@@ -785,4 +778,39 @@ function getSolariEvaluationForTurnState(
     0.25 * gameState.playerIntriguesConversionCosts.solari +
     0.25 * gameState.playerTechTilesConversionCosts.solari
   );
+}
+
+function getTroopInsertEvaluation(gameState: GameState, value: number) {
+  const combatBoardSpaces = gameState.boardSpaces.filter((x) => x.rewards.some((y) => y.type === 'combat'));
+  const hasAgentOnCombatBoardSpace = gameState.playerAgentsOnFields.some((x) =>
+    combatBoardSpaces.some((y) => x.fieldId === y.title.en),
+  );
+  return hasAgentOnCombatBoardSpace && gameState.playerCombatUnits.troopsInGarrison > 0 ? value : -1;
+}
+
+// Dreadnoughts sit out a round after combat, which only pays off if they help winning it.
+function getDreadnoughtInsertEvaluation(gameState: GameState, value: number, rewardAmount: number) {
+  const insertableDreadnoughts = Math.min(rewardAmount, gameState.playerCombatUnits.shipsInGarrison);
+  if (insertableDreadnoughts < 1) {
+    return 0;
+  }
+  return isCombatWinLikely(gameState.playerCombatUnits, 0, insertableDreadnoughts, gameState) ? value : 0;
+}
+
+// A retreat is only worth something for units that would not hold a rewarded place anyway.
+function getUsefulRetreatEvaluation(
+  gameState: GameState,
+  value: number,
+  rewardAmount: number,
+  unitType: 'troop' | 'dreadnought',
+) {
+  const isTroop = unitType === 'troop';
+  const unitsToRetreat = getCombatUnitsToRetreat(
+    gameState.playerCombatUnits,
+    isTroop ? rewardAmount : 0,
+    isTroop ? 0 : rewardAmount,
+    gameState,
+  );
+  const usefulRetreats = isTroop ? unitsToRetreat.troops : unitsToRetreat.dreadnoughts;
+  return (value * usefulRetreats) / rewardAmount;
 }

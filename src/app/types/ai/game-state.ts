@@ -83,6 +83,7 @@ export type GameState = Readonly<{
   freeLocations: string[];
   playerLocations: OwnedLocation[];
   enemyLocations: OwnedLocation[];
+  imperialFiefLocationId?: string;
   enemyLeaders: PlayerLeader[];
   enemyDiscardPiles: PlayerCardStack[];
   aiEstimatedEnemySwordsOnCards: PlayerSwordsWithCards[];
@@ -113,7 +114,15 @@ export type GameState = Readonly<{
     | 'factionInfluenceMaxScore'
     | 'factionInfluenceAllianceTreshold'
   > &
-    Required<Pick<GameContent, 'ownedLocationDefendingTroops' | 'shieldedLocationDefendingTroops'>> & {
+    Required<
+      Pick<
+        GameContent,
+        | 'ownedLocationDefendingTroops'
+        | 'shieldedLocationDefendingTroops'
+        | 'locationControlVictoryPoints'
+        | 'imperialFiefBonusVictoryPoints'
+      >
+    > & {
       finaleTrigger: number;
     };
   boardSpaces: ActionField[];

@@ -104,6 +104,8 @@ export class ImmediateEffectOptionsService {
         return this.getLocationsWithPlayerAgents(playerId);
       case 'shield-choice':
         return this.getUnshieldedPlayerLocations(playerId);
+      case 'imperial-fief-choice':
+        return this.locationsService.getAvailableImperialFiefLocations(playerId);
       case 'agent-lift':
         return this.getBoardSpacesWithPlayerAgents(playerId);
       case 'board-space-block':

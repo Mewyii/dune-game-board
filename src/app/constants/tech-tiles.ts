@@ -85,7 +85,7 @@ export const techTiles: TechTileCard[] = [
     costs: 2,
     imageUrl: '/assets/images/action-backgrounds/personal_shield.png',
     effectSize: 'large',
-    imagePosition: 'bottom',
+    imagePosition: 'top',
     buyEffects: [],
     effects: [
       {
@@ -247,7 +247,7 @@ export const techTiles: TechTileCard[] = [
     costs: 2,
     imageUrl: '/assets/images/action-backgrounds/hunter_seeker.png',
     effectSize: 'medium',
-    imagePosition: 'bottom',
+    imagePosition: 'top',
     buyEffects: [],
     effects: [
       {
@@ -738,6 +738,37 @@ export const techTiles: TechTileCard[] = [
   },
   {
     name: {
+      en: 'Minimic-Film Library',
+      de: 'Minimic-Film Bibliothek',
+    },
+    costs: 4,
+    customEffect: {
+      en: '',
+      de: '',
+    },
+    effects: [
+      {
+        type: 'timing-turn-start',
+      },
+      {
+        type: 'tech-tile-flip',
+      },
+      {
+        type: 'card-discard',
+      },
+      {
+        type: 'helper-trade',
+      },
+      {
+        type: 'card-draw',
+      },
+    ],
+    buyEffects: [],
+    effectSize: 'large',
+    imageUrl: '/assets/images/action-backgrounds/minimic_film.png',
+  },
+  {
+    name: {
       en: 'Armored Spice Harvesters',
       de: 'Gepanzerte Sandcrawler',
     },
@@ -1129,23 +1160,6 @@ export const techTiles: TechTileCard[] = [
   },
   {
     name: {
-      en: 'Spice Refineries',
-      de: 'Spice Raffinerien',
-    },
-    costs: 8,
-    imageUrl: '/assets/images/action-backgrounds/spice_port.png',
-    effectSize: 'medium',
-    imagePosition: 'center',
-    buyEffects: [],
-    effects: [],
-    customEffect: {
-      en: 'All {resource:spice} -costs are reduced by 1 (min. 1).',
-      de: 'Alle {resource:spice} -Kosten sind um 1 reduziert (min. 1).',
-      fontSize: 'medium',
-    },
-  },
-  {
-    name: {
       en: 'Gunship',
       de: 'Panzerschiff',
     },
@@ -1204,6 +1218,23 @@ export const techTiles: TechTileCard[] = [
       en: '',
       de: '',
       fontSize: 'small',
+    },
+  },
+  {
+    name: {
+      en: 'Spice Refineries',
+      de: 'Spice Raffinerien',
+    },
+    costs: 8,
+    imageUrl: '/assets/images/action-backgrounds/spice_port.png',
+    effectSize: 'medium',
+    imagePosition: 'center',
+    buyEffects: [],
+    effects: [],
+    customEffect: {
+      en: 'All {resource:spice} -costs are reduced by 1 (min. 1).',
+      de: 'Alle {resource:spice} -Kosten sind um 1 reduziert (min. 1).',
+      fontSize: 'medium',
     },
   },
   {
@@ -1559,7 +1590,7 @@ export const techTiles: TechTileCard[] = [
     costs: 12,
     imageUrl: '/assets/images/action-backgrounds/imperial_camp_2.png',
     effectSize: 'large',
-    imagePosition: 'bottom',
+    imagePosition: 'center',
     buyEffects: [],
     effects: [
       {

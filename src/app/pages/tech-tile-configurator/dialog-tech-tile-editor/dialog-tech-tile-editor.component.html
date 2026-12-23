@@ -1,9 +1,6 @@
 <h1 mat-dialog-title>{{ dialogTitle }}</h1>
 <div mat-dialog-content>
-  <mat-form-field
-    class="medium-text-field flex"
-    [appearance]="editMode ? 'outline' : 'fill'"
-  >
+  <mat-form-field class="medium-text-field flex" [appearance]="editMode ? 'outline' : 'fill'">
     <mat-label>Name (English)</mat-label>
     <input matInput [readonly]="editMode" [(ngModel)]="techTile.name.en" />
   </mat-form-field>
@@ -44,7 +41,7 @@
 
   <!-- Buy Effects -->
   <dune-effect-selector
-    [effects]="techTile.buyEffects ?? []"
+    [effects]="techTile.buyEffects!"
     [effectTypes]="rewardTypes"
     [factions]="factions"
     [actions]="actionTypes"
@@ -56,7 +53,7 @@
   <div class="card-effect-container">
     <div>
       <dune-effect-selector
-        [effects]="techTile.effects ?? []"
+        [effects]="techTile.effects!"
         [effectTypes]="effectTypes"
         [factions]="factions"
         [actions]="actionTypes"
@@ -102,7 +99,7 @@
 </div>
 <div mat-dialog-actions>
   <button mat-button (click)="onCancel()">
-    {{ t.translate("commonCancel") }}
+    {{ t.translate('commonCancel') }}
   </button>
   <button mat-button (click)="onSave()">Save</button>
 </div>

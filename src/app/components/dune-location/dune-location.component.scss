@@ -214,7 +214,8 @@
   bottom: 40px;
 }
 
-.defend-marker-container {
+.defend-marker-container,
+.fief-marker-container {
   position: absolute;
   top: 0;
   left: 0;
@@ -227,7 +228,12 @@
 }
 
 .defend-marker {
-  width: 40px;
+  width: 48px;
+  filter: drop-shadow(0px 0px 1px rgba(0, 0, 0, 0.8));
+}
+
+.fief-marker {
+  width: 24px;
   filter: drop-shadow(0px 0px 1px rgba(0, 0, 0, 0.8));
 }
 

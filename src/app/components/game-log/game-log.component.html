@@ -71,6 +71,10 @@
           Player {{ logEntry.playerId }} defends {{ logEntry.locationName }} with {{ logEntry.amount }} troops.
         } @else if (logEntry.type === 'conflict-pass') {
           Player {{ logEntry.playerId }} passed the conflict.
+        } @else if (logEntry.type === 'location-shield') {
+          Player {{ logEntry.playerId }} shielded location {{ logEntry.locationId }}.
+        } @else if (logEntry.type === 'board-space-block') {
+          Player {{ logEntry.playerId }} blocked board space {{ logEntry.boardSpaceId }} for this round.
         }
       </div>
     }

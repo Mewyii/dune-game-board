@@ -9,6 +9,9 @@ type ConflictLocationGameState = Pick<
   | 'enemyAgentsOnFields'
   | 'playerLocations'
   | 'enemyLocations'
+  | 'imperialFiefLocationId'
+  | 'isFinale'
+  | 'currentRound'
   | 'gameSettings'
 >;
 
@@ -39,15 +42,37 @@ export function getOwnLocationsProtectionValue(gameState: ConflictLocationGameSt
 
 // Free locations are the easiest target, followed by unshielded and shielded enemy locations with their defending troops.
 export function getConflictLocationPickValue(locationId: string, gameState: ConflictLocationGameState) {
+  const victoryPoints = getExpectedLocationVictoryPoints(locationId, gameState);
   const ownLocation = gameState.playerLocations.find((x) => x.locationId === locationId);
   if (ownLocation) {
-    return -getOwnLocationLossRisk(ownLocation, gameState);
+    return -victoryPoints * getOwnLocationLossRisk(ownLocation, gameState);
   }
 
   const enemyLocation = gameState.enemyLocations.find((x) => x.locationId === locationId);
   const defendingTroops = enemyLocation ? getLocationDefendingTroops(enemyLocation, gameState) : 0;
   const locationAttackValueShare = 0.5;
-  return locationAttackValueShare * getLocationTakeoverEase(defendingTroops);
+  return victoryPoints * locationAttackValueShare * getLocationTakeoverEase(defendingTroops);
+}
+
+// Holding the fief until the game end gets more likely the later it is, so its bonus is weighted by the game round.
+export function getExpectedImperialFiefBonusVictoryPoints(
+  gameState: Pick<GameState, 'isFinale' | 'currentRound' | 'gameSettings'>,
+) {
+  const startingHoldChance = 0.25;
+  const holdChanceIncreasePerRound = 0.075;
+  const holdChance = gameState.isFinale
+    ? 1
+    : Math.min(1, startingHoldChance + holdChanceIncreasePerRound * (gameState.currentRound - 1));
+
+  return holdChance * gameState.gameSettings.imperialFiefBonusVictoryPoints;
+}
+
+function getExpectedLocationVictoryPoints(locationId: string, gameState: ConflictLocationGameState) {
+  const locationControlVictoryPoints = gameState.gameSettings.locationControlVictoryPoints;
+  if (locationId === gameState.imperialFiefLocationId) {
+    return locationControlVictoryPoints + getExpectedImperialFiefBonusVictoryPoints(gameState);
+  }
+  return locationControlVictoryPoints;
 }
 
 function getBestOpenConflictValue(
@@ -79,7 +104,8 @@ function getOwnLocationThreat(location: OwnedLocation, gameState: ConflictLocati
   const ownLocationThreatWithoutEnemyAgentShare = 0.5;
 
   const threatShare = isEnemyAgentOnLocation ? 1 : ownLocationThreatWithoutEnemyAgentShare;
-  return threatShare * getOwnLocationLossRisk(location, gameState);
+  const victoryPoints = getExpectedLocationVictoryPoints(location.locationId, gameState);
+  return threatShare * victoryPoints * getOwnLocationLossRisk(location, gameState);
 }
 
 // Relative to an unshielded location, so shielded ones count less depending on their additional defending troops.

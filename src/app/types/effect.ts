@@ -38,6 +38,7 @@ export const effectRewards = [
   'intrigue-trash',
   'location-control',
   'location-control-choice',
+  'imperial-fief-choice',
   'troop-trash',
   'placeholder',
   'recruitment-bene',

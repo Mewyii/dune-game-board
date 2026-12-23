@@ -61,6 +61,8 @@ export const enLocale = {
   commonEffectFactionInfluenceDecrease: 'Decrease Influence',
   commonEffectConflictChoice: 'Pick Conflict',
   commonEffectLocationChoice: 'Pick Location',
+  commonEffectImperialFiefChoice: 'Pick Capital City of the Imperial Fief',
+  locationImperialFiefTooltip: 'Capital City of the Imperial fief',
   commonEffectLocationOrBoardSpaceChoice: 'Pick Location or Board Space',
   commonEffectCombatUnitChoice: 'Pick Units',
   commonEffectBoardSpaceBlock: 'Put {resource:troop} on {0} board space of your choice. It is blocked for this round.',

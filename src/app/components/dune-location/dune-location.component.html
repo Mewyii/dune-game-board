@@ -22,6 +22,15 @@
             </div>
           }
         }
+        @if (isImperialFief) {
+          <div class="fief-marker-container">
+            <img
+              class="fief-marker"
+              [src]="'victory-point' | effectTypePath"
+              [matTooltip]="t.translate('locationImperialFiefTooltip')"
+            />
+          </div>
+        }
       </div>
       <div class="location-owner-reward-area">
         <div class="location-owner-game-reward-area" [style.background-color]="location.color">

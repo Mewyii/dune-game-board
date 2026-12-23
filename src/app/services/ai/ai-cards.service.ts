@@ -205,18 +205,7 @@ export class AICardsService {
         targetBoardSpace,
       );
     }
-    if (hasCustomAgentEffect(card)) {
-      const customEffects = imperiumCardsGameAdjustments.find((x) => x.id === card.name.en);
-      if (customEffects?.aiAgentEvaluation) {
-        evaluationValue += customEffects.aiAgentEvaluation(player, gameState);
-      } else {
-        let evaluationEstimation = 0.5;
-        if (card.structuredAgentEffects) {
-          evaluationEstimation = 0.33;
-        }
-        evaluationValue += 1 + evaluationEstimation * (card.persuasionCosts ?? 0);
-      }
-    }
+    evaluationValue += this.getCustomAgentEffectEvaluation(card, player, gameState);
 
     if (card.structuredRevealEffects) {
       const revealEffects = card.structuredRevealEffects;
@@ -250,18 +239,7 @@ export class AICardsService {
         }
       }
     }
-    if (hasCustomRevealEffect(card)) {
-      const customEffects = imperiumCardsGameAdjustments.find((x) => x.id === card.name.en);
-      if (customEffects?.aiRevealEvaluation) {
-        evaluationValue += customEffects.aiRevealEvaluation(player, gameState);
-      } else {
-        let evaluationEstimation = 0.5;
-        if (card.structuredRevealEffects) {
-          evaluationEstimation = 0.33;
-        }
-        evaluationValue += 1 + evaluationEstimation * (card.persuasionCosts ?? 0);
-      }
-    }
+    evaluationValue -= this.getCustomRevealEffectEvaluation(card, player, gameState);
 
     return evaluationValue;
   }
@@ -301,18 +279,7 @@ export class AICardsService {
         gameState,
       );
     }
-    if (hasCustomAgentEffect(card)) {
-      const customEffects = imperiumCardsGameAdjustments.find((x) => x.id === card.name.en);
-      if (customEffects?.aiAgentEvaluation) {
-        evaluationValue += customEffects.aiAgentEvaluation(player, gameState);
-      } else {
-        let evaluationEstimation = 0.5;
-        if (card.structuredAgentEffects) {
-          evaluationEstimation = 0.33;
-        }
-        evaluationValue += 1 + evaluationEstimation * (card.persuasionCosts ?? 0);
-      }
-    }
+    evaluationValue += this.getCustomAgentEffectEvaluation(card, player, gameState);
 
     if (card.structuredRevealEffects) {
       evaluationValue += this.effectEvaluationService.getStructuredEffectsEvaluation(
@@ -322,18 +289,7 @@ export class AICardsService {
         'reveal',
       );
     }
-    if (hasCustomRevealEffect(card)) {
-      const customEffects = imperiumCardsGameAdjustments.find((x) => x.id === card.name.en);
-      if (customEffects?.aiRevealEvaluation) {
-        evaluationValue += customEffects.aiRevealEvaluation(player, gameState);
-      } else {
-        let evaluationEstimation = 0.5;
-        if (card.structuredRevealEffects) {
-          evaluationEstimation = 0.33;
-        }
-        evaluationValue += 1 + evaluationEstimation * (card.persuasionCosts ?? 0);
-      }
-    }
+    evaluationValue += this.getCustomRevealEffectEvaluation(card, player, gameState);
 
     return evaluationValue;
   }
@@ -365,18 +321,7 @@ export class AICardsService {
         gameState,
       );
     }
-    if (hasCustomAgentEffect(card)) {
-      const customEffects = imperiumCardsGameAdjustments.find((x) => x.id === card.name.en);
-      if (customEffects?.aiAgentEvaluation) {
-        evaluationValue += customEffects.aiAgentEvaluation(player, gameState);
-      } else {
-        let evaluationEstimation = 0.5;
-        if (card.structuredAgentEffects) {
-          evaluationEstimation = 0.33;
-        }
-        evaluationValue += 1 + evaluationEstimation * (card.persuasionCosts ?? 0);
-      }
-    }
+    evaluationValue -= this.getCustomAgentEffectEvaluation(card, player, gameState);
 
     if (card.structuredRevealEffects) {
       evaluationValue -= this.effectEvaluationService.getStructuredEffectsEvaluation(
@@ -386,18 +331,7 @@ export class AICardsService {
         'reveal',
       );
     }
-    if (hasCustomRevealEffect(card)) {
-      const customEffects = imperiumCardsGameAdjustments.find((x) => x.id === card.name.en);
-      if (customEffects?.aiRevealEvaluation) {
-        evaluationValue += customEffects.aiRevealEvaluation(player, gameState);
-      } else {
-        let evaluationEstimation = 0.5;
-        if (card.structuredRevealEffects) {
-          evaluationEstimation = 0.33;
-        }
-        evaluationValue += 1 + evaluationEstimation * (card.persuasionCosts ?? 0);
-      }
-    }
+    evaluationValue -= this.getCustomRevealEffectEvaluation(card, player, gameState);
 
     return evaluationValue;
   }
@@ -419,4 +353,32 @@ export class AICardsService {
 
     return evaluationValue;
   }
+
+  private getCustomAgentEffectEvaluation(card: ImperiumDeckCard, player: Player, gameState: GameState) {
+    if (!hasCustomAgentEffect(card)) {
+      return 0;
+    }
+    const customEffects = imperiumCardsGameAdjustments.find((x) => x.id === card.name.en);
+    if (customEffects?.aiAgentEvaluation) {
+      return customEffects.aiAgentEvaluation(player, gameState);
+    }
+    return getCustomEffectEstimation(card, !!card.structuredAgentEffects);
+  }
+
+  private getCustomRevealEffectEvaluation(card: ImperiumDeckCard, player: Player, gameState: GameState) {
+    if (!hasCustomRevealEffect(card)) {
+      return 0;
+    }
+    const customEffects = imperiumCardsGameAdjustments.find((x) => x.id === card.name.en);
+    if (customEffects?.aiRevealEvaluation) {
+      return customEffects.aiRevealEvaluation(player, gameState);
+    }
+    return getCustomEffectEstimation(card, !!card.structuredRevealEffects);
+  }
+}
+
+// Cards with additional structured effects put less of their costs into the custom effect.
+function getCustomEffectEstimation(card: ImperiumDeckCard, hasStructuredEffects: boolean) {
+  const persuasionCostsShare = hasStructuredEffects ? 0.33 : 0.5;
+  return 1 + persuasionCostsShare * (card.persuasionCosts ?? 0);
 }

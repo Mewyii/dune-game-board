@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject } from '@
 
 import { Subscription, combineLatest } from 'rxjs';
 import { isStructuredConversionEffect } from 'src/app/helpers/rewards';
+import { getDeployableUnitsOfTypeAmount } from 'src/app/helpers/turn-infos';
 import { EffectsService } from 'src/app/services/game-effects.service';
 import { GameManager } from 'src/app/services/game-manager.service';
 import { PlayerActionLog } from 'src/app/services/log.service';
@@ -78,8 +79,8 @@ export class PlayerRewardChoicesComponent implements OnInit, OnDestroy {
       const playerTurnInfos = this.turnInfoService.getPlayerTurnInfos(this.activePlayerId);
       if (playerTurnInfos) {
         this.deployableUnits = playerTurnInfos.deployableUnits - playerTurnInfos.deployedUnits;
-        this.deployableTroops = playerTurnInfos.deployableTroops - playerTurnInfos.deployedTroops;
-        this.deployableDreadnoughts = playerTurnInfos.deployableDreadnoughts - playerTurnInfos.deployedDreadnoughts;
+        this.deployableTroops = getDeployableUnitsOfTypeAmount(playerTurnInfos, 'troop');
+        this.deployableDreadnoughts = getDeployableUnitsOfTypeAmount(playerTurnInfos, 'dreadnought');
       } else {
         this.deployableUnits = 0;
         this.deployableTroops = 0;

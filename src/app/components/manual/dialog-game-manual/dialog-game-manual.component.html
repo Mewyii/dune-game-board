@@ -6,7 +6,7 @@
         <br />
         <div
           [innerHTML]="
-            '{resource:tech}: Get one technology. Whenever you gain technology, you can buy any amount of tech tiles this turn.'
+            '{resource:tech}: You gain access to the tech tiles row and can buy any amount of tech tiles until the end of your turn.'
               | duneSymbols: '24px'
           "
         ></div>
@@ -32,13 +32,14 @@
         <br />
         <div
           [innerHTML]="
-            '{resource:leader-health}: Can be used to heal your leader at the very end of a round.' | duneSymbols: '24px'
+            '{resource:leader-health}: You get one health. Health be used to heal your leader during (costs 2) or at the very end (costs 1) of a round.'
+              | duneSymbols: '24px'
           "
         ></div>
         <br />
         <div
           [innerHTML]="
-            '{resource:leader-wound}: Flip your leader. His abilites can not be used until he is healed.'
+            '{resource:leader-wound}: Wound your leader (flip your leader-card). His abilites can not be used until he is healed.'
               | duneSymbols: '24px'
           "
         ></div>
@@ -49,7 +50,14 @@
         <br />
         <div
           [innerHTML]="
-            '{resource:location-control-choice}: You gain control of a location that has one of your agents on it.'
+            '{resource:location-control-choice}: You gain control of a location that has one of your agents on it. If it is already controlled by another player, you have to pay the garrison costs.'
+              | duneSymbols: '24px'
+          "
+        ></div>
+        <br />
+        <div
+          [innerHTML]="
+            '{resource:shield-choice}: Shield an unshielded location you control. A shielded location has a garrison strength of 3 instead of 1.'
               | duneSymbols: '24px'
           "
         ></div>
@@ -78,7 +86,8 @@
         <br />
         <div>
           <b>Dreadnoughts</b> now have 5 combat strength. <br />They always need to rest one round after they were put into a
-          conflict. <br />When a conflict is won, for each involved dreadnought the player receives
+          conflict. <br />When a conflict is won, for each involved dreadnought the player can trash it to shield a location
+          under his control and get one victory point.
           <span [innerHTML]="'{resource:location-control}' | duneSymbols: '24px'"></span>.
         </div>
         <br />

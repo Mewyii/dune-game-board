@@ -171,6 +171,18 @@ export class SettingsService {
     return cloneDeep(this.settingsSubject.value.gameContent.shieldedLocationDefendingTroops ?? 0);
   }
 
+  getLocationControlVictoryPoints() {
+    return this.settingsSubject.value.gameContent.locationControlVictoryPoints ?? 1;
+  }
+
+  getImperialFiefLocationIds() {
+    return cloneDeep(this.settingsSubject.value.gameContent.imperialFiefLocationIds ?? []);
+  }
+
+  getImperialFiefBonusVictoryPoints() {
+    return this.settingsSubject.value.gameContent.imperialFiefBonusVictoryPoints ?? 0;
+  }
+
   getCombatMaxDeployableUnits() {
     return cloneDeep(this.settingsSubject.value.gameContent.combatMaxDeployableUnits);
   }

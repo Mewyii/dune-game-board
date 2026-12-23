@@ -4,8 +4,9 @@ import {
   getConflictLocationPickValue,
   getEnemyCombatStrengthPotentialAgainstPlayer,
   getOwnLocationsProtectionValue,
-  getPlayerCombatStrengthPotential,
   getPlayerCombatStrengthPotentialAgainstEnemy,
+  hasConflictRewardForPlace,
+  isCombatWinLikely,
 } from 'src/app/helpers/ai';
 import {
   getPlayerCombatStrength,
@@ -202,8 +203,6 @@ export class AIConflictService {
 
 const EARLY_ROUND_MAX_PLACED_AGENTS_PER_ENEMY = 1;
 const COMBAT_STATEMENT_MIN_STRENGTH_RATIO_TO_STRONGEST_ENEMY = 0.8;
-// Enemies rarely commit everything they could, so only a share of their potential is expected to reach the combat.
-const EXPECTED_ENEMY_POTENTIAL_SHARE = 0.75;
 const SECOND_PLACE_INDEX = 1;
 const THIRD_PLACE_INDEX = 2;
 const THIRD_PLACE_MAX_TROOPS = 1;
@@ -275,47 +274,6 @@ function getStrengthNeededForCombatPlace(
   // Ties drop to the lower place, so the enemy currently holding the place has to be exceeded.
   const enemyStrengthHoldingPlace = enemyCombatStrengthsDescending[placeIndex] ?? 0;
   return Math.max(0, enemyStrengthHoldingPlace + 1 - playerCombatStrength);
-}
-
-function hasConflictRewardForPlace(placeIndex: number, gameState: GameState) {
-  const placeRewards = gameState.conflict?.rewards[placeIndex];
-  return !!placeRewards && placeRewards.length > 0;
-}
-
-function isCombatWinLikely(
-  playerCombatUnits: PlayerCombatUnits,
-  addedTroops: number,
-  addedDreadnoughts: number,
-  gameState: GameState,
-) {
-  const projectedCombatUnits: PlayerCombatUnits = {
-    ...playerCombatUnits,
-    troopsInCombat: playerCombatUnits.troopsInCombat + addedTroops,
-    troopsInGarrison: playerCombatUnits.troopsInGarrison - addedTroops,
-    shipsInCombat: playerCombatUnits.shipsInCombat + addedDreadnoughts,
-    shipsInGarrison: playerCombatUnits.shipsInGarrison - addedDreadnoughts,
-  };
-  const projectedCombatStrength = getPlayerCombatStrength(projectedCombatUnits, gameState);
-
-  return gameState.enemyCombatUnits.every(
-    (enemy) => projectedCombatStrength > getExpectedEnemyFinalCombatStrength(enemy, gameState),
-  );
-}
-
-function getExpectedEnemyFinalCombatStrength(enemyCombatUnits: PlayerCombatUnits, gameState: GameState) {
-  const enemyAgentsAvailable = gameState.enemyAgentsAvailable.filter((x) => x.playerId === enemyCombatUnits.playerId).length;
-  const enemyIntrigueCount =
-    gameState.enemyIntrigueCounts.find((x) => x.playerId === enemyCombatUnits.playerId)?.intrigueCount ?? 0;
-  const enemyCombatStrengthPotential = getPlayerCombatStrengthPotential(
-    enemyCombatUnits,
-    enemyAgentsAvailable,
-    enemyIntrigueCount,
-    gameState,
-  );
-
-  return (
-    getPlayerCombatStrength(enemyCombatUnits, gameState) + EXPECTED_ENEMY_POTENTIAL_SHARE * enemyCombatStrengthPotential
-  );
 }
 
 function getPlayerTotalCombatStrength(combatUnits: PlayerCombatUnits, gameState: GameState) {

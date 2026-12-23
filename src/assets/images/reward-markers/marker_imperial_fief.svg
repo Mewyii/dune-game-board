@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="90" height="101" viewBox="0 0 90 101">
+  <defs>
+    <linearGradient id="fief-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff0b3" />
+      <stop offset="0.35" stop-color="#e8c25e" />
+      <stop offset="0.7" stop-color="#b8862b" />
+      <stop offset="1" stop-color="#f2d27c" />
+    </linearGradient>
+    <linearGradient id="fief-cloth" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7a1418" />
+      <stop offset="1" stop-color="#2e0507" />
+    </linearGradient>
+    <radialGradient id="fief-glow" cx="0.5" cy="0.38" r="0.5">
+      <stop offset="0" stop-color="#b3262c" stop-opacity="0.75" />
+      <stop offset="1" stop-color="#b3262c" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <path d="M4 2 H86 V97 L45 78 L4 97 Z" fill="url(#fief-cloth)" stroke="url(#fief-gold)" stroke-width="4" stroke-linejoin="round" />
+  <path d="M11 9 H79 V86 L45 70 L11 86 Z" fill="url(#fief-glow)" stroke="#e8c25e" stroke-opacity="0.55" stroke-width="1" stroke-linejoin="round" />
+
+  <g fill="url(#fief-gold)" stroke="#5c3b0c" stroke-width="0.8" stroke-linejoin="round">
+    <path d="M24 50 L20 26 L32 37 L45 19 L58 37 L70 26 L66 50 Z" />
+    <rect x="23" y="51.5" width="44" height="6" rx="1.5" />
+    <circle cx="20" cy="24" r="3" />
+    <circle cx="45" cy="17" r="3.4" />
+    <circle cx="70" cy="24" r="3" />
+  </g>
+  <g fill="#7a1418" stroke="#5c3b0c" stroke-width="0.5">
+    <circle cx="45" cy="42" r="3.2" />
+    <circle cx="33" cy="45" r="2.2" />
+    <circle cx="57" cy="45" r="2.2" />
+  </g>
+
+  <g fill="none" stroke="url(#fief-gold)" stroke-width="2" stroke-linecap="round">
+    <path d="M27 64 Q35 70 45 67 Q55 70 63 64" />
+  </g>
+  <g fill="url(#fief-gold)">
+    <ellipse cx="29" cy="62.5" rx="3" ry="1.4" transform="rotate(-35 29 62.5)" />
+    <ellipse cx="35" cy="66.5" rx="3" ry="1.4" transform="rotate(-20 35 66.5)" />
+    <ellipse cx="61" cy="62.5" rx="3" ry="1.4" transform="rotate(35 61 62.5)" />
+    <ellipse cx="55" cy="66.5" rx="3" ry="1.4" transform="rotate(20 55 66.5)" />
+  </g>
+</svg>

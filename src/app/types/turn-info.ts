@@ -1,5 +1,6 @@
 import { ImperiumDeckCard, ImperiumDeckPlot } from '../services/cards.service';
 import { GameElement } from '../services/game-manager.service';
+import { CombatUnitType } from './combat-unit';
 import { StructuredChoiceEffect, StructuredConversionEffect } from './effect';
 import { ActiveFactionType } from './faction';
 import { IntrigueDeckCard } from './intrigue';
@@ -31,6 +32,10 @@ export interface TurnInfo {
   deployedDreadnoughts: number;
   retreatableTroops: number;
   retreatableDreadnoughts: number;
+  insertableOrRetreatableTroops: number;
+  insertableOrRetreatableDreadnoughts: number;
+  unitTypesDeployedThisTurn: CombatUnitType[];
+  unitTypesRetreatedThisTurn: CombatUnitType[];
   canRetreatUnits: boolean;
   factionRecruitment: ActiveFactionType[];
   cardsPlayedThisTurn: ImperiumDeckCard[];

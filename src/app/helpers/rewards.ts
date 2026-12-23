@@ -455,21 +455,28 @@ export function isEffectTimingFullfilled(
   player: Player,
   gameState: Pick<GameState, 'currentRound' | 'playerAgentsOnFields' | 'playerTurnInfos' | 'currentRoundPhase'>,
 ) {
+  const playerTurnInfos = gameState.playerTurnInfos;
+
   let timingFullfilled = false;
   if (effectTimingType === 'timing-game-start') {
-    if (gameState.currentRound == 1 && player.turnNumber === 0 && !gameState.playerTurnInfos?.agentPlacedOnFieldId) {
+    if (gameState.currentRound == 1 && player.turnNumber === 0 && !playerTurnInfos?.agentPlacedOnFieldId) {
       timingFullfilled = true;
     }
   } else if (effectTimingType === 'timing-round-start') {
-    if (gameState.currentRound > 0 && player.turnNumber === 1 && !gameState.playerTurnInfos?.agentPlacedOnFieldId) {
+    if (
+      gameState.currentRound > 0 &&
+      player.turnNumber === 1 &&
+      !playerTurnInfos?.agentPlacedOnFieldId &&
+      (!playerTurnInfos?.intriguesPlayedThisTurn || playerTurnInfos.intriguesPlayedThisTurn.length < 1)
+    ) {
       timingFullfilled = true;
     }
   } else if (effectTimingType === 'timing-turn-start') {
-    if (player.turnState === 'agent-placement' && !gameState.playerTurnInfos?.agentPlacedOnFieldId) {
+    if (player.turnState === 'agent-placement' && !playerTurnInfos?.agentPlacedOnFieldId) {
       timingFullfilled = true;
     }
   } else if (effectTimingType === 'timing-agent-placed') {
-    if (player.turnState === 'agent-placement' && gameState.playerTurnInfos?.agentPlacedOnFieldId) {
+    if (player.turnState === 'agent-placement' && playerTurnInfos?.agentPlacedOnFieldId) {
       timingFullfilled = true;
     }
   } else if (effectTimingType === 'timing-reveal-turn') {

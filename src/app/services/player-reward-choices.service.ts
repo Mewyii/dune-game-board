@@ -39,6 +39,7 @@ export const immediateEffectTypes: EffectType[] = [
   'faction-influence-up-twice-choice',
   'faction-influence-down-choice',
   'location-control-choice',
+  'imperial-fief-choice',
   'card-return-to-hand',
   'agent-lift',
   'shield-choice',

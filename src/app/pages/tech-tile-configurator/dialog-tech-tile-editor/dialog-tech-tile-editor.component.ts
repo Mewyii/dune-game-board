@@ -59,6 +59,8 @@ export class DialogTechTileEditorComponent {
 
   constructor() {
     this.techTile = cloneDeep(this.data.techTile);
+    this.techTile.effects = this.techTile.effects ?? [];
+    this.techTile.buyEffects = this.techTile.buyEffects ?? [];
     this.editMode = this.techTile.name.en !== '';
   }
 

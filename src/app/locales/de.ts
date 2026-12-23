@@ -73,6 +73,8 @@ export const deLocale: Locale = {
   commonEffectFactionInfluenceDecrease: 'Einfluss verringern',
   commonEffectConflictChoice: 'Schlacht auswählen',
   commonEffectLocationChoice: 'Ort auswählen',
+  commonEffectImperialFiefChoice: 'Hauptstadt des imperialen Lehens auswählen',
+  locationImperialFiefTooltip: 'Haupstadt des imperialen Lehens',
   commonEffectLocationOrBoardSpaceChoice: 'Ort oder Feld auswählen',
   commonEffectCombatUnitChoice: 'Einheiten auswählen',
   commonEffectBoardSpaceBlock: 'Lege {resource:troop} auf {0} Feld deiner Wahl. Es ist für diese Runde blockiert.',

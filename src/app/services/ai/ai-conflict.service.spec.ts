@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { getCombatUnitsToRetreat } from 'src/app/helpers/ai';
 import { GameState, SwordsWithCards } from 'src/app/types/ai';
 import { Player } from 'src/app/types/player';
 import { PlayerCombatUnits } from '../combat-manager.service';
@@ -293,6 +294,112 @@ describe('AIConflictService', () => {
   });
 });
 
+describe('getCombatUnitsToRetreat', () => {
+  const thirdEnemyPlayerId = 4;
+  const conflictWithoutThirdPlaceReward = {
+    ...spiceFieldsConflict,
+    rewards: spiceFieldsConflict.rewards.slice(0, 2),
+  };
+  const strongestEnemyCombatUnits = createCombatUnits(enemyPlayerId, { troopsInCombat: 6 });
+
+  it('retreats all units when no rewarded place is in reach', () => {
+    const aiCombatUnits = createCombatUnits(aiPlayerId, { troopsInCombat: 1, shipsInCombat: 1 });
+    const enemyCombatUnits = createCombatUnits(enemyPlayerId, { troopsInCombat: 4 });
+    const secondEnemyCombatUnits = createCombatUnits(secondEnemyPlayerId, { troopsInCombat: 3 });
+    const gameState = createGameState(aiCombatUnits, enemyCombatUnits, {
+      otherEnemiesCombatUnits: [secondEnemyCombatUnits],
+      conflict: conflictWithoutThirdPlaceReward,
+      playerAgentsAvailable: 0,
+    });
+
+    const unitsToRetreat = getCombatUnitsToRetreat(aiCombatUnits, 2, 1, gameState);
+
+    expect(unitsToRetreat).toEqual({ troops: 1, dreadnoughts: 1 });
+  });
+
+  it('keeps the units when the own combat intrigues reach a rewarded place', () => {
+    const aiCombatUnits = createCombatUnits(aiPlayerId, { troopsInCombat: 1, shipsInCombat: 1 });
+    const enemyCombatUnits = createCombatUnits(enemyPlayerId, { troopsInCombat: 4 });
+    const secondEnemyCombatUnits = createCombatUnits(secondEnemyPlayerId, { troopsInCombat: 3 });
+    const gameState = createGameState(aiCombatUnits, enemyCombatUnits, {
+      otherEnemiesCombatUnits: [secondEnemyCombatUnits],
+      conflict: conflictWithoutThirdPlaceReward,
+      playerAgentsAvailable: 0,
+      playerCombatIntrigueCount: 2,
+    });
+
+    const unitsToRetreat = getCombatUnitsToRetreat(aiCombatUnits, 2, 1, gameState);
+
+    expect(unitsToRetreat).toEqual({ troops: 0, dreadnoughts: 0 });
+  });
+
+  it('keeps a single troop for the third place and retreats the others', () => {
+    const aiCombatUnits = createCombatUnits(aiPlayerId, { troopsInCombat: 4 });
+    const secondEnemyCombatUnits = createCombatUnits(secondEnemyPlayerId, { troopsInCombat: 5 });
+    const gameState = createGameState(aiCombatUnits, strongestEnemyCombatUnits, {
+      otherEnemiesCombatUnits: [secondEnemyCombatUnits],
+      playerAgentsAvailable: 0,
+    });
+
+    const unitsToRetreat = getCombatUnitsToRetreat(aiCombatUnits, 4, 0, gameState);
+
+    expect(unitsToRetreat).toEqual({ troops: 3, dreadnoughts: 0 });
+  });
+
+  it('retreats all units when holding the third place needs many of them', () => {
+    const aiCombatUnits = createCombatUnits(aiPlayerId, { troopsInCombat: 4 });
+    const secondEnemyCombatUnits = createCombatUnits(secondEnemyPlayerId, { troopsInCombat: 5 });
+    const thirdEnemyCombatUnits = createCombatUnits(thirdEnemyPlayerId, { troopsInCombat: 3 });
+    const gameState = createGameState(aiCombatUnits, strongestEnemyCombatUnits, {
+      otherEnemiesCombatUnits: [secondEnemyCombatUnits, thirdEnemyCombatUnits],
+      playerAgentsAvailable: 0,
+    });
+
+    const unitsToRetreat = getCombatUnitsToRetreat(aiCombatUnits, 4, 0, gameState);
+
+    expect(unitsToRetreat).toEqual({ troops: 4, dreadnoughts: 0 });
+  });
+
+  it('retreats dreadnoughts that are not needed for the second place', () => {
+    const aiCombatUnits = createCombatUnits(aiPlayerId, { troopsInCombat: 3, shipsInCombat: 1 });
+    const secondEnemyCombatUnits = createCombatUnits(secondEnemyPlayerId, { troopsInCombat: 1 });
+    const gameState = createGameState(aiCombatUnits, strongestEnemyCombatUnits, {
+      otherEnemiesCombatUnits: [secondEnemyCombatUnits],
+      playerAgentsAvailable: 0,
+    });
+
+    const unitsToRetreat = getCombatUnitsToRetreat(aiCombatUnits, 3, 1, gameState);
+
+    expect(unitsToRetreat).toEqual({ troops: 0, dreadnoughts: 1 });
+  });
+
+  it('keeps dreadnoughts in a won combat that can be trashed for victory points', () => {
+    const aiCombatUnits = createCombatUnits(aiPlayerId, { troopsInCombat: 3, shipsInCombat: 1 });
+    const enemyCombatUnits = createCombatUnits(enemyPlayerId, { troopsInCombat: 1 });
+    const gameState = createGameState(aiCombatUnits, enemyCombatUnits, {
+      playerLocations: [ownedArrakeen],
+      playerAgentsAvailable: 0,
+    });
+
+    const unitsToRetreat = getCombatUnitsToRetreat(aiCombatUnits, 0, 1, gameState);
+
+    expect(unitsToRetreat).toEqual({ troops: 0, dreadnoughts: 0 });
+  });
+
+  it('retreats dreadnoughts in a won combat that neither decide the win nor can be trashed', () => {
+    const aiCombatUnits = createCombatUnits(aiPlayerId, { troopsInCombat: 3, shipsInCombat: 1 });
+    const enemyCombatUnits = createCombatUnits(enemyPlayerId, { troopsInCombat: 1 });
+    const gameState = createGameState(aiCombatUnits, enemyCombatUnits, {
+      playerLocations: [shieldedArrakeen, shieldedGreatFlat],
+      playerAgentsAvailable: 0,
+    });
+
+    const unitsToRetreat = getCombatUnitsToRetreat(aiCombatUnits, 0, 1, gameState);
+
+    expect(unitsToRetreat).toEqual({ troops: 0, dreadnoughts: 1 });
+  });
+});
+
 function createCombatUnits(playerId: number, units: Partial<PlayerCombatUnits>): PlayerCombatUnits {
   return {
     playerId,
@@ -320,6 +427,7 @@ function createGameState(
     conflict?: typeof spiceFieldsConflict;
     playerAgentsOnFields?: PlayerAgentOnField[];
     enemyLocations?: OwnedLocation[];
+    playerCombatIntrigueCount?: number;
   },
 ): GameState {
   const estimatedEnemySwords = options.aiEstimatedEnemySwordsOnCards ?? { handCards: 0, cards: 0, techTiles: 0 };
@@ -331,11 +439,15 @@ function createGameState(
       combatMaxDeployableUnits: 4,
       ownedLocationDefendingTroops: 1,
       shieldedLocationDefendingTroops: 3,
+      locationControlVictoryPoints: 1,
+      imperialFiefBonusVictoryPoints: 1,
     },
     currentRound: 1,
     playerCombatUnits: aiCombatUnits,
     playerAgentsAvailable: options.playerAgentsAvailable ?? 1,
     playerIntrigueCount: 0,
+    playerCombatIntrigueCount: options.playerCombatIntrigueCount ?? 0,
+    isFinale: false,
     playerHandCardsRewards: { sword: options.playerHandCardsSwords ?? 0 },
     playerCardsRewards: { sword: 0 },
     playerTechTilesRewards: { sword: 0 },

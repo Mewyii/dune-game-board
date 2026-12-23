@@ -10,6 +10,7 @@ import {
 import { getRandomElementFromArray } from '../helpers/common';
 import { getFactionScoreTypeFromCost, getFactionScoreTypeFromReward } from '../helpers/faction-score';
 import { getFactionInfluenceModifier } from '../helpers/game-modifiers';
+import { getRetreatableUnitsOfTypeAmount } from '../helpers/turn-infos';
 import { isResourceType } from '../helpers/resources';
 import {
   getMultipliedRewardEffects,
@@ -26,6 +27,7 @@ import {
 } from '../helpers/rewards';
 
 import { GameState } from 'src/app/types/ai';
+import { CombatUnitType } from 'src/app/types/combat-unit';
 import { Player } from 'src/app/types/player';
 import { AudioManager } from './audio-manager.service';
 import { BoardSpacesService } from './board-spaces.service';
@@ -357,13 +359,14 @@ export class EffectsService {
     } else if (rewardType === 'location-control') {
       const currentConflict = this.conflictsService.currentConflict;
       if (currentConflict && currentConflict.boardSpaceId) {
+        const locationVictoryPoints = this.locationsService.getLocationControlVictoryPoints(currentConflict.boardSpaceId);
         const playerLocation = this.locationsService.ownedLocations.find(
           (x) => x.locationId === currentConflict.boardSpaceId,
         );
         if (!playerLocation) {
           this.audioManager.playSound('location-control');
           this.locationsService.setLocationOwner(currentConflict.boardSpaceId, playerId);
-          this.addRewardToPlayer(playerId, { type: 'victory-point' }, { source: 'Location' });
+          this.addRewardToPlayer(playerId, { type: 'victory-point', amount: locationVictoryPoints }, { source: 'Location' });
           this.loggingService.logPlayerGainedLocationControl(
             playerId,
             this.roundService.currentRound,
@@ -371,9 +374,13 @@ export class EffectsService {
           );
         } else if (playerLocation.playerId !== playerId) {
           this.audioManager.playSound('location-control');
-          this.payCostForPlayer(playerLocation.playerId, { type: 'victory-point' }, { source: 'Location-Loss' });
+          this.payCostForPlayer(
+            playerLocation.playerId,
+            { type: 'victory-point', amount: locationVictoryPoints },
+            { source: 'Location-Loss' },
+          );
           this.locationsService.setLocationOwner(currentConflict.boardSpaceId, playerId);
-          this.addRewardToPlayer(playerId, { type: 'victory-point' }, { source: 'Location' });
+          this.addRewardToPlayer(playerId, { type: 'victory-point', amount: locationVictoryPoints }, { source: 'Location' });
           this.loggingService.logPlayerGainedLocationControl(
             playerId,
             this.roundService.currentRound,
@@ -384,6 +391,11 @@ export class EffectsService {
     } else if (rewardType === 'location-control-choice') {
       this.addPlayerRewardChoiceIfResolvable(playerId, {
         type: 'location-control-choice',
+        amount: rewardAmount,
+      });
+    } else if (rewardType === 'imperial-fief-choice') {
+      this.addPlayerRewardChoiceIfResolvable(playerId, {
+        type: 'imperial-fief-choice',
         amount: rewardAmount,
       });
     } else if (rewardType === 'shield-choice') {
@@ -446,13 +458,13 @@ export class EffectsService {
     } else if (rewardType === 'troop-insert') {
       this.turnInfoService.updatePlayerTurnInfo(playerId, { deployableTroops: rewardAmount });
     } else if (rewardType === 'troop-insert-or-retreat') {
-      this.turnInfoService.updatePlayerTurnInfo(playerId, { deployableTroops: rewardAmount });
+      this.turnInfoService.updatePlayerTurnInfo(playerId, { insertableOrRetreatableTroops: rewardAmount });
     } else if (rewardType === 'troop-retreat') {
       this.turnInfoService.updatePlayerTurnInfo(playerId, { retreatableTroops: rewardAmount });
     } else if (rewardType === 'dreadnought-insert') {
       this.turnInfoService.updatePlayerTurnInfo(playerId, { deployableDreadnoughts: rewardAmount });
     } else if (rewardType === 'dreadnought-insert-or-retreat') {
-      this.turnInfoService.updatePlayerTurnInfo(playerId, { deployableDreadnoughts: rewardAmount });
+      this.turnInfoService.updatePlayerTurnInfo(playerId, { insertableOrRetreatableDreadnoughts: rewardAmount });
     } else if (rewardType === 'dreadnought-retreat') {
       this.turnInfoService.updatePlayerTurnInfo(playerId, { retreatableDreadnoughts: rewardAmount });
     } else if (rewardType === 'dreadnought-trash') {
@@ -607,70 +619,91 @@ export class EffectsService {
     }
   }
 
-  addUnitsToCombatIfPossible(playerId: number, unitType: 'troop' | 'dreadnought', amount: number) {
+  // Units are taken from type specific rewards first, then from insert-or-retreat rewards, then from any unit rewards.
+  addUnitsToCombatIfPossible(playerId: number, unitType: CombatUnitType, amount: number) {
     const playerTurnInfos = this.turnInfoService.getPlayerTurnInfos(playerId);
-    if (!playerTurnInfos) {
+    if (!playerTurnInfos || playerTurnInfos.unitTypesRetreatedThisTurn.includes(unitType)) {
       return 0;
     }
 
-    let deployedAmount = 0;
+    const isTroop = unitType === 'troop';
+    const deployableFromTypeRewards = isTroop
+      ? playerTurnInfos.deployableTroops - playerTurnInfos.deployedTroops
+      : playerTurnInfos.deployableDreadnoughts - playerTurnInfos.deployedDreadnoughts;
+    const insertableOrRetreatableUnits = isTroop
+      ? playerTurnInfos.insertableOrRetreatableTroops
+      : playerTurnInfos.insertableOrRetreatableDreadnoughts;
+    const deployableFromUnitRewards = playerTurnInfos.deployableUnits - playerTurnInfos.deployedUnits;
 
-    if (unitType === 'troop') {
-      const deployableTroops = playerTurnInfos.deployableTroops - playerTurnInfos.deployedTroops;
-      const troopsToDeploy = deployableTroops >= amount ? amount : deployableTroops;
-
-      if (troopsToDeploy > 0) {
-        this.combatManager.addPlayerTroopsToCombat(playerId, troopsToDeploy);
-        this.turnInfoService.updatePlayerTurnInfo(playerId, { deployedTroops: troopsToDeploy });
-        deployedAmount += troopsToDeploy;
-      }
-    } else if (unitType === 'dreadnought') {
-      const deployableDreadnoughts = playerTurnInfos.deployableDreadnoughts - playerTurnInfos.deployedDreadnoughts;
-      const dreadnoughtsToDeploy = deployableDreadnoughts >= amount ? amount : deployableDreadnoughts;
-
-      if (dreadnoughtsToDeploy > 0) {
-        this.combatManager.addPlayerShipsToCombat(playerId, dreadnoughtsToDeploy);
-        this.turnInfoService.updatePlayerTurnInfo(playerId, { deployedDreadnoughts: dreadnoughtsToDeploy });
-        deployedAmount += dreadnoughtsToDeploy;
-      }
-    }
-    if (deployedAmount < amount) {
-      const deployableUnits = playerTurnInfos.deployableUnits - playerTurnInfos.deployedUnits;
-      const unitsToDeploy = deployableUnits >= amount ? amount : deployableUnits;
-
-      if (unitsToDeploy > 0) {
-        if (unitType === 'troop') {
-          this.combatManager.addPlayerTroopsToCombat(playerId, unitsToDeploy);
-        } else {
-          this.combatManager.addPlayerShipsToCombat(playerId, unitsToDeploy);
-        }
-        this.turnInfoService.updatePlayerTurnInfo(playerId, { deployedUnits: unitsToDeploy });
-        deployedAmount += unitsToDeploy;
-      }
+    const unitsFromTypeRewards = Math.max(0, Math.min(amount, deployableFromTypeRewards));
+    const unitsFromInsertOrRetreat = Math.max(0, Math.min(amount - unitsFromTypeRewards, insertableOrRetreatableUnits));
+    const unitsFromUnitRewards = Math.max(
+      0,
+      Math.min(amount - unitsFromTypeRewards - unitsFromInsertOrRetreat, deployableFromUnitRewards),
+    );
+    const unitsToDeploy = unitsFromTypeRewards + unitsFromInsertOrRetreat + unitsFromUnitRewards;
+    if (unitsToDeploy < 1) {
+      return 0;
     }
 
-    return deployedAmount;
+    if (isTroop) {
+      this.combatManager.addPlayerTroopsToCombat(playerId, unitsToDeploy);
+    } else {
+      this.combatManager.addPlayerShipsToCombat(playerId, unitsToDeploy);
+    }
+
+    this.turnInfoService.updatePlayerTurnInfo(playerId, {
+      ...(isTroop
+        ? { deployedTroops: unitsFromTypeRewards, insertableOrRetreatableTroops: -unitsFromInsertOrRetreat }
+        : { deployedDreadnoughts: unitsFromTypeRewards, insertableOrRetreatableDreadnoughts: -unitsFromInsertOrRetreat }),
+      deployedUnits: unitsFromUnitRewards,
+      unitTypesDeployedThisTurn: [unitType],
+    });
+    return unitsToDeploy;
   }
 
-  retreatUnitsIfPossible(playerId: number, unitType: 'troop' | 'dreadnought', amount: number) {
+  // Units can be retreated freely if allowed manually, otherwise only as many as granted by rewards this turn.
+  // Retreat rewards are used before insert-or-retreat rewards.
+  retreatUnitsIfPossible(playerId: number, unitType: CombatUnitType, amount: number) {
     const playerTurnInfos = this.turnInfoService.getPlayerTurnInfos(playerId);
-    if (!playerTurnInfos) {
-      return;
+    const combatUnits = this.combatManager.getPlayerCombatUnits(playerId);
+    if (!playerTurnInfos || !combatUnits) {
+      return 0;
     }
 
-    const canRetreatUnits = playerTurnInfos.canRetreatUnits;
-    if (!canRetreatUnits) {
-      return;
+    const isTroop = unitType === 'troop';
+    const unitsInCombat = isTroop ? combatUnits.troopsInCombat : combatUnits.shipsInCombat;
+    const retreatLimit = playerTurnInfos.canRetreatUnits
+      ? unitsInCombat
+      : getRetreatableUnitsOfTypeAmount(playerTurnInfos, unitType);
+    const unitsToRetreat = Math.min(amount, unitsInCombat, retreatLimit);
+    if (unitsToRetreat < 1) {
+      return 0;
     }
 
-    let retreatedAmount = 0;
-
-    if (unitType === 'troop') {
-      this.combatManager.retreatPlayerTroopsFromCombat(playerId, amount);
-      retreatedAmount += amount;
-    } else if (unitType === 'dreadnought') {
-      this.combatManager.retreatPlayerShipsFromCombat(playerId, amount);
-      retreatedAmount += amount;
+    if (isTroop) {
+      this.combatManager.retreatPlayerTroopsFromCombat(playerId, unitsToRetreat);
+    } else {
+      this.combatManager.retreatPlayerShipsFromCombat(playerId, unitsToRetreat);
     }
+
+    if (!playerTurnInfos.canRetreatUnits) {
+      const retreatableFromRetreatRewards = isTroop
+        ? playerTurnInfos.retreatableTroops
+        : playerTurnInfos.retreatableDreadnoughts;
+      const unitsFromRetreatRewards = Math.min(unitsToRetreat, retreatableFromRetreatRewards);
+      const unitsFromInsertOrRetreat = unitsToRetreat - unitsFromRetreatRewards;
+
+      this.turnInfoService.updatePlayerTurnInfo(playerId, {
+        ...(isTroop
+          ? { retreatableTroops: -unitsFromRetreatRewards, insertableOrRetreatableTroops: -unitsFromInsertOrRetreat }
+          : {
+              retreatableDreadnoughts: -unitsFromRetreatRewards,
+              insertableOrRetreatableDreadnoughts: -unitsFromInsertOrRetreat,
+            }),
+        unitTypesRetreatedThisTurn: [unitType],
+      });
+    }
+    return unitsToRetreat;
   }
 }

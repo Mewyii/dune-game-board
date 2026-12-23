@@ -23,6 +23,7 @@ import {
   getTechTileCostModifier,
   hasFactionInfluenceModifier,
 } from '../helpers/game-modifiers';
+import { getPlayerIdsInTurnOrder } from '../helpers/imperial-fief';
 import { isResourceType } from '../helpers/resources';
 import {
   getFlattenedEffectRewardArray,
@@ -45,9 +46,14 @@ import { CardAcquiringPlacementType } from '../constants/board-settings';
 import { imperiumCardsGameAdjustments } from '../constants/imperium-cards-game-adjustments';
 import { leadersGameAdjustments } from '../constants/leaders-game-adjustments';
 import { techTilesGameAdjustments } from '../constants/tech-tiles-game-adjustments';
+import { getCombatUnitsToRetreat } from '../helpers/ai';
 import { getPlayerCombatStrength } from '../helpers/combat';
 import { delay } from '../helpers/common';
-import { playerCanEnterCombat } from '../helpers/turn-infos';
+import {
+  getDeployableUnitsOfTypeAmount,
+  getRetreatableUnitsOfTypeAmount,
+  playerCanEnterCombat,
+} from '../helpers/turn-infos';
 import { AIBoardSpacesService } from './ai/ai-board-spaces.service';
 import { AICardsService } from './ai/ai-cards.service';
 import { AIConflictService } from './ai/ai-conflict.service';
@@ -299,6 +305,7 @@ export class GameManager {
     for (const player of players) {
       this.resolveLeaderEffects(player.id, 'timing-game-start');
     }
+    this.createImperialFiefChoice(firstActivePlayerId);
 
     this.startingPlayerIdSubject.next(firstActivePlayerId);
     this.playersService.increaseTurnNumberForPlayer(firstActivePlayerId);
@@ -900,6 +907,7 @@ export class GameManager {
         takeOverFromEnemy = true;
       }
 
+      const locationVictoryPoints = this.locationsService.getLocationControlVictoryPoints(locationId);
       if (playerLocation && takeOverFromEnemy) {
         const location = this.boardSpacesService.getBoardSpace(locationId);
         const troopTakeOverCosts = playerLocation.isShielded
@@ -924,7 +932,7 @@ export class GameManager {
 
         this.effectsService.payCostForPlayer(
           playerLocation.playerId,
-          { type: 'victory-point' },
+          { type: 'victory-point', amount: locationVictoryPoints },
           { source: 'Location-Loss' },
         );
         this.loggingService.logPlayerLostLocationControl(
@@ -943,9 +951,59 @@ export class GameManager {
 
       this.audioManager.playSound('location-control');
       this.locationsService.setLocationOwner(locationId, playerId);
-      this.effectsService.addRewardToPlayer(player.id, { type: 'victory-point' }, { source: 'Location' });
+      this.effectsService.addRewardToPlayer(
+        player.id,
+        { type: 'victory-point', amount: locationVictoryPoints },
+        { source: 'Location' },
+      );
       this.loggingService.logPlayerGainedLocationControl(playerId, this.roundService.currentRound, locationId);
     }
+  }
+
+  setImperialFief(playerId: number, locationId: string) {
+    this.audioManager.playSound('location-control');
+    // A leader ability like Rabban's may already have granted the location, then only the fief bonus is added.
+    const isAlreadyLocationOwner = this.locationsService.getPlayerLocation(locationId)?.playerId === playerId;
+    this.locationsService.setImperialFiefLocation(locationId);
+
+    if (isAlreadyLocationOwner) {
+      this.effectsService.addRewardToPlayer(
+        playerId,
+        { type: 'victory-point', amount: this.settingsService.getImperialFiefBonusVictoryPoints() },
+        { source: 'Location' },
+      );
+      return;
+    }
+
+    this.locationsService.setLocationOwner(locationId, playerId);
+    this.effectsService.addRewardToPlayer(
+      playerId,
+      { type: 'victory-point', amount: this.locationsService.getLocationControlVictoryPoints(locationId) },
+      { source: 'Location' },
+    );
+    this.loggingService.logPlayerGainedLocationControl(playerId, this.roundService.currentRound, locationId);
+  }
+
+  private createImperialFiefChoice(startingPlayerId: number) {
+    const playerIds = this.playersService.getPlayers().map((x) => x.id);
+    const playerIdsInTurnOrder = getPlayerIdsInTurnOrder(playerIds, startingPlayerId);
+    const fiefHolderId = playerIdsInTurnOrder[playerIdsInTurnOrder.length - 1];
+    const fiefLocations = this.locationsService.getAvailableImperialFiefLocations(fiefHolderId);
+    if (fiefLocations.length < 1) {
+      return;
+    }
+
+    if (fiefLocations.length === 1) {
+      this.setImperialFief(fiefHolderId, fiefLocations[0].actionField.title.en);
+    } else {
+      this.effectsService.addRewardToPlayer(fiefHolderId, { type: 'imperial-fief-choice' });
+    }
+
+    for (const playerId of playerIds.filter((x) => x !== fiefHolderId)) {
+      this.effectsService.addRewardToPlayer(playerId, { type: 'intrigue' });
+    }
+
+    this.resolveRewardChoices();
   }
 
   playPlayerIntrigue(playerId: number, intrigue: IntrigueDeckCard) {
@@ -1230,6 +1288,18 @@ export class GameManager {
     return effectsResolved;
   }
 
+  private resolveLeaderCardDiscardedEffects(playerId: number, discardedCard: ImperiumDeckCard) {
+    const player = this.playersService.getPlayer(playerId);
+    const playerLeader = this.leadersService.getPlayerLeader(playerId);
+    const customCardDiscardedFunction = playerLeader?.leader.customCardDiscardedFunction;
+    if (!player || !customCardDiscardedFunction || playerLeader.isFlipped) {
+      return;
+    }
+
+    customCardDiscardedFunction(player, this.getGameState(player), this.getUsableGameCommands(), discardedCard);
+    this.resolveRewardChoices();
+  }
+
   private async resolveTechTileEffects(playerId: number, timing: EffectTimingType) {
     const player = this.playersService.getPlayer(playerId);
     if (!player) {
@@ -1335,6 +1405,12 @@ export class GameManager {
     }
   }
 
+  shieldPlayerLocation(playerId: number, locationId: string) {
+    this.audioManager.playSound('shield');
+    this.locationsService.setLocationIsShielded(locationId);
+    this.loggingService.logPlayerShieldedLocation(playerId, locationId);
+  }
+
   blockBoardSpacesForRound(playerId: number, boardSpaceIds: string[]) {
     const enemyPlayerIds = this.playersService
       .getPlayers()
@@ -1347,6 +1423,9 @@ export class GameManager {
           fieldBlock: [{ id: 'board-space-block', fieldId: boardSpaceId, currentRoundOnly: true }],
         });
       }
+    }
+    for (const boardSpaceId of boardSpaceIds) {
+      this.loggingService.logPlayerBlockedBoardSpace(playerId, boardSpaceId);
     }
   }
 
@@ -1460,7 +1539,7 @@ export class GameManager {
 
       if (choiceType === 'card-discard') {
         for (let i = 0; i < choiceAmount; i++) {
-          this.aiManager.aiDiscardHandCard(player.id);
+          this.aiDiscardHandCard(player.id);
         }
       } else if (choiceType === 'intrigue-trash') {
         for (let i = 0; i < choiceAmount; i++) {
@@ -1472,21 +1551,15 @@ export class GameManager {
           const playerAgentsOnOtherFields = this.playerAgentsService
             .getPlayerAgentsOnFields(player.id)
             .filter((x) => x.fieldId !== agentPlacedOnFieldId);
-          if (playerAgentsOnOtherFields.length > 0) {
-            const locations = playerAgentsOnOtherFields.filter(
-              (x) => this.boardSpacesService.getBoardSpace(x.fieldId)?.ownerReward,
-            );
-            const nonLocations = playerAgentsOnOtherFields.filter(
-              (x) => !this.boardSpacesService.getBoardSpace(x.fieldId)?.ownerReward,
-            );
+          const boardSpacesWithAgents = playerAgentsOnOtherFields
+            .map((x) => this.boardSpacesService.getBoardSpace(x.fieldId))
+            .filter((x) => !!x);
+          const locations = boardSpacesWithAgents.filter((x) => x.ownerReward);
+          const liftableBoardSpaces = locations.length > 0 ? locations : boardSpacesWithAgents;
 
-            if (locations.length > 0) {
-              shuffle(locations);
-              this.playerAgentsService.removePlayerAgentFromField(player.id, locations[0].fieldId);
-            } else if (nonLocations.length > 0) {
-              shuffle(nonLocations);
-              this.playerAgentsService.removePlayerAgentFromField(player.id, nonLocations[0].fieldId);
-            }
+          if (liftableBoardSpaces.length > 0) {
+            shuffle(liftableBoardSpaces);
+            this.liftPlayerAgentFromField(player.id, liftableBoardSpaces[0]);
           }
         }
       } else if (choiceType === 'location-control-choice') {
@@ -1497,13 +1570,21 @@ export class GameManager {
             this.changeLocationOwner(desiredLocation.actionField.title.en, player.id);
           }
         }
+      } else if (choiceType === 'imperial-fief-choice') {
+        const fiefLocation = this.aiBoardSpacesService.getPreferredLocationForPlayer(
+          player,
+          this.locationsService.getAvailableImperialFiefLocations(player.id),
+          this.getGameState(player),
+        );
+        if (fiefLocation) {
+          this.setImperialFief(player.id, fiefLocation.actionField.title.en);
+        }
       } else if (choiceType === 'shield-choice') {
         for (let i = 0; i < choiceAmount; i++) {
           const updatedGameState = this.getGameState(player);
           const locationId = this.aiBoardSpacesService.getLocationToShield(player, updatedGameState);
           if (locationId) {
-            this.audioManager.playSound('shield');
-            this.locationsService.setLocationIsShielded(locationId);
+            this.shieldPlayerLocation(player.id, locationId);
           }
         }
       } else if (choiceType === 'board-space-block') {
@@ -1516,8 +1597,10 @@ export class GameManager {
           }
         }
       } else if (choiceType === 'faction-influence-up-twice-choice') {
-        for (let i = 0; i < choiceAmount; i++) {
-          this.aiManager.aiIncreaseFactionInfluenceChoiceTwice(player, choiceAmount);
+        const factionTypes = this.aiManager.getFactionInfluenceIncreaseTwiceChoices(player, choiceAmount);
+        for (const factionType of factionTypes) {
+          this.increasePlayerFactionScore(player.id, factionType);
+          this.increasePlayerFactionScore(player.id, factionType);
         }
       } else if (choiceType === 'faction-influence-down-choice') {
         for (let i = 0; i < choiceAmount; i++) {
@@ -1615,6 +1698,43 @@ export class GameManager {
     this.playerRewardChoicesService.setPlayerRewardChoiceProcessing(player.id, false);
   }
 
+  // Retreating means the AI gave up on a better place, so it adds no units in the same turn.
+  aiRetreatOrAddUnitsToCombatIfPossible(player: Player) {
+    const hasRetreatedUnits = this.aiRetreatUnitsFromCombatIfPossible(player);
+    if (!hasRetreatedUnits) {
+      this.aiAddUnitsToCombatIfPossible(player);
+    }
+  }
+
+  aiRetreatUnitsFromCombatIfPossible(player: Player) {
+    const turnInfo = this.turnInfoService.getPlayerTurnInfos(player.id);
+    if (!turnInfo) {
+      return false;
+    }
+
+    const retreatableTroops = getRetreatableUnitsOfTypeAmount(turnInfo, 'troop');
+    const retreatableDreadnoughts = getRetreatableUnitsOfTypeAmount(turnInfo, 'dreadnought');
+    if (retreatableTroops < 1 && retreatableDreadnoughts < 1) {
+      return false;
+    }
+
+    const gameState = this.getGameState(player);
+    const unitsToRetreat = getCombatUnitsToRetreat(
+      gameState.playerCombatUnits,
+      retreatableTroops,
+      retreatableDreadnoughts,
+      gameState,
+    );
+
+    const retreatedTroops = this.effectsService.retreatUnitsIfPossible(player.id, 'troop', unitsToRetreat.troops);
+    const retreatedDreadnoughts = this.effectsService.retreatUnitsIfPossible(
+      player.id,
+      'dreadnought',
+      unitsToRetreat.dreadnoughts,
+    );
+    return retreatedTroops > 0 || retreatedDreadnoughts > 0;
+  }
+
   aiAddUnitsToCombatIfPossible(player: Player) {
     const turnInfo = this.turnInfoService.getPlayerTurnInfos(player.id);
     let needsToPickConflict = false;
@@ -1625,8 +1745,8 @@ export class GameManager {
         if (aiPlayer) {
           const gameState = this.getGameState(player);
           const deployableUnits = turnInfo.deployableUnits - turnInfo.deployedUnits;
-          const deployableTroops = turnInfo.deployableTroops - turnInfo.deployedTroops;
-          const deployableDreadnoughts = turnInfo.deployableDreadnoughts - turnInfo.deployedDreadnoughts;
+          const deployableTroops = getDeployableUnitsOfTypeAmount(turnInfo, 'troop');
+          const deployableDreadnoughts = getDeployableUnitsOfTypeAmount(turnInfo, 'dreadnought');
 
           const addedUnitsToCombat = this.aiManager.aiAddUnitsToCombat(
             player,
@@ -1657,7 +1777,11 @@ export class GameManager {
       if (turnInfo.canBuyTech) {
         const costModifiers = this.gameModifiersService.getPlayerGameModifier(player.id, 'techTiles');
 
-        const desiredTechTile = this.aiManager.aiGetTechTileToBuyIfPossible(player.id, costModifiers);
+        const desiredTechTile = this.aiManager.aiGetTechTileToBuyIfPossible(
+          player.id,
+          costModifiers,
+          this.techTilesService.buyableTechTiles,
+        );
         if (desiredTechTile) {
           const costModifier = getTechTileCostModifier(desiredTechTile, costModifiers);
 
@@ -1807,6 +1931,14 @@ export class GameManager {
     this.cardsService.discardPlayerHandCard(playerId, card);
 
     this.loggingService.logPlayerDiscardedCard(playerId, this.t.translateLS(card.name));
+    this.resolveLeaderCardDiscardedEffects(playerId, card);
+  }
+
+  aiDiscardHandCard(playerId: number) {
+    const discardedCard = this.aiManager.aiDiscardHandCard(playerId);
+    if (discardedCard) {
+      this.resolveLeaderCardDiscardedEffects(playerId, discardedCard);
+    }
   }
 
   trashImperiumCard(playerId: number, card: ImperiumDeckCard, source: 'hand' | 'discard-pile') {
@@ -1867,7 +1999,7 @@ export class GameManager {
     const playerCanAffordTechTile = techTile.costs + costModifier <= availablePlayerSolari;
 
     if (playerCanAffordTechTile) {
-      this.buyTechTileForPlayer(player, techTile, availablePlayerSolari, 0);
+      this.buyTechTileForPlayer(player, techTile, availablePlayerSolari, costModifier);
     } else {
       this.notificationService.showWarning(this.t.translate('buyTechTileWarningNotEnoughTech'));
     }
@@ -2001,10 +2133,16 @@ export class GameManager {
         getImperiumCardToBuy: (availablePersuasion, cards, player, gameState, imperiumRowModifiers) =>
           this.aiCardsService.getImperiumCardToBuy(availablePersuasion, cards, player, gameState, imperiumRowModifiers),
         getCardToTrash: (cards, player, gameState) => this.aiCardsService.getCardToTrash(cards, player, gameState),
-        getDesiredRewardEffects: (player, resourceOptions, gameState) =>
-          this.effectEvaluationService.getDesiredRewardEffects(player, resourceOptions, gameState),
-        getStructuredEffectUsefulnesAndCosts: (player, effect, gameState) =>
-          this.effectEvaluationService.getStructuredEffectUsefulnesAndCostsForTurnState(player, effect, gameState),
+        getDesiredRewardEffects: (player, resourceOptions, gameState, maxEffects) =>
+          this.effectEvaluationService.getDesiredRewardEffects(player, resourceOptions, gameState, maxEffects),
+        getStructuredEffectUsefulnesAndCosts: (effects, player, gameState) =>
+          this.effectEvaluationService.getStructuredEffectUsefulnesAndCostsForTurnState(effects, player, gameState),
+        getTechTileToBuy: (playerId, techTiles) =>
+          this.aiManager.aiGetTechTileToBuyIfPossible(
+            playerId,
+            this.gameModifiersService.getPlayerGameModifier(playerId, 'techTiles'),
+            techTiles,
+          ),
       },
       trashImperiumCard: (playerId, card, source) => this.trashImperiumCard(playerId, card, source),
       removeCardFromImperiumRow: (card) => this.cardsService.removeCardFromImperiumRow(card),
@@ -2025,8 +2163,8 @@ export class GameManager {
     };
   }
 
-  private buyTechTileForPlayer(player: Player, techTile: TechTileDeckCard, solariAmount: number, discount: number) {
-    const effectiveCosts = techTile.costs - discount;
+  private buyTechTileForPlayer(player: Player, techTile: TechTileDeckCard, solariAmount: number, costModifier: number) {
+    const effectiveCosts = techTile.costs + costModifier;
 
     if (effectiveCosts > solariAmount) {
       this.notificationService.showWarning(this.t.translate('playerboardWarningNotEnoughResources'));
@@ -2189,7 +2327,7 @@ export class GameManager {
 
             couldPlaceAgent = true;
             this.aiBuyTechTileIfPossible(player);
-            this.aiAddUnitsToCombatIfPossible(player);
+            this.aiRetreatOrAddUnitsToCombatIfPossible(player);
             this.turnInfoService.setPlayerTurnInfo(player.id, { aiStatus: 'done' });
           }
         }
@@ -2228,7 +2366,7 @@ export class GameManager {
         }
 
         this.aiBuyTechTileIfPossible(player);
-        this.aiAddUnitsToCombatIfPossible(player);
+        this.aiRetreatOrAddUnitsToCombatIfPossible(player);
 
         const playerHand = this.cardsService.getPlayerHand(player.id);
         if (playerHand && playerHand.cards) {
@@ -2309,6 +2447,7 @@ export class GameManager {
             this.playersService.setTurnStateForPlayer(playerId, 'done');
           }
         }
+        this.aiRetreatUnitsFromCombatIfPossible(player);
       }
       this.turnInfoService.setPlayerTurnInfo(player.id, { aiStatus: 'done' });
     } else {

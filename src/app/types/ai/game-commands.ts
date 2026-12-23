@@ -141,6 +141,7 @@ export interface CardGameAdjustmentsGameInterface {
       usefullness: number;
       costs: EffectReward[];
     };
+    getTechTileToBuy<T extends TechTileDeckCard>(playerId: number, techTiles: T[]): T | undefined;
   };
 
   // Dialog

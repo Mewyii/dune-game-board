@@ -19,6 +19,7 @@ const effectTitleTranslationKeys: Partial<Record<ImmediateEffect['choice'], Loca
   'faction-influence-down-choice': 'commonEffectFactionInfluenceDecrease',
   'conflict-pick': 'commonEffectConflictChoice',
   'location-control-choice': 'commonEffectLocationChoice',
+  'imperial-fief-choice': 'commonEffectImperialFiefChoice',
   'shield-choice': 'commonEffectLocationChoice',
   'agent-lift': 'commonEffectLocationChoice',
   'board-space-block': 'commonEffectLocationChoice',

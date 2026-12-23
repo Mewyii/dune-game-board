@@ -157,10 +157,12 @@ export class TechTileConfiguratorComponent implements OnInit, OnDestroy {
   }
 
   private createEmptyTechTile(): TechTileCard {
-    // Create an empty ImperiumCard object with default values
     return {
       name: { en: '', de: '' },
       costs: 0,
+      customEffect: { en: '', de: '' },
+      effects: [],
+      buyEffects: [],
     };
   }
 }
