@@ -142,3 +142,33 @@
   animation-timing-function: ease-in-out;
   animation-duration: 1.5s;
 }
+
+.tech-replacement-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  width: 240px;
+  height: 160px;
+  box-sizing: border-box;
+  padding: 12px;
+  border-radius: 12px;
+  background-image:
+    linear-gradient(rgba(8, 15, 26, 0.55), rgba(8, 15, 26, 0.75)), url('/assets/images/tech-tiles/tech-background.png');
+  background-position: center;
+  background-size: cover;
+  filter: drop-shadow(0px 0px 5px rgba(0, 0, 0, 0.66));
+}
+
+.tech-replacement-effect {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tech-replacement-colon {
+  color: rgb(200, 215, 240);
+  font-size: 32px;
+  font-weight: bold;
+}

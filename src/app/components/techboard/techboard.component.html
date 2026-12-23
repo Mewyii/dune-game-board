@@ -12,4 +12,14 @@
     </div>
     <div class="background-symbol" [style.background-image]="'url(assets/images/faction-symbols/Symbol_Ix.png)'"></div>
   </div>
+} @else if (techReplacementEffects.length > 0) {
+  <div class="faction-tile">
+    <div class="tech-replacement-tile">
+      <div class="tech-replacement-effect">
+        <dune-reward-array [rewards]="[{ type: 'tech' }]" [size]="'40px'"></dune-reward-array>
+        <span class="tech-replacement-colon">:</span>
+      </div>
+      <dune-reward-array [rewards]="techReplacementEffects" [size]="'32px'" [textColor]="'white'"></dune-reward-array>
+    </div>
+  </div>
 }
