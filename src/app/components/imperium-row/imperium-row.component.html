@@ -134,39 +134,22 @@
           @if (card.id === activeCardId || card.id === hoveredCardId) {
             <dune-highlighting [width]="420" [height]="570" [bottom]="-100" [left]="-80"> </dune-highlighting>
           }
-          @if (card.type === 'imperium-card') {
-            <dune-imperium-row-card
-              [class]="
-                (card.id === activeCardId ? 'active ' : '') +
-                (activePlayerTurnState !== 'reveal' ? 'desaturated ' : '') +
-                (activePlayerTurnState === 'reveal' &&
-                card.persuasionCosts &&
-                activePlayerPersuasion >= card.persuasionCosts + card.costModifier
-                  ? 'buyable '
-                  : '') +
-                card.status
-              "
-              [card]="card"
-              [costModifier]="card.costModifier"
-              [disabled]="card.isBlocked"
-            ></dune-imperium-row-card>
-          }
-          @if (card.type === 'plot') {
-            <dune-plot-card
-              [class]="
-                (card.id === activeCardId ? 'active ' : '') +
-                (activePlayerTurnState !== 'reveal' ? 'desaturated ' : '') +
-                (activePlayerTurnState === 'reveal' &&
-                card.persuasionCosts &&
-                activePlayerPersuasion >= card.persuasionCosts + card.costModifier
-                  ? 'buyable '
-                  : '') +
-                card.status
-              "
-              [plot]="card"
-              [costModifier]="card.costModifier"
-            ></dune-plot-card>
-          }
+
+          <dune-imperium-row-card
+            [class]="
+              (card.id === activeCardId ? 'active ' : '') +
+              (activePlayerTurnState !== 'reveal' ? 'desaturated ' : '') +
+              (activePlayerTurnState === 'reveal' &&
+              card.persuasionCosts &&
+              activePlayerPersuasion >= card.persuasionCosts + card.costModifier
+                ? 'buyable '
+                : '') +
+              card.status
+            "
+            [card]="card"
+            [costModifier]="card.costModifier"
+            [disabled]="card.isBlocked"
+          ></dune-imperium-row-card>
           @if (card.id === activeCardId && !card.isBlocked) {
             <div class="card-action-container">
               <button
@@ -214,39 +197,22 @@
           @if (card.id === activeCardId || card.id === hoveredCardId) {
             <dune-highlighting [width]="420" [height]="570" [bottom]="-100" [left]="-80"> </dune-highlighting>
           }
-          @if (card.type === 'imperium-card') {
-            <dune-imperium-row-card
-              [class]="
-                (card.id === activeCardId ? 'active ' : '') +
-                (activePlayerTurnState !== 'reveal' ? 'desaturated ' : '') +
-                (activePlayerTurnState === 'reveal' &&
-                card.persuasionCosts &&
-                activePlayerPersuasion >= card.persuasionCosts + card.costModifier
-                  ? 'buyable '
-                  : '') +
-                card.status
-              "
-              [card]="card"
-              [costModifier]="card.costModifier"
-              [disabled]="card.isBlocked"
-            ></dune-imperium-row-card>
-          }
-          @if (card.type === 'plot') {
-            <dune-plot-card
-              [class]="
-                (card.id === activeCardId ? 'active ' : '') +
-                (activePlayerTurnState !== 'reveal' ? 'desaturated ' : '') +
-                (activePlayerTurnState === 'reveal' &&
-                card.persuasionCosts &&
-                activePlayerPersuasion >= card.persuasionCosts + card.costModifier
-                  ? 'buyable '
-                  : '') +
-                card.status
-              "
-              [plot]="card"
-              [costModifier]="card.costModifier"
-            ></dune-plot-card>
-          }
+
+          <dune-imperium-row-card
+            [class]="
+              (card.id === activeCardId ? 'active ' : '') +
+              (activePlayerTurnState !== 'reveal' ? 'desaturated ' : '') +
+              (activePlayerTurnState === 'reveal' &&
+              card.persuasionCosts &&
+              activePlayerPersuasion >= card.persuasionCosts + card.costModifier
+                ? 'buyable '
+                : '') +
+              card.status
+            "
+            [card]="card"
+            [costModifier]="card.costModifier"
+            [disabled]="card.isBlocked"
+          ></dune-imperium-row-card>
           @if (card.id === activeCardId && !card.isBlocked) {
             <div class="card-action-container">
               <button

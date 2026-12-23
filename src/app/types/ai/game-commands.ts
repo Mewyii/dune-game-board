@@ -1,7 +1,7 @@
 import { MatDialog } from '@angular/material/dialog';
 import { CardAcquiringPlacementType } from 'src/app/constants/board-settings';
 import { SoundType } from 'src/app/services/audio-manager.service';
-import { ImperiumDeckCard, ImperiumRowCard, ImperiumRowPlot } from 'src/app/services/cards.service';
+import { ImperiumDeckCard, ImperiumRowCard } from 'src/app/services/cards.service';
 import { GameElement } from 'src/app/services/game-manager.service';
 import { GameModifiers, ImperiumRowModifier } from 'src/app/services/game-modifier.service';
 import { TechTileDeckCard } from 'src/app/services/tech-tiles.service';
@@ -18,7 +18,7 @@ export interface CardGameAdjustmentsGameInterface {
   // Cards
   acquireImperiumCard: (
     playerId: number,
-    card: ImperiumRowCard | ImperiumDeckCard | ImperiumRowPlot,
+    card: ImperiumRowCard | ImperiumDeckCard,
     source: 'deck' | 'row' | 'always-buyable',
     options?: { additionalCostModifier?: number; acquireLocation: CardAcquiringPlacementType },
   ) => void;
@@ -31,7 +31,7 @@ export interface CardGameAdjustmentsGameInterface {
   trashImperiumCard: (playerId: number, card: ImperiumDeckCard, source: 'hand' | 'discard-pile') => void;
   discardPlayerHandCard: (playerId: number, card: ImperiumDeckCard) => void;
   returnDiscardedPlayerCardToHand: (playerId: number, card: ImperiumDeckCard) => void;
-  removeCardFromImperiumRow: (card: ImperiumRowCard | ImperiumRowPlot) => void;
+  removeCardFromImperiumRow: (card: ImperiumRowCard) => void;
 
   // Intrigues
   addPlayerIntrigue: (playerId: number, intrigue: IntrigueDeckCard) => void;

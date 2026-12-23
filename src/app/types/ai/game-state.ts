@@ -2,13 +2,7 @@ import { GameContent } from 'src/app/constants/board-settings';
 import { DuneEvent } from 'src/app/constants/events';
 import { AIPlayer } from 'src/app/services/ai/ai-players.service';
 import { SpiceAccumulation } from 'src/app/services/board-spaces.service';
-import {
-  ImperiumDeckCard,
-  ImperiumDeckPlot,
-  ImperiumRowCard,
-  ImperiumRowPlot,
-  PlayerCardStack,
-} from 'src/app/services/cards.service';
+import { ImperiumDeckCard, ImperiumRowCard, PlayerCardStack } from 'src/app/services/cards.service';
 import { PlayerCombatUnits } from 'src/app/services/combat-manager.service';
 import { PlayerGameModifiers } from 'src/app/services/game-modifier.service';
 import { LeaderDeckCard, PlayerLeader } from 'src/app/services/leaders.service';
@@ -60,8 +54,8 @@ export type GameState = Readonly<{
   playerCardsBought: number;
   playerCardsTrashed: number;
   playerDreadnoughtCount: number;
-  imperiumRowCards: (ImperiumRowCard | ImperiumRowPlot)[];
-  imperiumDeckCards: (ImperiumDeckCard | ImperiumDeckPlot)[];
+  imperiumRowCards: ImperiumRowCard[];
+  imperiumDeckCards: ImperiumDeckCard[];
   playerFactionFriendships: PlayerFactionScoreType[];
   playerFactionAlliances: FactionType[];
   playerFieldUnlocksForFactions: ActiveFactionType[];

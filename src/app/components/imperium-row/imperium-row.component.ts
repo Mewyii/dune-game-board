@@ -3,13 +3,12 @@ import { MatDialog } from '@angular/material/dialog';
 import { Subscription } from 'rxjs';
 
 import { getImperiumCardModifier } from 'src/app/helpers/game-modifiers';
-import { CardsService, ImperiumDeckCard, ImperiumRowCard, ImperiumRowPlot } from 'src/app/services/cards.service';
+import { CardsService, ImperiumDeckCard, ImperiumRowCard } from 'src/app/services/cards.service';
 import { GameManager } from 'src/app/services/game-manager.service';
 import { GameModifiersService, ImperiumRowModifier } from 'src/app/services/game-modifier.service';
 import { PlayerResourcesService } from 'src/app/services/player-resources.service';
 import { TurnInfoService } from 'src/app/services/player-turn-info.service';
 import { PlayersService } from 'src/app/services/players.service';
-import { RoundService } from 'src/app/services/round.service';
 import { SettingsService } from 'src/app/services/settings.service';
 import { TranslateService } from 'src/app/services/translate-service';
 import { ActiveFactionType } from 'src/app/types';
@@ -36,16 +35,15 @@ export class ImperiumRowComponent implements OnInit, OnDestroy {
   private dialog = inject(MatDialog);
   private turnInfoService = inject(TurnInfoService);
   private settingsService = inject(SettingsService);
-  private roundService = inject(RoundService);
   private playerResourcesService = inject(PlayerResourcesService);
 
   subscriptions: Subscription[] = [];
 
-  imperiumRowCardsLeft: ((ImperiumRowCard | ImperiumRowPlot) & {
+  imperiumRowCardsLeft: (ImperiumRowCard & {
     costModifier: number;
     isBlocked: boolean;
   })[] = [];
-  imperiumRowCardsRight: ((ImperiumRowCard | ImperiumRowPlot) & {
+  imperiumRowCardsRight: (ImperiumRowCard & {
     costModifier: number;
     isBlocked: boolean;
   })[] = [];
@@ -106,10 +104,6 @@ export class ImperiumRowComponent implements OnInit, OnDestroy {
       }
     });
 
-    const currentRoundSub = this.roundService.currentRound$.subscribe((round) => {
-      this.setRowCards();
-    });
-
     const playerResourcesSub = this.playerResourcesService.playersResources$.subscribe(() => {
       this.activePlayerPersuasion = this.playerResourcesService.getPlayerResourceAmount(this.activePlayerId, 'persuasion');
     });
@@ -121,7 +115,6 @@ export class ImperiumRowComponent implements OnInit, OnDestroy {
       activePlayerSub,
       playerGameModifiersSub,
       turnInfosSub,
-      currentRoundSub,
       playerResourcesSub,
     );
   }
@@ -132,7 +125,7 @@ export class ImperiumRowComponent implements OnInit, OnDestroy {
     }
   }
 
-  onBuyCardClicked(card: ImperiumRowCard | ImperiumRowPlot) {
+  onBuyCardClicked(card: ImperiumRowCard) {
     this.gameManager.acquireImperiumCard(this.activePlayerId, card, 'row');
   }
 
@@ -148,11 +141,11 @@ export class ImperiumRowComponent implements OnInit, OnDestroy {
     this.gameManager.acquireImperiumCard(this.activePlayerId, card, 'always-buyable');
   }
 
-  onRemoveCardClicked(card: ImperiumRowCard | ImperiumRowPlot) {
+  onRemoveCardClicked(card: ImperiumRowCard) {
     this.cardsService.removeCardFromImperiumRow(card);
   }
 
-  onCharmCardClicked(card: ImperiumRowCard | ImperiumRowPlot) {
+  onCharmCardClicked(card: ImperiumRowCard) {
     this.gameModifierService.addPlayerImperiumRowModifier(this.activePlayerId, {
       cardId: card.id,
       persuasionAmount: -1,
@@ -222,20 +215,14 @@ export class ImperiumRowComponent implements OnInit, OnDestroy {
       ...getImperiumCardModifier(card, this.imperiumRowModifiers),
     }));
 
-    const cardsWithPlotCostsAdjusted = this.cardsService.imperiumRow.map((x) => {
-      if (x.type === 'plot') {
-        return { ...x, persuasionCosts: this.roundService.currentRound };
-      } else {
-        return x;
-      }
-    });
+    const imperiumRowCards = this.cardsService.imperiumRow;
 
     const cutOff = 5 - this.unlimitedCustomCards.length - this.limitedCustomCards.length;
-    this.imperiumRowCardsLeft = cardsWithPlotCostsAdjusted.slice(0, cutOff).map((card) => ({
+    this.imperiumRowCardsLeft = imperiumRowCards.slice(0, cutOff).map((card) => ({
       ...card,
       ...getImperiumCardModifier(card, this.imperiumRowModifiers),
     }));
-    this.imperiumRowCardsRight = cardsWithPlotCostsAdjusted.slice(cutOff).map((card) => ({
+    this.imperiumRowCardsRight = imperiumRowCards.slice(cutOff).map((card) => ({
       ...card,
       ...getImperiumCardModifier(card, this.imperiumRowModifiers),
     }));

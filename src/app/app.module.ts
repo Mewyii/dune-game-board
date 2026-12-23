@@ -51,7 +51,6 @@ import { ImperiumRowCardComponent } from './components/_common/imperium-row-card
 import { IntrigueCardComponent } from './components/_common/intrigue-card/intrigue-card.component';
 import { LeaderCardComponent } from './components/_common/leader-card/leader-card.component';
 import { MarkerComponent } from './components/_common/marker/marker.component';
-import { PlotCardComponent } from './components/_common/plot-card/plot-card.component';
 import { RewardArrayComponent } from './components/_common/reward-array/reward-array.component';
 import { TechTileComponent } from './components/_common/tech-tile/tech-tile.component';
 import { AudioPlayerComponent } from './components/audio-player/audio-player.component';
@@ -100,9 +99,6 @@ import { IntrigueEditorComponent } from './pages/intrigue-configurator/intrigue-
 import { DialogLeaderEditorComponent } from './pages/leader-configurator/dialog-leader-editor/dialog-leader-editor.component';
 import { LeaderConfiguratorComponent } from './pages/leader-configurator/leader-configurator.component';
 import { LeaderEditorComponent } from './pages/leader-configurator/leader-editor/leader-editor.component';
-import { DialogPlotEditorComponent } from './pages/plot-configurator/dialog-plot-editor/dialog-plot-editor.component';
-import { PlotConfiguratorComponent } from './pages/plot-configurator/plot-configurator.component';
-import { PlotEditorComponent } from './pages/plot-configurator/plot-editor/plot-editor.component';
 import { StartingCardConfiguratorComponent } from './pages/starting-card-configurator/starting-card-configurator.component';
 import { DialogTechTileEditorComponent } from './pages/tech-tile-configurator/dialog-tech-tile-editor/dialog-tech-tile-editor.component';
 import { TechTileConfiguratorComponent } from './pages/tech-tile-configurator/tech-tile-configurator.component';
@@ -193,10 +189,6 @@ import { SafeUrlPipe } from './pipes/safe-url';
     NavigationBarComponent,
     TurnInfosComponent,
     GameSummaryDialogComponent,
-    PlotCardComponent,
-    PlotConfiguratorComponent,
-    PlotEditorComponent,
-    DialogPlotEditorComponent,
     GameLogComponent,
     SessionChatComponent,
     AdditionalPlayerActionsDialogComponent,

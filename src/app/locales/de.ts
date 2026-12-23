@@ -54,7 +54,6 @@ export const deLocale: Locale = {
   commonNavigationStartingCards: 'Startkarten',
   commonNavigationImperiumCards: 'Imperium-Karten',
   commonNavigationConflicts: 'Konflikte',
-  commonNavigationPlots: 'Pläne',
   commonNavigationTechTiles: 'Tech-Plättchen',
   commonNavigationLeaders: 'Anführer',
   commonNavigationIntrigues: 'Intrigen',

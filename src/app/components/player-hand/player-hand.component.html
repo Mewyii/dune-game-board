@@ -70,32 +70,6 @@
         }
       }
     </div>
-    @if (playerPlots && playerPlots.cards.length > 0) {
-      <div class="player-cards-container plots">
-        @for (plot of playerPlots.cards; track plot.id; let i = $index) {
-          <div
-            [class]="'card-container' + (showCards ? ' ' : ' hidden')"
-            [style.left]="(i * 250) / (-1.25 + 1.25 * playerPlots.cards.length) + 'px'"
-            (click)="setCardActive(plot.id)"
-            (mouseenter)="setCardHover(plot.id)"
-            (mouseleave)="hoveredCardId = ''"
-          >
-            @if (plot.id === activeCardId || plot.id === hoveredCardId) {
-              <dune-highlighting [width]="420" [height]="570" [bottom]="-70" [left]="-80"></dune-highlighting>
-            }
-            @if (!areShownCardsHidden || revealPlots) {
-              <dune-plot-card [plot]="plot" [class]="plot.id === activeCardId ? 'active' : ''"></dune-plot-card>
-            }
-            @if (areShownCardsHidden && !revealPlots) {
-              <div [class]="'imperium-card background' + (plot.id === activeCardId ? ' active' : '')"></div>
-            }
-            @if (plot.id === activeCardId) {
-              <div class="card-action-container"></div>
-            }
-          </div>
-        }
-      </div>
-    }
     <div class="player-cards-container">
       @if (playerHandCards && cardsShown === 'hand') {
         @for (handCard of playerHandCards.cards; track handCard.id; let i = $index) {

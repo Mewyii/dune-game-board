@@ -1,5 +1,4 @@
 import { Injectable, inject } from '@angular/core';
-import { shuffle } from 'lodash';
 import { imperiumCardsGameAdjustments } from 'src/app/constants/imperium-cards-game-adjustments';
 import { hasCustomAgentEffect, hasCustomRevealEffect } from 'src/app/helpers/cards';
 import { getImperiumCardModifier } from 'src/app/helpers/game-modifiers';
@@ -16,7 +15,7 @@ import { ActionField, EffectReward } from 'src/app/types';
 import { GameState } from 'src/app/types/ai';
 import { IntrigueDeckCard } from 'src/app/types/intrigue';
 import { Player } from 'src/app/types/player';
-import { ImperiumDeckCard, ImperiumRowPlot } from '../cards.service';
+import { ImperiumDeckCard } from '../cards.service';
 import { ImperiumRowModifier } from '../game-modifier.service';
 import { AIEffectEvaluationService } from './ai.effect-evaluation.service';
 
@@ -65,26 +64,6 @@ export class AICardsService {
       });
       cardEvaluations.sort((a, b) => b.evaluation - a.evaluation);
       return cardEvaluations[0].card;
-    }
-    return undefined;
-  }
-
-  getPlotToBuy(
-    availablePersuasion: number,
-    cards: ImperiumRowPlot[],
-    player: Player,
-    imperiumRowModifiers?: ImperiumRowModifier[],
-  ) {
-    const buyableCards = cards.filter((x) => {
-      const calculatedModifier = getImperiumCardModifier(x, imperiumRowModifiers);
-      if (calculatedModifier.isBlocked) {
-        return false;
-      } else {
-        return (x.persuasionCosts ?? 0) + calculatedModifier.costModifier <= availablePersuasion;
-      }
-    });
-    if (buyableCards.length > 0) {
-      return shuffle(buyableCards)[0];
     }
     return undefined;
   }

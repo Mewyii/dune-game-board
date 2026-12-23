@@ -4,7 +4,7 @@ import { BehaviorSubject, combineLatest, Subscription } from 'rxjs';
 
 import { AIManager } from 'src/app/services/ai/ai.manager';
 import { AudioManager } from 'src/app/services/audio-manager.service';
-import { CardsService, ImperiumDeckCard, PlayerCardStack, PlayerPlotStack } from 'src/app/services/cards.service';
+import { CardsService, ImperiumDeckCard, PlayerCardStack } from 'src/app/services/cards.service';
 import { EffectsService } from 'src/app/services/game-effects.service';
 import { GameManager } from 'src/app/services/game-manager.service';
 import { IntriguesService } from 'src/app/services/intrigues.service';
@@ -12,7 +12,6 @@ import { LoggingService } from 'src/app/services/log.service';
 import { GameSessionService } from 'src/app/services/persistence/game-session.service';
 import { PlayerResourcesService } from 'src/app/services/player-resources.service';
 import { PlayersService } from 'src/app/services/players.service';
-import { RoundService } from 'src/app/services/round.service';
 import { SettingsService } from 'src/app/services/settings.service';
 import { TranslateService } from 'src/app/services/translate-service';
 import { IntrigueDeckCard } from 'src/app/types/intrigue';
@@ -37,7 +36,6 @@ export class PlayerHandComponent implements OnInit, OnDestroy {
   private dialog = inject(MatDialog);
   private logService = inject(LoggingService);
   private playerresourcesService = inject(PlayerResourcesService);
-  private roundService = inject(RoundService);
   private effectsService = inject(EffectsService);
   private aiManager = inject(AIManager);
   private gameSessionService = inject(GameSessionService);
@@ -54,15 +52,11 @@ export class PlayerHandComponent implements OnInit, OnDestroy {
   hoveredCardId = '';
   playedPlayerCardId: string | undefined;
 
-  playerPlots: PlayerPlotStack | undefined;
-
   playerIntrigues: IntrigueDeckCard[] | undefined;
   activeIntrigueId = '';
 
   showCards = false;
   cardsShown: 'hand' | 'discard' | 'deck' = 'hand';
-
-  revealPlots = false;
 
   playerIsSessionHost = true;
 
@@ -102,10 +96,6 @@ export class PlayerHandComponent implements OnInit, OnDestroy {
       this.areShownCardsHidden = !!this.shownPlayer?.isAI || !this.canManageShownCards;
     });
 
-    const currentRoundPhaseSub = this.roundService.currentRoundPhase$.subscribe((roundPhase) => {
-      this.revealPlots = roundPhase === 'combat-resolvement' && this.roundService.isFinale;
-    });
-
     const playerHandsSub = this.cardsService.playerHands$.subscribe((playerHandCards) => {
       this.playerHandCards = playerHandCards.find((x) => x.playerId === this.shownPlayerId);
     });
@@ -116,10 +106,6 @@ export class PlayerHandComponent implements OnInit, OnDestroy {
 
     const playerDecksSub = this.cardsService.playerDecks$.subscribe((playerDecks) => {
       this.playerDeckCardsCount = playerDecks.find((x) => x.playerId === this.shownPlayerId)?.cards.length ?? 0;
-    });
-
-    const playerPlotsSub = this.cardsService.playerPlots$.subscribe((playerPlots) => {
-      this.playerPlots = playerPlots.find((x) => x.playerId === this.shownPlayerId);
     });
 
     const playedPlayerCardsSub = this.cardsService.playedPlayerCards$.subscribe((playedPlayerCards) => {
@@ -136,10 +122,8 @@ export class PlayerHandComponent implements OnInit, OnDestroy {
 
     this.subscriptions.push(
       shownPlayerSub,
-      currentRoundPhaseSub,
       playerHandsSub,
       playerDiscardPilesSub,
-      playerPlotsSub,
       playedPlayerCardsSub,
       playersIntriguesSub,
       playerDecksSub,
@@ -356,8 +340,6 @@ export class PlayerHandComponent implements OnInit, OnDestroy {
     this.playerDiscardPiles = this.cardsService.playerDiscardPiles.find((x) => x.playerId === this.shownPlayerId);
     this.playerDeckCardsCount = this.cardsService.getPlayerDeck(this.shownPlayerId)?.cards.length ?? 0;
     this.playedPlayerCardId = this.cardsService.playedPlayerCards.find((x) => x.playerId === this.shownPlayerId)?.cardId;
-
-    this.playerPlots = this.cardsService.playerPlots.find((x) => x.playerId === this.shownPlayerId);
 
     this.playerIntrigues = this.intriguesService.getPlayerIntrigues(this.shownPlayerId);
     this.showCards = false;

@@ -1,4 +1,4 @@
-import { ImperiumDeckCard, ImperiumDeckPlot } from '../services/cards.service';
+import { ImperiumDeckCard } from '../services/cards.service';
 import { GameElement } from '../services/game-manager.service';
 import { CombatUnitType } from './combat-unit';
 import { StructuredChoiceEffect, StructuredConversionEffect } from './effect';
@@ -39,7 +39,7 @@ export interface TurnInfo {
   canRetreatUnits: boolean;
   factionRecruitment: ActiveFactionType[];
   cardsPlayedThisTurn: ImperiumDeckCard[];
-  cardsBoughtThisTurn: (ImperiumDeckCard | ImperiumDeckPlot)[];
+  cardsBoughtThisTurn: ImperiumDeckCard[];
   cardsTrashedThisTurn: ImperiumDeckCard[];
   intriguesPlayedThisTurn: IntrigueDeckCard[];
   techTilesFlippedThisTurn: TechTileCard[];

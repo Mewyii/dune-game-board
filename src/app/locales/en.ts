@@ -72,7 +72,6 @@ export const enLocale = {
   commonNavigationStartingCards: 'Starting Cards',
   commonNavigationImperiumCards: 'Imperium Cards',
   commonNavigationConflicts: 'Conflicts',
-  commonNavigationPlots: 'Plots',
   commonNavigationTechTiles: 'Tech Tiles',
   commonNavigationLeaders: 'Leaders',
   commonNavigationIntrigues: 'Intrigues',

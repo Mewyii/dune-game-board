@@ -36,12 +36,6 @@
       {{ t.translate('commonNavigationConflicts') }}
     </div>
     <div
-      [class]="'navigation-item ' + (url.includes('plot-configurator') ? 'highlighted' : '')"
-      [routerLink]="'plot-configurator'"
-    >
-      {{ t.translate('commonNavigationPlots') }}
-    </div>
-    <div
       [class]="'navigation-item ' + (url.includes('tech-tile-configurator') ? 'highlighted' : '')"
       [routerLink]="'tech-tile-configurator'"
     >

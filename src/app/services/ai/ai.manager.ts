@@ -21,7 +21,7 @@ import { Player } from 'src/app/types/player';
 import { StructuredConversionEffectWithGameElement } from 'src/app/types/turn-info';
 import { AudioManager } from '../audio-manager.service';
 import { BoardSpacesService } from '../board-spaces.service';
-import { CardsService, ImperiumDeckCard, ImperiumRowCard, ImperiumRowPlot } from '../cards.service';
+import { CardsService, ImperiumDeckCard, ImperiumRowCard } from '../cards.service';
 import { CombatManager, PlayerCombatUnits } from '../combat-manager.service';
 import { EffectsService } from '../game-effects.service';
 import { GameElement } from '../game-manager.service';
@@ -230,31 +230,6 @@ export class AIManager {
       return true;
     }
     return false;
-  }
-
-  aiBuyPlotCards(playerId: number, availablePersuasion: number) {
-    const player = this.playersService.getPlayer(playerId);
-    if (!player) {
-      return;
-    }
-
-    const imperiumRowPlots = this.cardsService.imperiumRow.filter((x) => x.type === 'plot') as ImperiumRowPlot[];
-    const imperiumRowModifiers = this.gameModifiersService.getPlayerGameModifier(playerId, 'imperiumRow');
-
-    const plotToBuy = this.aiCardsService.getPlotToBuy(availablePersuasion, imperiumRowPlots, player, imperiumRowModifiers);
-    if (plotToBuy) {
-      const calculatedModifier = getImperiumCardModifier(plotToBuy, imperiumRowModifiers);
-      if (plotToBuy.persuasionCosts) {
-        this.playersResourcesService.removeResourceFromPlayer(
-          playerId,
-          'persuasion',
-          plotToBuy.persuasionCosts + calculatedModifier.costModifier,
-        );
-      }
-      this.cardsService.aquirePlayerPlotFromImperiumRow(playerId, plotToBuy);
-
-      this.loggingService.logPlayerBoughtCard(playerId, this.t.translateLS(plotToBuy.name));
-    }
   }
 
   aiTrashCardInPlay(playerId: number) {
@@ -744,9 +719,9 @@ export class AIManager {
       1,
     );
 
-    const evaluatedImperiumRowCards = (
-      gameState.imperiumRowCards.filter((x) => x.type === 'imperium-card') as ImperiumRowCard[]
-    ).map((x) => this.aiCardsService.getImperiumCardBuyEvaluation(x, player, gameState));
+    const evaluatedImperiumRowCards = gameState.imperiumRowCards.map((x) =>
+      this.aiCardsService.getImperiumCardBuyEvaluation(x, player, gameState),
+    );
     evaluatedImperiumRowCards.sort((a, b) => b - a);
     const topThreeImperiumRowCardEvaluations = take(evaluatedImperiumRowCards, 3);
     const imperiumRowEvaluation = clamp(normalizeNumber(getNumberAverage(topThreeImperiumRowCardEvaluations), 20, 4), 0, 1);

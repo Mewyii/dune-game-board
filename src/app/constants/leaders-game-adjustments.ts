@@ -255,7 +255,7 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
         return;
       }
 
-      const imperiumRowCards = gameState.imperiumRowCards.filter((x) => x.type === 'imperium-card') as ImperiumRowCard[];
+      const imperiumRowCards = gameState.imperiumRowCards;
       if (imperiumRowCards.length < 1 || !gameState.playerLeader) {
         return;
       }
@@ -279,7 +279,7 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
       });
     },
     customSignetAIFunction: (player, gameState, game) => {
-      const imperiumRowCards = gameState.imperiumRowCards.filter((x) => x.type === 'imperium-card') as ImperiumRowCard[];
+      const imperiumRowCards = gameState.imperiumRowCards;
       if (imperiumRowCards.length < 1) {
         return;
       }
@@ -1053,7 +1053,7 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
       let targetCard: ImperiumRowCard | undefined;
       const handCardAmount = gameState.playerHandCards.length;
       const buyableCards = gameState.imperiumRowCards.filter(
-        (x) => x.type === 'imperium-card' && x.persuasionCosts && x.persuasionCosts <= handCardAmount,
+        (x) => x.persuasionCosts && x.persuasionCosts <= handCardAmount,
       );
       if (buyableCards.length > 0) {
         buyableCards.sort((a, b) => (b.persuasionCosts ?? 0) - (a.persuasionCosts ?? 0));
@@ -1295,9 +1295,7 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
       }
     },
     signetRingValue: (player, gameState) => {
-      const imperiumRowCardsWithAgentEffects = gameState.imperiumRowCards.filter(
-        (x) => x.type === 'imperium-card' && x.structuredAgentEffects,
-      );
+      const imperiumRowCardsWithAgentEffects = gameState.imperiumRowCards.filter((x) => x.structuredAgentEffects);
       if (imperiumRowCardsWithAgentEffects.length < 1) {
         return 0;
       }

@@ -3,7 +3,6 @@ import { cloneDeep, shuffle } from 'lodash';
 import { BehaviorSubject, distinctUntilChanged, map } from 'rxjs';
 import { ActionType, FactionType, StructuredEffect } from 'src/app/types';
 import { ImperiumCard } from 'src/app/types/imperium-card';
-import { ImperiumPlot } from 'src/app/types/imperium-plot';
 import { CardAcquiringPlacementType } from '../constants/board-settings';
 import { imperiumCardsGameAdjustments } from '../constants/imperium-cards-game-adjustments';
 import { shuffleMultipleTimes } from '../helpers/common';
@@ -24,15 +23,6 @@ export interface ImperiumRowCard extends ImperiumDeckCard {
   status: 'just-arrived' | 'present' | 'leaving';
 }
 
-export interface ImperiumDeckPlot extends ImperiumPlot {
-  id: string;
-  type: 'plot';
-}
-
-export interface ImperiumRowPlot extends ImperiumDeckPlot {
-  status: 'just-arrived' | 'present' | 'leaving';
-}
-
 export interface PlayerCardStack {
   playerId: number;
   cards: ImperiumDeckCard[];
@@ -48,11 +38,6 @@ export interface CardFactionAndFieldAccess {
   actionType: ActionType[];
 }
 
-export interface PlayerPlotStack {
-  playerId: number;
-  cards: ImperiumRowPlot[];
-}
-
 @Injectable({
   providedIn: 'root',
 })
@@ -62,10 +47,10 @@ export class CardsService {
   private cardConfiguratorService = inject(CardConfiguratorService);
   private settingsService = inject(SettingsService);
 
-  private imperiumDeckSubject = new BehaviorSubject<(ImperiumDeckCard | ImperiumDeckPlot)[]>([]);
+  private imperiumDeckSubject = new BehaviorSubject<ImperiumDeckCard[]>([]);
   imperiumDeck$ = this.imperiumDeckSubject.asObservable();
 
-  private imperiumRowSubject = new BehaviorSubject<(ImperiumRowCard | ImperiumRowPlot)[]>([]);
+  private imperiumRowSubject = new BehaviorSubject<ImperiumRowCard[]>([]);
   imperiumRow$ = this.imperiumRowSubject.asObservable();
 
   private playerDecksSubject = new BehaviorSubject<PlayerCardStack[]>([]);
@@ -95,9 +80,6 @@ export class CardsService {
   private playerTrashPilesSubject = new BehaviorSubject<PlayerCardStack[]>([]);
   playerTrashPiles$ = this.playerTrashPilesSubject.asObservable();
 
-  private playerPlotsSubject = new BehaviorSubject<PlayerPlotStack[]>([]);
-  playerPlots$ = this.playerPlotsSubject.asObservable();
-
   private playedPlayerCardsSubject = new BehaviorSubject<PlayerCard[]>([]);
   playedPlayerCards$ = this.playedPlayerCardsSubject.asObservable();
 
@@ -123,8 +105,6 @@ export class CardsService {
     this.gameStatePersistenceService.bindSubjectToStorage('playerTrashPiles', this.playerTrashPilesSubject, {
       scope: 'game',
     });
-
-    this.gameStatePersistenceService.bindSubjectToStorage('playerPlots', this.playerPlotsSubject, { scope: 'game' });
 
     this.gameStatePersistenceService.bindSubjectToStorage('playedPlayerCards', this.playedPlayerCardsSubject, {
       scope: 'game',
@@ -169,10 +149,6 @@ export class CardsService {
     return cloneDeep(this.playerTrashPilesSubject.value);
   }
 
-  get playerPlots() {
-    return cloneDeep(this.playerPlotsSubject.value);
-  }
-
   get limitedCustomCards() {
     return cloneDeep(this.limitedCustomCardsSubject.value);
   }
@@ -214,7 +190,7 @@ export class CardsService {
   }
 
   getAllBuyableCards(factionRecruitment?: ('emperor' | 'guild' | 'bene' | 'fremen')[]) {
-    const imperiumRowCards = this.imperiumRow.filter((x) => x.type === 'imperium-card') as ImperiumRowCard[];
+    const imperiumRowCards = this.imperiumRow;
 
     const alwaysBuyableCards = [
       ...this.limitedCustomCards,
@@ -224,9 +200,9 @@ export class CardsService {
     let recruitableCards: ImperiumDeckCard[] = [];
     if (factionRecruitment && factionRecruitment.length > 0) {
       const recruitmentCardAmount = this.settingsService.getRecruitmentCardAmount();
-      recruitableCards = this.getTopDeckCards(recruitmentCardAmount).filter(
-        (x) => factionRecruitment.some((y) => y === x.faction) && x.type === 'imperium-card',
-      ) as ImperiumDeckCard[];
+      recruitableCards = this.getTopDeckCards(recruitmentCardAmount).filter((x) =>
+        factionRecruitment.some((y) => y === x.faction),
+      );
     }
 
     return {
@@ -238,7 +214,7 @@ export class CardsService {
   }
 
   createImperiumDeck(filter: (imperiumCard: ImperiumCard) => boolean = () => true) {
-    const imperiumDeckCards: (ImperiumDeckCard | ImperiumDeckPlot)[] = [];
+    const imperiumDeckCards: ImperiumDeckCard[] = [];
     const imperiumCards = this.cardConfiguratorService.imperiumCards.filter((x) => filter(x));
 
     for (const imperiumCard of imperiumCards) {
@@ -249,7 +225,7 @@ export class CardsService {
 
     const imperiumDeck = shuffleMultipleTimes(imperiumDeckCards);
     const imperiumRowCardAmount = this.settingsService.getImperiumRowCards();
-    const imperiumRow: (ImperiumRowCard | ImperiumRowPlot)[] = imperiumDeck
+    const imperiumRow: ImperiumRowCard[] = imperiumDeck
       .slice(0, imperiumRowCardAmount)
       .map((x) => ({ ...x, status: 'present' }));
 
@@ -297,7 +273,7 @@ export class CardsService {
     this.imperiumDeckSubject.next([...this.imperiumDeck.filter((x) => x.id !== card.id)]);
   }
 
-  removeCardFromImperiumRow(card: ImperiumRowCard | ImperiumRowPlot) {
+  removeCardFromImperiumRow(card: ImperiumRowCard) {
     const imperiumDeck = this.imperiumDeck;
     const nextCard = imperiumDeck.shift();
     if (nextCard) {
@@ -521,7 +497,7 @@ export class CardsService {
 
     imperiumRow.splice(imperiumRowCardAmount);
 
-    const newImperiumRow: (ImperiumRowCard | ImperiumRowPlot)[] = [];
+    const newImperiumRow: ImperiumRowCard[] = [];
     for (const imperiumCard of imperiumRow) {
       if (imperiumCard.status === 'just-arrived') {
         imperiumCard.status = 'present';
@@ -571,22 +547,10 @@ export class CardsService {
     const addedCards = imperiumDeck.splice(0, amount);
     if (addedCards.length > 0) {
       const imperiumRow = this.imperiumRow;
-      imperiumRow.push(...addedCards.map((x) => ({ ...x, status: 'just-arrived' }) as ImperiumRowPlot));
+      imperiumRow.push(...addedCards.map((x) => ({ ...x, status: 'just-arrived' }) as ImperiumRowCard));
       this.imperiumRowSubject.next(imperiumRow);
       this.imperiumDeckSubject.next(imperiumDeck);
     }
-  }
-
-  aquirePlayerPlotFromImperiumRow(playerId: number, card: ImperiumRowPlot) {
-    const imperiumDeck = this.imperiumDeck;
-    const nextCard = imperiumDeck.shift();
-    if (nextCard) {
-      const imperiumRow = this.imperiumRow.filter((x) => x.id !== card.id);
-      imperiumRow.push({ ...nextCard, status: 'just-arrived' });
-      this.imperiumRowSubject.next(imperiumRow);
-      this.imperiumDeckSubject.next(imperiumDeck);
-    }
-    this.addCardsToPlayerPlots(playerId, [card]);
   }
 
   aquirePlayerCardFromImperiumDeck(
@@ -695,23 +659,6 @@ export class CardsService {
     }
   }
 
-  addCardsToPlayerPlots(playerId: number, cards: ImperiumRowPlot[]) {
-    const playerPlots = this.playerPlots;
-    const playerPlotStackIndex = playerPlots.findIndex((x) => x.playerId === playerId);
-    if (playerPlotStackIndex > -1) {
-      const playerPlotCards = playerPlots[playerPlotStackIndex].cards;
-      playerPlots[playerPlotStackIndex].cards = [...playerPlotCards, ...cards];
-      this.playerPlotsSubject.next(playerPlots);
-    } else {
-      playerPlots.push({ playerId, cards });
-      this.playerPlotsSubject.next(playerPlots);
-    }
-  }
-
-  resetPlayerPlots() {
-    this.playerPlotsSubject.next([]);
-  }
-
   instantiateImperiumCard(card: ImperiumCard): ImperiumDeckCard {
     return {
       ...card,
@@ -723,10 +670,6 @@ export class CardsService {
       structuredRevealEffects:
         card.revealEffects && card.revealEffects.length > 0 ? getStructuredEffectArrayInfos(card.revealEffects) : undefined,
     };
-  }
-
-  instantiateImperiumPlot(card: ImperiumPlot): ImperiumDeckPlot {
-    return { ...card, type: 'plot', id: crypto.randomUUID(), cardAmount: 1 };
   }
 }
 

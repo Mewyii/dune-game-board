@@ -38,7 +38,6 @@
 }
 
 dune-imperium-row-card,
-dune-plot-card,
 .imperium-deck-container {
   position: relative;
   @include card-hover.stable-card-hover-transition(0.9s);
@@ -54,32 +53,26 @@ dune-plot-card,
   animation-duration: 3s;
 }
 
-dune-imperium-row-card.desaturated,
-dune-plot-card.desaturated {
+dune-imperium-row-card.desaturated {
   filter: saturate(0.75) brightness(0.75);
 }
 
-dune-imperium-row-card.leaving,
-dune-plot-card.leaving {
+dune-imperium-row-card.leaving {
   filter: drop-shadow(0px 0px 10px rgb(163, 49, 49));
 }
 
-dune-imperium-row-card.buyable,
-dune-plot-card.buyable {
+dune-imperium-row-card.buyable {
   filter: drop-shadow(0px 0px 10px rgb(141, 202, 255));
 }
 
 dune-imperium-row-card:hover,
-dune-imperium-row-card.active,
-dune-plot-card:hover,
-dune-plot-card.active {
+dune-imperium-row-card.active {
   filter: drop-shadow(0px 0px 20px rgb(255, 170, 73)) brightness(1.15);
   transform: scale(1.45) translateY(-140px);
   z-index: 3;
 }
 
-dune-imperium-row-card.active,
-dune-plot-card.active {
+dune-imperium-row-card.active {
   filter: drop-shadow(0px 0px 15px rgb(255, 170, 73)) brightness(1.2);
 }
 

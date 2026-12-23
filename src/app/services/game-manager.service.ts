@@ -63,7 +63,7 @@ import { AIPlayersService } from './ai/ai-players.service';
 import { AIEffectEvaluationService } from './ai/ai.effect-evaluation.service';
 import { AudioManager } from './audio-manager.service';
 import { BoardSpacesService } from './board-spaces.service';
-import { CardsService, ImperiumDeckCard, ImperiumRowCard, ImperiumRowPlot } from './cards.service';
+import { CardsService, ImperiumDeckCard, ImperiumRowCard } from './cards.service';
 import { CombatManager } from './combat-manager.service';
 import { ConflictDeckCard, ConflictsService } from './conflicts.service';
 import { DuneEventsManager } from './dune-events.service';
@@ -511,7 +511,6 @@ export class GameManager {
     this.leadersService.resetLeaders();
     this.conflictsService.resetConflicts();
     this.cardsService.resetPlayerHandCards();
-    this.cardsService.resetPlayerPlots();
     this.cardsService.resetPlayerTrashPiles();
     this.cardsService.resetImperiumRowCards();
     this.techTilesService.resetTechTileDeck();
@@ -1859,7 +1858,7 @@ export class GameManager {
 
   acquireImperiumCard(
     playerId: number,
-    card: ImperiumRowCard | ImperiumDeckCard | ImperiumRowPlot,
+    card: ImperiumRowCard | ImperiumDeckCard,
     source: 'deck' | 'row' | 'always-buyable',
     options?: { additionalCostModifier?: number; acquireLocation: CardAcquiringPlacementType },
   ) {
@@ -1884,24 +1883,20 @@ export class GameManager {
       if (card.persuasionCosts) {
         this.playersResourcesService.removeResourceFromPlayer(playerId, 'persuasion', totalPersuasionCosts);
       }
-      if (card.type === 'imperium-card') {
-        if (card.buyEffects) {
-          for (const effect of card.buyEffects) {
-            this.effectsService.addRewardToPlayer(player.id, effect, { source: 'Imperium Card Buy Effect' });
-          }
-
-          this.resolveRewardChoices();
+      if (card.buyEffects) {
+        for (const effect of card.buyEffects) {
+          this.effectsService.addRewardToPlayer(player.id, effect, { source: 'Imperium Card Buy Effect' });
         }
 
-        if (source === 'deck') {
-          this.cardsService.aquirePlayerCardFromImperiumDeck(playerId, card, options?.acquireLocation);
-        } else if (source === 'row') {
-          this.cardsService.aquirePlayerCardFromImperiumRow(playerId, card, options?.acquireLocation);
-        } else {
-          this.cardsService.aquirePlayerCardFromLimitedCustomCards(playerId, card, options?.acquireLocation);
-        }
+        this.resolveRewardChoices();
+      }
+
+      if (source === 'deck') {
+        this.cardsService.aquirePlayerCardFromImperiumDeck(playerId, card, options?.acquireLocation);
+      } else if (source === 'row') {
+        this.cardsService.aquirePlayerCardFromImperiumRow(playerId, card, options?.acquireLocation);
       } else {
-        this.cardsService.aquirePlayerPlotFromImperiumRow(playerId, card);
+        this.cardsService.aquirePlayerCardFromLimitedCustomCards(playerId, card, options?.acquireLocation);
       }
 
       this.turnInfoService.updatePlayerTurnInfo(playerId, { cardsBoughtThisTurn: [card] });
@@ -2343,11 +2338,6 @@ export class GameManager {
           } else {
             break;
           }
-        }
-
-        const playerPersuasionLeft = this.playersResourcesService.getPlayerResourceAmount(playerId, 'persuasion');
-        if (playerPersuasionLeft > 0) {
-          this.aiManager.aiBuyPlotCards(playerId, playerPersuasionLeft);
         }
 
         const playerFocusTokens = this.playersResourcesService.getPlayerResourceAmount(playerId, 'focus');
