@@ -1,150 +1,91 @@
 <h1 mat-dialog-title>{{ t.translate('commonMenuManual') }}</h1>
 <div mat-dialog-content>
   <mat-tab-group>
-    <mat-tab [label]="'New Symbols and Icons'">
-      <div class="content-container">
-        <br />
-        <div
-          [innerHTML]="
-            '{resource:tech}: You gain access to the tech tiles row and can buy any amount of tech tiles until the end of your turn.'
-              | duneSymbols: '24px'
-          "
-        ></div>
-        <br />
-        <div
-          [innerHTML]="
-            '{resource:signet}: You get one signet. You can use it indiviually for each leader.' | duneSymbols: '24px'
-          "
-        ></div>
-        <br />
-        <div
-          [innerHTML]="
-            '{resource:focus}: You get one focus. At your reveal turn, you can use it to trash a card. You still get the cards reveal effect.'
-              | duneSymbols: '24px'
-          "
-        ></div>
-        <br />
-        <div
-          [innerHTML]="
-            '{resource:card-draw-or-destroy}: You can decide wether to draw a card or get one focus.' | duneSymbols: '24px'
-          "
-        ></div>
-        <br />
-        <div
-          [innerHTML]="
-            '{resource:leader-health}: You get one health. Health be used to heal your leader during (costs 2) or at the very end (costs 1) of a round.'
-              | duneSymbols: '24px'
-          "
-        ></div>
-        <br />
-        <div
-          [innerHTML]="
-            '{resource:leader-wound}: Wound your leader (flip your leader-card). His abilites can not be used until he is healed.'
-              | duneSymbols: '24px'
-          "
-        ></div>
-        <br />
-        <div
-          [innerHTML]="'{resource:location-control}: You gain control of this conflicts location.' | duneSymbols: '24px'"
-        ></div>
-        <br />
-        <div
-          [innerHTML]="
-            '{resource:location-control-choice}: You gain control of a location that has one of your agents on it. If it is already controlled by another player, you have to pay the garrison costs.'
-              | duneSymbols: '24px'
-          "
-        ></div>
-        <br />
-        <div
-          [innerHTML]="
-            '{resource:shield-choice}: Shield an unshielded location you control. A shielded location has a garrison strength of 3 instead of 1.'
-              | duneSymbols: '24px'
-          "
-        ></div>
-        <br />
-        <div [innerHTML]="'{resource:trash-self}: Immediately trash this card.' | duneSymbols: '24px'"></div>
-        <br />
-        <div [innerHTML]="'{resource:dreadnought-retreat}: Retreat one of your dreadnoughts.' | duneSymbols: '24px'"></div>
-        <br />
-        <div
-          [innerHTML]="
-            '{resource:foldspace}: Foldspaces are added to your hand when you get them. They don\'t draw cards anymore.'
-              | duneSymbols: '24px'
-          "
-        ></div>
-        <br />
-        <div
-          [innerHTML]="
-            '{faction:fremen}-Connection: Just a shorthand for: if you have another fremen card in play.'
-              | duneSymbols: '24px'
-          "
-        ></div>
-      </div>
-    </mat-tab>
-    <mat-tab [label]="'Mechanics'">
-      <div class="content-container">
-        <br />
-        <div>
-          <b>Dreadnoughts</b> now have 5 combat strength. <br />They always need to rest one round after they were put into a
-          conflict. <br />When a conflict is won, for each involved dreadnought the player can trash it to shield a location
-          under his control and get one victory point.
-          <span [innerHTML]="'{resource:location-control}' | duneSymbols: '24px'"></span>.
+    @for (chapter of chapters; track $index) {
+      <mat-tab [label]="t.translateLS(chapter.title)">
+        <div class="chapter">
+          @for (topic of chapter.topics; track $index) {
+            <section class="topic" [class.has-example]="topic.example">
+              <div class="topic-text">
+                <h3>{{ t.translateLS(topic.title) }}</h3>
+                @for (paragraph of topic.paragraphs; track $index) {
+                  <p [innerHTML]="t.translateLS(paragraph) | duneSymbols: '22px'"></p>
+                }
+                @if (topic.bulletPoints) {
+                  <ul>
+                    @for (bulletPoint of topic.bulletPoints; track $index) {
+                      <li [innerHTML]="t.translateLS(bulletPoint) | duneSymbols: '22px'"></li>
+                    }
+                  </ul>
+                }
+                @if (topic.symbolEntries) {
+                  <div class="symbol-entries">
+                    @for (entry of topic.symbolEntries; track $index) {
+                      <div class="symbols" [innerHTML]="entry.symbols | duneSymbols: '32px'"></div>
+                      <div class="symbol-description">{{ t.translateLS(entry.description) }}</div>
+                    }
+                  </div>
+                }
+              </div>
+              @if (topic.example) {
+                <div class="topic-example">
+                  @switch (topic.example) {
+                    @case ('imperium-card') {
+                      @if (exampleImperiumCard) {
+                        <dune-imperium-row-card [card]="exampleImperiumCard"></dune-imperium-row-card>
+                      }
+                    }
+                    @case ('board-space') {
+                      @if (exampleBoardSpace) {
+                        <app-dune-action
+                          [actionField]="exampleBoardSpace"
+                          [backgroundColor]="settingsService.getBoardSpaceColor(exampleBoardSpace.actionType) ?? ''"
+                          [disabled]="true"
+                        ></app-dune-action>
+                      }
+                    }
+                    @case ('location') {
+                      <dune-location class="example-location" [location]="exampleLocation" [readonly]="true"></dune-location>
+                    }
+                    @case ('alliance-token') {
+                      @if (exampleFaction) {
+                        <dune-alliance-token [faction]="exampleFaction"></dune-alliance-token>
+                      }
+                    }
+                    @case ('conflict') {
+                      @if (exampleConflict) {
+                        <dune-conflict-card [conflict]="exampleConflict"></dune-conflict-card>
+                      }
+                    }
+                    @case ('intrigue') {
+                      @if (exampleIntrigue) {
+                        <dune-intrigue-card [card]="exampleIntrigue"></dune-intrigue-card>
+                      }
+                    }
+                    @case ('tech-tile') {
+                      @if (exampleTechTile) {
+                        <dune-tech-tile [card]="exampleTechTile"></dune-tech-tile>
+                      }
+                    }
+                    @case ('tech-replacement') {
+                      <div class="tech-replacement">
+                        <span [innerHTML]="'{resource:tech}' | duneSymbols: '48px'"></span>
+                        <dune-reward-array [rewards]="techReplacementEffects" [size]="'36px'"></dune-reward-array>
+                      </div>
+                    }
+                    @case ('leader') {
+                      @if (exampleLeader) {
+                        <dune-leader-card [leader]="exampleLeader"></dune-leader-card>
+                      }
+                    }
+                  }
+                </div>
+              }
+            </section>
+          }
         </div>
-        <br />
-        <div>
-          <b>Tech</b> is mostly the same, but tech negotiators are removed and tech is an additional resource now. <br />It
-          can not be substituted by spice anymore.
-        </div>
-        <br />
-        <div>
-          <b>Locations</b> now have give the controlling player resources (shown on the left side beside the flag) at their
-          reveal turn. They also give the controlling player a victory point as long as they control the location (similar to
-          the alliance tokens). <br />A Location can get taken with the
-          <span [innerHTML]="'{resource:location-control}' | duneSymbols: '24px'"></span>-symbol. You can only gain control
-          of locations that have at least one of your agents on them. <br />Already occupied locations can get conquered by
-          other players, but in order to do so, they need to pay 1 additional troop from their garrison.
-        </div>
-        <br />
-        <div>
-          <b>Endgame</b> is now triggered when a player has 8 (or 9 in a 3-player-game) victory points at the end of a round.
-          Then, one final round is played, after which the game ends and endgame effects on cards are triggered.
-        </div>
-        <br />
-        <div>
-          <b>Leaders</b> can now be assassinated (<span [innerHTML]="'{resource:leader-wound}' | duneSymbols: '24px'"></span
-          >). When this happens, flip the targeted leader tile. Flipped leaders can not use their abilities or their signet
-          rings anymore. Every player can heal their leader (flip him around again) at the end of a round after combat by
-          using <span [innerHTML]="'{resource:leader-health}' | duneSymbols: '24px'"></span>.
-        </div>
-        <br />
-        <div>
-          <b>Combat</b> is mostly the same, the winner of a combat can now get a troop back for each 2 combat strength he has
-          more than the other enemies combined.
-        </div>
-      </div>
-    </mat-tab>
-    <mat-tab [label]="'AI'">
-      <div class="content-container">
-        <br />
-        <div>
-          The AI will move on its own (depending on its goals and resources) when you click on the hourglass-button below
-          it's leader image. <br /><br />It is able to use standard effects like getting rewards, choosing or converting
-          rewards and resolving timing or condition based effects. <br /><br />It is not able to use text-based effects. For
-          cards, effects that it can't resolve yet will be shown in a blue bar somewhere below the leader image. It is also
-          not able to use text-based leader effects. You will need to keep those in mind for the AI.
-        </div>
-      </div>
-    </mat-tab>
-    <mat-tab [label]="'Original Manual'">
-      <div class="content-container">
-        <br />
-        <div>
-          The original game manuals for <b>Dune: Imperium</b> and <b>Dune: Imperium Rise of Ix</b> can be found here:<br /><br />
-          <a href="https://www.direwolfdigital.com/dune-imperium/resources/rules/" [target]="'_blank'">Original</a><br />
-          <a href="https://www.direwolfdigital.com/dune-imperium/resources/duneix_rules" [target]="'_blank'">Rise of Ix</a>
-        </div>
-      </div>
-    </mat-tab>
+      </mat-tab>
+    }
   </mat-tab-group>
 </div>
 <div mat-dialog-actions>

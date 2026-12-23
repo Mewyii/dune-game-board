@@ -17,6 +17,6 @@ export class ManualComponent {
   t = inject(TranslateService);
 
   onShowManualClicked() {
-    this.dialog.open(DialogGameManualComponent, { width: '900px' });
+    this.dialog.open(DialogGameManualComponent, { width: '1100px', maxWidth: '95vw' });
   }
 }

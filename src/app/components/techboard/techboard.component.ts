@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, Input, OnDestroy, OnInit, inject } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { SettingsService } from 'src/app/services/settings.service';
-import { Effect, StructuredConversionEffect } from 'src/app/types';
+import { getFlatConversionEffects } from 'src/app/helpers/rewards';
+import { Effect } from 'src/app/types';
 
 @Component({
   selector: 'app-techboard',
@@ -29,16 +30,4 @@ export class TechboardComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.subscription?.unsubscribe();
   }
-}
-
-function getFlatConversionEffects(conversion: StructuredConversionEffect | undefined): Effect[] {
-  if (!conversion) {
-    return [];
-  }
-
-  return [
-    ...conversion.effectCosts.effectRewards,
-    { type: conversion.type },
-    ...conversion.effectConversionRewards.effectRewards,
-  ];
 }

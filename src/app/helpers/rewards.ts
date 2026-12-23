@@ -193,6 +193,18 @@ export function isNegativeEffect(effect: Effect): boolean {
   }
 }
 
+export function getFlatConversionEffects(conversion: StructuredConversionEffect | undefined): Effect[] {
+  if (!conversion) {
+    return [];
+  }
+
+  return [
+    ...conversion.effectCosts.effectRewards,
+    { type: conversion.type },
+    ...conversion.effectConversionRewards.effectRewards,
+  ];
+}
+
 export function getFlattenedEffectRewardArray<T extends EffectReward>(array: T[]) {
   const clonedArray = cloneDeep(array);
   const result: T[] = [];
