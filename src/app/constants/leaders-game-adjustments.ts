@@ -65,11 +65,13 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
             id: 'paul-vision-intrigues',
             action: 'vision-intrigues',
             currentRoundOnly: true,
+            isLeaderAbility: true,
           },
           {
             id: 'paul-vision-deck',
             action: 'vision-deck',
             currentRoundOnly: true,
+            isLeaderAbility: true,
           },
         ],
       });
@@ -170,6 +172,7 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
                 fieldId: location.actionField.title.en,
                 costType: fieldCosts.type,
                 amount: -1,
+                isLeaderAbility: true,
               },
             ],
           });
@@ -211,6 +214,7 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
               fieldId: chosen.id,
               costType: fieldCosts.type,
               amount: -1,
+              isLeaderAbility: true,
             },
           ],
         });
@@ -510,8 +514,8 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
           const townBoardSpaces = gameState.boardSpaces.filter((x) => x.actionType === 'town' && x.costs);
 
           const chaniCostModifiers: FieldCostsModifier[] = [
-            { id: 'chani-spice-field-costs', actionType: 'spice', costType: 'water', amount: -1 },
-            { id: 'chani-town-field-costs', actionType: 'town', costType: 'water', amount: -1 },
+            { id: 'chani-spice-field-costs', actionType: 'spice', costType: 'water', amount: -1, isLeaderAbility: true },
+            { id: 'chani-town-field-costs', actionType: 'town', costType: 'water', amount: -1, isLeaderAbility: true },
           ];
 
           const chaniRewardModifiers: FieldRewardsModifier[] = [];
@@ -522,6 +526,7 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
               fieldId: spiceBoardSpace.title.en,
               rewardType: 'spice',
               amount: -1,
+              isLeaderAbility: true,
             });
           }
           for (const townBoardSpace of townBoardSpaces) {
@@ -530,13 +535,11 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
               fieldId: townBoardSpace.title.en,
               rewardType: 'troop',
               amount: -1,
+              isLeaderAbility: true,
             });
           }
 
-          game.addPlayerGameModifiers(player.id, {
-            fieldCost: chaniCostModifiers,
-            fieldReward: chaniRewardModifiers,
-          });
+          game.addPlayerGameModifiers(player.id, { fieldCost: chaniCostModifiers, fieldReward: chaniRewardModifiers });
         },
       },
     ],
@@ -1035,6 +1038,7 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
         game.addPlayerImperiumRowModifier(player.id, {
           cardId: pickedCard.id,
           persuasionAmount: -1,
+          isLeaderAbility: true,
         });
         const enemyPlayers = gameState.enemyPlayers;
         for (const player of enemyPlayers) {
@@ -1067,6 +1071,7 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
         game.addPlayerImperiumRowModifier(player.id, {
           cardId: targetCard.id,
           persuasionAmount: -1,
+          isLeaderAbility: true,
         });
         const enemyPlayers = gameState.enemyPlayers;
         for (const player of enemyPlayers) {

@@ -1,6 +1,27 @@
-import { TechTileModifier } from 'src/app/services/game-modifier.service';
+import { GameModifiers, TechTileModifier } from 'src/app/services/game-modifier.service';
 import { TechTileCard } from 'src/app/types/tech-tile';
-import { getTechTileCostModifier } from './game-modifiers';
+import { getTechTileCostModifier, removeLeaderAbilityModifiers, setAsLeaderAbility } from './game-modifiers';
+
+describe('leader ability modifiers', () => {
+  it('removes only leader ability modifiers while keeping other modifiers', () => {
+    const daraModifiers = setAsLeaderAbility<GameModifiers>({
+      fieldCost: [{ id: 'dara-landsraad-costs', actionType: 'landsraad', costType: 'solari', amount: 2 }],
+      combat: { id: 'dara-combat', combatMaxDeployableUnits: 5 },
+    });
+    const modifiers: GameModifiers = {
+      ...daraModifiers,
+      fieldCost: [
+        ...(daraModifiers.fieldCost ?? []),
+        { id: 'tech-spice-costs', actionType: 'spice', costType: 'water', amount: -1 },
+      ],
+    };
+
+    const activeModifiers = removeLeaderAbilityModifiers(modifiers);
+
+    expect(activeModifiers.fieldCost?.map((x) => x.id)).toEqual(['tech-spice-costs']);
+    expect(activeModifiers.combat).toBeUndefined();
+  });
+});
 
 describe('tech tile cost modifiers', () => {
   it('applies a tile-specific modifier only to that tech tile', () => {

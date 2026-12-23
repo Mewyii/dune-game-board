@@ -23,8 +23,8 @@ import {
   getModifiedRewardsForField,
   getTechTileCostModifier,
   hasFactionInfluenceModifier,
+  setAsLeaderAbility,
 } from '../helpers/game-modifiers';
-import { getPreviousPlayerIdInTurnOrder } from '../helpers/turn-order';
 import { isResourceType } from '../helpers/resources';
 import {
   getFlattenedEffectRewardArray,
@@ -38,6 +38,7 @@ import {
   isStructuredConversionEffect,
   playerCanPayCosts,
 } from '../helpers/rewards';
+import { getPreviousPlayerIdInTurnOrder } from '../helpers/turn-order';
 import { AIManager } from './ai/ai.manager';
 
 import { MatDialog } from '@angular/material/dialog';
@@ -2216,7 +2217,7 @@ export class GameManager {
     }
 
     if (leader.gameModifiers) {
-      this.gameModifiersService.addPlayerGameModifiers(playerId, leader.gameModifiers);
+      this.gameModifiersService.addPlayerGameModifiers(playerId, setAsLeaderAbility(leader.gameModifiers));
     }
 
     this.loggingService.logPlayerLockedInLeader(playerId, this.t.translateLS(leader.name));

@@ -1,4 +1,4 @@
-import { cloneDeep } from 'lodash';
+import { cloneDeep, compact } from 'lodash';
 import { ActionField, FactionType } from 'src/app/types';
 import { ImperiumCard } from 'src/app/types/imperium-card';
 import { TechTileCard } from 'src/app/types/tech-tile';
@@ -8,6 +8,8 @@ import {
   FieldBlockModifier,
   FieldCostsModifier,
   FieldRewardsModifier,
+  GameModifier,
+  GameModifiers,
   ImperiumRowModifier,
   LocationTakeoverTroopCostsModifier,
   PlayerGameModifiers,
@@ -17,6 +19,14 @@ import {
 import { isImperiumDeckCard } from './cards';
 import { isNonStackableResourceType } from './resources';
 import { getFlattenedEffectRewardArray } from './rewards';
+
+export function setAsLeaderAbility<T extends GameModifiers>(gameModifiers: T): T {
+  return mapGameModifiers(gameModifiers, (modifier) => ({ ...modifier, isLeaderAbility: true }));
+}
+
+export function removeLeaderAbilityModifiers<T extends GameModifiers>(gameModifiers: T): T {
+  return mapGameModifiers(gameModifiers, (modifier) => (modifier.isLeaderAbility ? undefined : modifier));
+}
 
 export function hasFactionInfluenceModifier(
   playerGameModifier: PlayerGameModifiers | undefined,
@@ -300,4 +310,36 @@ function getFlattenedRewardModifiers<T extends FieldRewardsModifier>(array: T[])
     }
   }
   return result;
+}
+
+const gameModifierKeyRecord: Record<keyof GameModifiers, true> = {
+  factionInfluence: true,
+  imperiumRow: true,
+  techTiles: true,
+  customActions: true,
+  fieldFactionAccess: true,
+  fieldEnemyAgentAccess: true,
+  fieldMarkers: true,
+  fieldCost: true,
+  fieldReward: true,
+  fieldBlock: true,
+  combat: true,
+  locationTakeoverTroopCosts: true,
+};
+const gameModifierKeys = Object.keys(gameModifierKeyRecord) as (keyof GameModifiers)[];
+
+function mapGameModifiers<T extends GameModifiers>(
+  gameModifiers: T,
+  mapModifier: (modifier: GameModifier) => GameModifier | undefined,
+): T {
+  const result: Record<string, unknown> = { ...(gameModifiers as Record<string, unknown>) };
+  for (const key of gameModifierKeys) {
+    const modifier = gameModifiers[key];
+    if (Array.isArray(modifier)) {
+      result[key] = compact(modifier.map(mapModifier));
+    } else if (modifier) {
+      result[key] = mapModifier(modifier);
+    }
+  }
+  return result as T;
 }

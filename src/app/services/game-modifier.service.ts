@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { cloneDeep, compact, flatten, isArray, sum } from 'lodash';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, combineLatest, map } from 'rxjs';
 import {
   ActionType,
   ActiveFactionType,
@@ -12,11 +12,14 @@ import {
 } from 'src/app/types';
 import { Player } from 'src/app/types/player';
 import { mergeObjects } from '../helpers/common';
+import { removeLeaderAbilityModifiers } from '../helpers/game-modifiers';
+import { LeadersService } from './leaders.service';
 import { GameStatePersistenceService } from './persistence/game-state-persistence.service';
 
 export interface GameModifier {
   id: string;
   currentRoundOnly?: boolean;
+  isLeaderAbility?: boolean;
 }
 
 export interface FactionInfluenceModifier extends GameModifier {
@@ -127,9 +130,13 @@ export type EffectWithModifier = EffectChoiceConversionMultiplierTargetOrReward 
 })
 export class GameModifiersService {
   private gameStatePersistenceService = inject(GameStatePersistenceService);
+  private leadersService = inject(LeadersService);
 
   private playerGameModifiersSubject = new BehaviorSubject<PlayerGameModifiers[]>([]);
-  playerGameModifiers$ = this.playerGameModifiersSubject.asObservable();
+  playerGameModifiers$ = combineLatest([this.playerGameModifiersSubject, this.leadersService.playerLeaders$]).pipe(
+    map(([playerGameModifiers]) => this.getActivePlayerGameModifiers(playerGameModifiers)),
+  );
+
   constructor() {
     this.gameStatePersistenceService.bindSubjectToStorage('playerGameModifiers', this.playerGameModifiersSubject, {
       scope: 'game',
@@ -137,20 +144,19 @@ export class GameModifiersService {
   }
 
   get playerGameModifiers() {
+    return this.getActivePlayerGameModifiers(this.storedPlayerGameModifiers);
+  }
+
+  private get storedPlayerGameModifiers() {
     return cloneDeep(this.playerGameModifiersSubject.value);
   }
 
   getPlayerGameModifiers(playerId: number) {
-    return cloneDeep(this.playerGameModifiersSubject.value.find((x) => x.playerId === playerId));
+    return this.playerGameModifiers.find((x) => x.playerId === playerId);
   }
 
   getPlayerGameModifier<T extends keyof GameModifiers>(playerId: number, type: T) {
-    const playerModifiers = this.playerGameModifiersSubject.value.find((x) => x.playerId === playerId);
-    if (!playerModifiers) {
-      return undefined;
-    }
-
-    return cloneDeep(playerModifiers[type]);
+    return this.getPlayerGameModifiers(playerId)?.[type];
   }
 
   getPlayerFieldUnlocksForFactions(playerId: number): ActiveFactionType[] | undefined {
@@ -209,7 +215,7 @@ export class GameModifiersService {
   }
 
   addPlayerGameModifiers(playerId: number, gameModifiers: GameModifiers) {
-    const playerGameModifiers = this.playerGameModifiers;
+    const playerGameModifiers = this.storedPlayerGameModifiers;
     const playerGameModifierIndex = playerGameModifiers.findIndex((x) => x.playerId === playerId);
     if (playerGameModifierIndex > -1) {
       playerGameModifiers[playerGameModifierIndex] = mergeObjects(
@@ -224,7 +230,7 @@ export class GameModifiersService {
   }
 
   addPlayerImperiumRowModifier(playerId: number, content: Omit<ImperiumRowModifier, 'id'>) {
-    const playerGameModifiers = this.playerGameModifiers;
+    const playerGameModifiers = this.storedPlayerGameModifiers;
     const playerGameModifierIndex = playerGameModifiers.findIndex((x) => x.playerId === playerId);
     if (playerGameModifierIndex > -1) {
       const playerModifiers = playerGameModifiers[playerGameModifierIndex];
@@ -242,7 +248,7 @@ export class GameModifiersService {
   }
 
   changeFieldMarkerModifier(playerId: number, fieldId: string, changeAmount = 1) {
-    const playerGameModifiers = this.playerGameModifiers;
+    const playerGameModifiers = this.storedPlayerGameModifiers;
     const playerGameModifierIndex = playerGameModifiers.findIndex((x) => x.playerId === playerId);
     if (playerGameModifierIndex > -1) {
       const playerModifiers = playerGameModifiers[playerGameModifierIndex];
@@ -272,7 +278,7 @@ export class GameModifiersService {
   }
 
   removePlayerGameModifier(playerId: number, modifierType: keyof GameModifiers, modifierId: string) {
-    const playerGameModifiers = this.playerGameModifiers;
+    const playerGameModifiers = this.storedPlayerGameModifiers;
     const playerGameModifierIndex = playerGameModifiers.findIndex((x) => x.playerId === playerId);
     if (playerGameModifierIndex > -1) {
       const playerModifiers = playerGameModifiers[playerGameModifierIndex];
@@ -285,7 +291,7 @@ export class GameModifiersService {
   }
 
   removeTemporaryGameModifiers() {
-    const playerModifiers = this.playerGameModifiers;
+    const playerModifiers = this.storedPlayerGameModifiers;
     for (const modifiers of playerModifiers) {
       for (const keyString in modifiers) {
         const key = keyString as keyof GameModifiers;
@@ -324,5 +330,16 @@ export class GameModifiersService {
     return !!this.playerGameModifiers
       .find((x) => x.playerId === playerId)
       ?.customActions?.some((x) => x.action === actionType);
+  }
+
+  // Leader abilities stay stored while the leader is wounded, so healing restores them automatically.
+  private getActivePlayerGameModifiers(playerGameModifiers: PlayerGameModifiers[]) {
+    return playerGameModifiers.map((modifiers) =>
+      this.isPlayerLeaderWounded(modifiers.playerId) ? removeLeaderAbilityModifiers(modifiers) : modifiers,
+    );
+  }
+
+  private isPlayerLeaderWounded(playerId: number) {
+    return this.leadersService.playerLeaders.some((x) => x.playerId === playerId && x.isFlipped);
   }
 }
