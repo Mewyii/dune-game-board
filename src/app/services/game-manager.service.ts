@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { cloneDeep, min, shuffle } from 'lodash';
+import { cloneDeep, min, sample, shuffle } from 'lodash';
 import { BehaviorSubject, combineLatest, map, Subscription } from 'rxjs';
 import {
   ActionField,
@@ -23,7 +23,7 @@ import {
   getTechTileCostModifier,
   hasFactionInfluenceModifier,
 } from '../helpers/game-modifiers';
-import { getPlayerIdsInTurnOrder } from '../helpers/imperial-fief';
+import { getPreviousPlayerIdInTurnOrder } from '../helpers/turn-order';
 import { isResourceType } from '../helpers/resources';
 import {
   getFlattenedEffectRewardArray,
@@ -278,7 +278,12 @@ export class GameManager {
 
     this.roundService.resetRound();
     this.roundService.setRoundPhase('select-leaders');
-    this.activePlayerIdSubject.next(1);
+
+    // The last player in turn order selects their leader first, the starting player last.
+    const playerIds = newPlayers.map((x) => x.id);
+    const startingPlayerId = sample(playerIds) ?? 1;
+    this.startingPlayerIdSubject.next(startingPlayerId);
+    this.activePlayerIdSubject.next(getPreviousPlayerIdInTurnOrder(playerIds, startingPlayerId));
 
     for (const player of newPlayers) {
       this.playerAgentsService.addPlayerAgents(player.id, player.agents);
@@ -300,14 +305,13 @@ export class GameManager {
     this.roundService.setRoundPhase('agent-placement');
 
     const players = this.playersService.getPlayers();
-    const firstActivePlayerId = Math.floor(Math.random() * players.length) + 1;
+    const firstActivePlayerId = this.startingPlayerId;
 
     for (const player of players) {
       this.resolveLeaderEffects(player.id, 'timing-game-start');
     }
     this.createImperialFiefChoice(firstActivePlayerId);
 
-    this.startingPlayerIdSubject.next(firstActivePlayerId);
     this.playersService.increaseTurnNumberForPlayer(firstActivePlayerId);
     this.activePlayerIdSubject.next(firstActivePlayerId);
 
@@ -826,7 +830,7 @@ export class GameManager {
 
   async setNextPlayerTurn() {
     const players = this.playersService.getPlayers();
-    const nextPlayer = players.find((x) => x.id > this.activePlayerId) ?? players[0];
+    const nextPlayer = this.getNextPlayer(players);
     if (nextPlayer) {
       this.activePlayerIdSubject.next(nextPlayer.id);
 
@@ -845,6 +849,17 @@ export class GameManager {
         }
       }
     }
+  }
+
+  private getNextPlayer(players: Player[]) {
+    if (this.roundService.currentRoundPhase === 'select-leaders') {
+      const previousPlayerId = getPreviousPlayerIdInTurnOrder(
+        players.map((x) => x.id),
+        this.activePlayerId,
+      );
+      return players.find((x) => x.id === previousPlayerId);
+    }
+    return players.find((x) => x.id > this.activePlayerId) ?? players[0];
   }
 
   setRoundState(turnPhase: RoundPhaseType) {
@@ -986,8 +1001,7 @@ export class GameManager {
 
   private createImperialFiefChoice(startingPlayerId: number) {
     const playerIds = this.playersService.getPlayers().map((x) => x.id);
-    const playerIdsInTurnOrder = getPlayerIdsInTurnOrder(playerIds, startingPlayerId);
-    const fiefHolderId = playerIdsInTurnOrder[playerIdsInTurnOrder.length - 1];
+    const fiefHolderId = getPreviousPlayerIdInTurnOrder(playerIds, startingPlayerId);
     const fiefLocations = this.locationsService.getAvailableImperialFiefLocations(fiefHolderId);
     if (fiefLocations.length < 1) {
       return;

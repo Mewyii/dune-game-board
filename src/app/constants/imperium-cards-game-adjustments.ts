@@ -346,19 +346,6 @@ export const imperiumCardsGameAdjustments: ImperiumCardsGameAdjustments[] = [
     },
   },
   {
-    id: 'Military Might',
-    aiRevealEvaluation(player, gameState) {
-      return 0.5 + 0.25 * gameState.playerCombatUnits.troopsInGarrison + 0.5 * gameState.playerCardsRewards.troop;
-    },
-    customRevealFunction: (player, gameState, game, gameElement) => {
-      const playerTroopsInGarrison = gameState.playerCombatUnits.troopsInGarrison;
-      if (playerTroopsInGarrison > 7) {
-        game.addRewardToPlayer(player.id, { type: 'trash-self' }, { gameElement });
-        game.addRewardToPlayer(player.id, { type: 'victory-point' });
-      }
-    },
-  },
-  {
     id: 'Landsraad leadership',
     aiRevealEvaluation(player, gameState) {
       if (gameState.playerScore.emperor > 2) {

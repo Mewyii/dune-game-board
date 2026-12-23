@@ -120,38 +120,6 @@ export const imperiumCards: ImperiumCard[] = [
   },
   {
     name: {
-      en: 'Military Might',
-      de: 'Militärische Macht',
-    },
-    buyEffects: [],
-    agentEffects: [],
-    revealEffects: [
-      {
-        type: 'persuasion',
-        amount: 2,
-      },
-    ],
-    fieldAccess: [],
-    agentEffectSize: 'large',
-    revealEffectSize: 'medium',
-    customAgentEffect: {
-      en: '',
-      de: '',
-      fontSize: 'medium',
-    },
-    customRevealEffect: {
-      en: 'If you have <b>8</b> troops in your garrison: {resource:trash-self} {resource:victory-point}',
-      de: 'Wenn du <b>8</b> Truppen in deiner Garnison hast: {resource:trash-self} {resource:victory-point}',
-      fontSize: 'small',
-    },
-    rarity: 'normal',
-    cardAmount: 1,
-    imageUrl: '/assets/images/action-backgrounds/troops_3.png',
-    persuasionCosts: 3,
-    backgroundColor: 'orange',
-  },
-  {
-    name: {
       en: 'Landsraad leadership',
       de: 'Landsraad-Führerschaft',
     },
@@ -3923,45 +3891,6 @@ export const imperiumCards: ImperiumCard[] = [
   },
   {
     name: {
-      en: 'Enfeoffment by the Emperor',
-      de: 'Belehnung durch den Imperator',
-    },
-    faction: 'emperor',
-    persuasionCosts: 6,
-    fieldAccess: [],
-    imageUrl: '/assets/images/action-backgrounds/arrakeen_3.png',
-    cardAmount: 1,
-    canInfiltrate: false,
-    agentEffectSize: 'large',
-    customAgentEffect: {
-      en: '',
-      de: '',
-      fontSize: 'medium',
-    },
-    revealEffectSize: 'large',
-    customRevealEffect: {
-      en: '',
-      de: '',
-      fontSize: 'medium',
-    },
-    buyEffects: [
-      {
-        type: 'faction-influence-up-emperor',
-      },
-    ],
-    agentEffects: [],
-    revealEffects: [
-      {
-        type: 'trash-self',
-      },
-      {
-        type: 'location-control-choice',
-      },
-    ],
-    rarity: 'normal',
-  },
-  {
-    name: {
       en: 'Imperial Burseg',
       de: 'Imperialer Burseg',
     },
@@ -5297,6 +5226,60 @@ export const imperiumCards: ImperiumCard[] = [
       },
     ],
     factionSecondary: 'bene',
+  },
+  {
+    name: {
+      en: 'Rasir, Fedaykin',
+      de: 'Rasir, Fedaykin',
+    },
+    buyEffects: [],
+    agentEffects: [
+      {
+        type: 'intrigue',
+      },
+    ],
+    revealEffects: [
+      {
+        type: 'persuasion',
+        amount: 1,
+      },
+      {
+        type: 'sword',
+      },
+      {
+        type: 'helper-or',
+      },
+      {
+        type: 'trash-self',
+      },
+      {
+        type: 'sword',
+      },
+      {
+        type: 'sword',
+      },
+      {
+        type: 'sword',
+      },
+    ],
+    fieldAccess: ['spice', 'town'],
+    agentEffectSize: 'large',
+    revealEffectSize: 'large',
+    customAgentEffect: {
+      en: '',
+      de: '',
+      fontSize: 'medium',
+    },
+    customRevealEffect: {
+      en: '',
+      de: '',
+      fontSize: 'medium',
+    },
+    rarity: 'rare',
+    cardAmount: 1,
+    faction: 'fremen',
+    persuasionCosts: 4,
+    imageUrl: '/assets/images/action-backgrounds/rasir.png',
   },
   {
     name: {
@@ -6899,6 +6882,56 @@ export const imperiumCards: ImperiumCard[] = [
         amount: 2,
       },
     ],
+  },
+  {
+    name: {
+      en: 'Lingar Bewt, Water Trader',
+      de: 'Lingar Bewt, Wasserhändler',
+    },
+    buyEffects: [
+      {
+        type: 'troop',
+      },
+    ],
+    agentEffects: [
+      {
+        type: 'solari',
+        amount: 2,
+      },
+      {
+        type: 'helper-trade',
+      },
+      {
+        type: 'water',
+      },
+      {
+        type: 'water',
+      },
+    ],
+    revealEffects: [
+      {
+        type: 'persuasion',
+        amount: 2,
+      },
+    ],
+    fieldAccess: ['guild', 'town'],
+    agentEffectSize: 'large',
+    revealEffectSize: 'large',
+    customAgentEffect: {
+      en: '',
+      de: '',
+      fontSize: 'medium',
+    },
+    customRevealEffect: {
+      en: '',
+      de: '',
+      fontSize: 'medium',
+    },
+    rarity: 'rare',
+    cardAmount: 1,
+    faction: 'guild',
+    persuasionCosts: 5,
+    imageUrl: '/assets/images/action-backgrounds/lingar_bewt.png',
   },
   {
     name: {
