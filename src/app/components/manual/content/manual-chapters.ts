@@ -25,12 +25,12 @@ function createOverviewChapter(values: ManualGameValues): ManualChapter {
         title: text('Ziel des Spiels', 'Goal of the game'),
         paragraphs: [
           text(
-            'Die Häuser des Landsraads kämpfen um die Kontrolle über Arrakis. Ihr setzt Agenten ein, baut euer Deck aus, schmiedet Allianzen mit den Fraktionen und schickt Truppen in Konflikte.',
-            'The houses of the Landsraad fight for control over Arrakis. You place agents, improve your deck, forge alliances with the factions and send troops into conflicts.',
+            'Die Häuser des Landsraads kämpfen um die Kontrolle über Arrakis. Ihr setzt Agenten ein, baut euer Deck aus, schmiedet Allianzen mit den Fraktionen und schickt Truppen und mächtige Leichter in Schlachten um wichtige Orte.',
+            'The houses of the Landsraad fight for control over Arrakis. You place agents, improve your deck, forge alliances with the factions and send troops and powerful lighters into battles about important locations.',
           ),
           text(
-            `Wer am Ende die meisten Siegpunkte {resource:victory-point} hat, gewinnt. Erreicht ein Spieler am Rundenende den Schwellenwert (${values.finaleTriggers.de}), wird noch eine letzte Runde (das Finale) gespielt.`,
-            `Whoever has the most victory points {resource:victory-point} at the end wins. If a player reaches the threshold (${values.finaleTriggers.en}) at the end of a round, one final round (the endgame) is played.`,
+            `Wer am Ende die meisten Siegpunkte {resource:victory-point} hat, gewinnt. Erreicht ein Spieler am Rundenende den Schwellenwert (${values.finaleTriggers.de}), wird noch eine letzte Runde (das Finale) gespielt, dann ist das Spiel beendet.`,
+            `Whoever has the most victory points {resource:victory-point} at the end wins. If a player reaches the threshold (${values.finaleTriggers.en}) at the end of a round, one final round (the endgame) is played, then the game is finished.`,
           ),
         ],
       },
@@ -61,6 +61,10 @@ function createOverviewChapter(values: ManualGameValues): ManualChapter {
 
 function createRoundChapter(values: ManualGameValues): ManualChapter {
   const roundEndBulletPoints: LanguageString[] = [
+    text(
+      'Verwundete Anführer können für {resource:leader-health} geheilt werden.',
+      'Wounded leaders can be healed for {resource:leader-health}.',
+    ),
     text(
       'Alle Agenten kehren zurück, Truppen im Konflikt werden entfernt.',
       'All agents return, troops in the conflict are removed.',
@@ -102,8 +106,8 @@ function createRoundChapter(values: ManualGameValues): ManualChapter {
         title: text('1. Agentenzüge', '1. Agent turns'),
         paragraphs: [
           text(
-            'Reihum spielt jeder Spieler eine Handkarte aus und setzt damit einen Agenten {resource:agent} auf ein Feld. Wer keine Agenten mehr hat oder nicht mehr will, führt stattdessen seinen Aufdeckzug aus.',
-            'In turn, each player plays a hand card and places an agent {resource:agent} on a board space with it. Players without agents left, or who want to stop, take their reveal turn instead.',
+            'Reihum spielt jeder Spieler eine Handkarte aus und setzt damit einen Agenten {resource:agent} auf ein Feld. Wer keine Agenten mehr hat oder sie nicht mehr platzieren möchte, führt stattdessen seinen Aufdeckzug aus.',
+            'In turn, each player plays a hand card and places an agent {resource:agent} on a board space with it. Players without agents left, or who do not want to place any more agents, take their reveal turn instead.',
           ),
         ],
       },
@@ -111,8 +115,8 @@ function createRoundChapter(values: ManualGameValues): ManualChapter {
         title: text('2. Aufdeckzug', '2. Reveal turn'),
         bulletPoints: [
           text(
-            'Alle übrigen Handkarten werden aufgedeckt und ihre Aufdeckeffekte ausgeführt.',
-            'All remaining hand cards are revealed and their reveal effects resolved.',
+            'Alle Handkarten werden aufgedeckt und ihre Aufdeckeffekte ausgeführt.',
+            'All hand cards are revealed and their reveal effects resolved.',
           ),
           text(
             'Kontrollierte Orte und permanente Boni (z. B. der Sitz im Hohen Rat) bringen ihre Belohnungen.',
@@ -229,11 +233,11 @@ function createBoardChapter(values: ManualGameValues): ManualChapter {
             '{resource:location-control}: You take control of the location of the current conflict.',
           ),
           text(
-            `{resource:location-control-choice}: Du übernimmst einen Ort, auf dem einer deiner Agenten steht. Gehört er einem Gegner, zahlst du ${values.ownedLocationDefendingTroops} {resource:troop} aus deiner Garnison (${values.shieldedLocationDefendingTroops}, wenn der Ort geschildet ist).`,
+            `{resource:location-control-choice}: Du übernimmst einen Ort, auf dem einer deiner Agenten steht. Gehört er einem Gegner, zahlst du ${values.ownedLocationDefendingTroops} {resource:troop} aus deiner Garnison (${values.shieldedLocationDefendingTroops}, wenn der Ort geschützt ist).`,
             `{resource:location-control-choice}: You take control of a location with one of your agents on it. If an enemy owns it, you pay ${values.ownedLocationDefendingTroops} {resource:troop} from your garrison (${values.shieldedLocationDefendingTroops} if the location is shielded).`,
           ),
           text(
-            '{resource:shield-choice}: Ein eigener Ort wird geschildet und ist dadurch schwerer zu erobern.',
+            '{resource:shield-choice}: Ein eigener Ort wird geschützt und ist dadurch schwerer zu erobern.',
             '{resource:shield-choice}: One of your locations gets shielded and is harder to conquer.',
           ),
         ],
@@ -323,8 +327,8 @@ function createIntrigueTopic(values: ManualGameValues): ManualTopic {
   if (values.maxIntrigues) {
     bulletPoints.push(
       text(
-        `Du darfst höchstens ${values.maxIntrigues} Intrigen besitzen. Überzählige musst du abwerfen.`,
-        `You may hold at most ${values.maxIntrigues} intrigues. You have to discard any surplus.`,
+        `Du darfst höchstens ${values.maxIntrigues} Intrigen besitzen. Überzählige musst du sofort abwerfen.`,
+        `You may hold at most ${values.maxIntrigues} intrigues. You have to discard any surplus immediately.`,
       ),
     );
   }
@@ -395,7 +399,7 @@ function createConflictChapter(values: ManualGameValues): ManualChapter {
   if (values.useDreadnoughts) {
     winnerBulletPoints.push(
       text(
-        'Für jeden seiner Dreadnoughts im Konflikt darf der Sieger diesen zerstören, um 1 {resource:victory-point} zu erhalten und einen eigenen Ort zu schilden.',
+        'Für jeden seiner Dreadnoughts im Konflikt darf der Sieger diesen zerstören, um 1 {resource:victory-point} zu erhalten und einen eigenen Ort zu schützen.',
         'For each of their dreadnoughts in the conflict, the winner may trash it to gain 1 {resource:victory-point} and shield one of their locations.',
       ),
     );
@@ -417,7 +421,7 @@ function createConflictChapter(values: ManualGameValues): ManualChapter {
             'Whoever deploys units first chooses the conflict of the round. The available conflicts are those of the locations where they have an agent.',
           ),
           text(
-            `Gehört der Ort einem Gegner, verteidigt dieser automatisch mit ${values.ownedLocationDefendingTroops} {resource:troop} (${values.shieldedLocationDefendingTroops}, wenn der Ort geschildet ist). Diese Truppen kommen nicht aus seiner Garnison.`,
+            `Gehört der Ort einem Gegner, verteidigt dieser automatisch mit ${values.ownedLocationDefendingTroops} {resource:troop} (${values.shieldedLocationDefendingTroops}, wenn der Ort geschützt ist). Diese Truppen kommen nicht aus seiner Garnison.`,
             `If an enemy owns the location, they automatically defend with ${values.ownedLocationDefendingTroops} {resource:troop} (${values.shieldedLocationDefendingTroops} if the location is shielded). These troops do not come from their garrison.`,
           ),
         ],

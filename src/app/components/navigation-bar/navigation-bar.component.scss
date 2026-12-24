@@ -19,7 +19,7 @@
   align-items: flex-start;
   gap: 8px;
   padding: 8px;
-  overflow: hidden;
+  overflow: clip;
   transition: 0.9s;
   max-width: 500px;
   max-height: 1000px;

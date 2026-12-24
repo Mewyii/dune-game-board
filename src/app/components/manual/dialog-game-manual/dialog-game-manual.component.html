@@ -22,7 +22,10 @@
                   <div class="symbol-entries">
                     @for (entry of topic.symbolEntries; track $index) {
                       <div class="symbols" [innerHTML]="entry.symbols | duneSymbols: '32px'"></div>
-                      <div class="symbol-description">{{ t.translateLS(entry.description) }}</div>
+                      <div
+                        class="symbol-description"
+                        [innerHTML]="t.translateLS(entry.description) | duneSymbols: '22px'"
+                      ></div>
                     }
                   </div>
                 }

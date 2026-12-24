@@ -9,99 +9,93 @@ export function createSymbolGlossaryChapter(values: ManualGameValues): ManualCha
         title: text('Ressourcen', 'Resources'),
         symbolEntries: [
           {
+            symbols: '{resource:victory-point}',
+            description: text('Siegpunkt: Macht über Arrakis.', 'Victory point: Power over Arrakis.'),
+          },
+          {
             symbols: '{resource:solari}',
-            description: text('Solari: die Währung des Imperiums.', 'Solari: the currency of the empire.'),
+            description: text(
+              'Solari (in Mrd. Tonnen): die Währung des Imperiums.',
+              'Solari (in billion tons): the currency of the empire.',
+            ),
           },
           {
             symbols: '{resource:spice}',
             description: text(
-              'Spice: die wertvollste Ressource des Universums.',
-              'Spice: the most valuable resource of the universe.',
+              'Spice (in Tonnen): die wertvollste Ressource des Universums.',
+              'Spice (in tons): the most valuable resource of the universe.',
             ),
           },
           {
             symbols: '{resource:water}',
             description: text(
-              'Wasser und Wüstenausrüstung: Alles, was man zum Überleben in der Wüste braucht.',
-              'Water and Desert equipment: Everything needed to survive in the desert.',
+              'Wasser und Wüstenausrüstung (in Tonnen): Alles, was man zum Überleben in der Wüste braucht.',
+              'Water and Desert equipment (in tons): Everything needed to survive in the desert.',
             ),
+          },
+          {
+            symbols: '{resource:agent}',
+            description: text(
+              'Agent: Kann mit passenden Karten auf Feldern eingesetzt werden, um dessen Ressourcen zu erhalten.',
+              'Agent: Can be used with matching cards on board spaces to gain their resources.',
+            ),
+          },
+          {
+            symbols: '{resource:leader-health}',
+            description: text('Leben: Die Gesundheit deines Anführers.', 'Health: The health of your leader.'),
           },
           {
             symbols: '{resource:persuasion}',
             description: text('Überzeugung: zum Erwerben neuer Karten.', 'Persuasion: used to acquire new cards.'),
           },
           {
-            symbols: '{resource:victory-point}',
-            description: text(
-              'Siegpunkt: Repräsentiert die Kontrolle über Arrakis.',
-              'Victory point: Represents control over Arrakis.',
-            ),
-          },
-        ],
-      },
-      {
-        title: text('Karten', 'Cards'),
-        symbolEntries: [
-          { symbols: '{resource:card-draw}', description: text('Ziehe eine Karte.', 'Draw a card.') },
-          {
-            symbols: '{resource:card-draw-or-destroy}',
-            description: text('Ziehe eine Karte oder erhalte einen Fokus.', 'Draw a card or gain one focus.'),
-          },
-          { symbols: '{resource:card-discard}', description: text('Wirf eine Handkarte ab.', 'Discard a hand card.') },
-          {
             symbols: '{resource:focus}',
             description: text(
-              'Erhalte einen Fokus. Du kannst ihn während deines Aufdeckzugs entsorgen, um eine deiner Karten im Spiel oder in deinem Ablagestapel zu entsorgen.',
-              'Gain one focus. You may trash it during your reveal turn to trash one of your cards in play or in your discard pile.',
+              'Fokus: Kann während des Aufdeckzugs entsorgt werden, um eine Karte im Spiel oder im Ablagestapel zu entsorgen.',
+              'Focus: May be trashed during the reveal phase to trash a card in play or in the discard pile.',
             ),
           },
           {
-            symbols: '{resource:trash-self}',
-            description: text('Entsorge diese Karte sofort.', 'Immediately trash this card.'),
+            symbols: '{resource:troop}',
+            description: text(
+              'Truppe: Eine Einheit, die in den Konflikt eingesetzt werden kann um Schlachten zu führen.',
+              'Troop: A unit that can be used in the conflict to fight battles.',
+            ),
+          },
+          ...createOptionalDreadnoughtEntry(values),
+          {
+            symbols: '{resource:intrigue}',
+            description: text(
+              'Intrige: Kann als Komplott während des Zuges oder als Kampfintrige während der Kampfphase eingesetzt werden.',
+              'Intrigue: Can be used as a plot during the turn or as a combat intrigue during the combat phase.',
+            ),
           },
           {
             symbols: '{resource:foldspace}',
             description: text(
-              'Erhalte eine Faltraum-Karte auf deine Hand.',
-              'Foldspace: Gain a foldspace card and put it into your hand.',
+              'Faltraum: Eine einmalig benutzbare Karte mit vielen Symbolen, die man direkt auf die Hand erhält.',
+              'Foldspace: A one-time use card with many symbols that you receive directly into your hand.',
             ),
           },
-          { symbols: '{resource:intrigue}', description: text('Ziehe eine Intrige.', 'Draw an intrigue.') },
-          { symbols: '{resource:intrigue-trash}', description: text('Entsorge eine Intrige.', 'Trash an intrigue.') },
         ],
       },
       {
-        title: text('Brett und Konflikt', 'Board and conflict'),
+        title: text('Felder und Orte', 'Board spaces and locations'),
         symbolEntries: [
-          {
-            symbols: '{resource:agent}',
-            description: text('Erhalte einen zusätzlichen Agenten.', 'Gain an additional agent.'),
-          },
           {
             symbols: '{resource:agent-lift}',
             description: text('Nimm einen deiner eingesetzten Agenten zurück.', 'Take back one of your placed agents.'),
           },
           {
-            symbols: '{resource:sword}',
+            symbols: '{resource:spice-accumulation}',
             description: text(
-              'Schwert: zusätzliche Kampfstärke im Konflikt.',
-              'Sword: additional combat strength in the conflict.',
+              'Befindet sich auf diesem Feld am Rundenende kein Agent, lege 1 zusätzliches {resource:spice} darauf.',
+              'If there is no agent on this board space at the end of the round, place 1 additional {resource:spice} on it.',
             ),
           },
           {
-            symbols: '{resource:troop}',
-            description: text('Erhalte eine Truppe in deine Garnison.', 'Gain one troop into your garrison.'),
-          },
-          {
-            symbols: '{resource:troop-trash}',
-            description: text('Entsorge eine Truppe aus deiner Garnison.', 'Trash a troop in your garrison.'),
-          },
-          {
-            symbols: '{resource:combat}',
-            description: text(
-              'Du darfst in diesem Zug Einheiten in den Konflikt schicken.',
-              'You may send units into the conflict during this turn.',
-            ),
+            symbols: '{resource:council-seat-small}',
+            description: text('Erhalte deinen Sitz im Hohen Rat.', 'Gain your seat in the High Council.'),
           },
           {
             symbols: '{resource:location-control}',
@@ -119,17 +113,52 @@ export function createSymbolGlossaryChapter(values: ManualGameValues): ManualCha
           },
           {
             symbols: '{resource:shield-choice}',
-            description: text('Schilde einen eigenen Ort.', 'Shield one of your locations.'),
+            description: text('Schütze einen eigenen Ort.', 'Shield one of your locations.'),
           },
-          {
-            symbols: '{resource:spice-accumulation}',
-            description: text('Erhalte das angesammelte Spice des Feldes.', 'Gain the accumulated spice of the space.'),
-          },
-          ...createOptionalSymbolEntries(values),
         ],
       },
       {
-        title: text('Fraktionen und Anführer', 'Factions and leaders'),
+        title: text('Karten', 'Cards'),
+        symbolEntries: [
+          { symbols: '{resource:card-draw}', description: text('Ziehe eine Karte.', 'Draw a card.') },
+          {
+            symbols: '{resource:card-draw-or-destroy}',
+            description: text('Ziehe eine Karte oder erhalte einen Fokus.', 'Draw a card or gain one focus.'),
+          },
+          { symbols: '{resource:card-discard}', description: text('Wirf eine Handkarte ab.', 'Discard a hand card.') },
+          { symbols: '{resource:intrigue-trash}', description: text('Entsorge eine Intrige.', 'Trash an intrigue.') },
+          {
+            symbols: '{resource:trash-self}',
+            description: text('Entsorge diese Karte sofort.', 'Immediately trash this card.'),
+          },
+        ],
+      },
+      {
+        title: text('Konflikt', 'Conflict'),
+        symbolEntries: [
+          {
+            symbols: '{resource:sword}',
+            description: text(
+              'Erhalte eine zusätzliche Kampfstärke im Konflikt.',
+              'Gain an additional combat strength in the conflict.',
+            ),
+          },
+          {
+            symbols: '{resource:troop-trash}',
+            description: text('Entsorge eine Truppe aus deiner Garnison.', 'Trash a troop in your garrison.'),
+          },
+          {
+            symbols: '{resource:combat}',
+            description: text(
+              'Du darfst in diesem Zug Einheiten in den Konflikt schicken.',
+              'You may send units into the conflict during this turn.',
+            ),
+          },
+          ...createOptionalDreadnoughtEffectsEntry(values),
+        ],
+      },
+      {
+        title: text('Sonstiges', 'Other'),
         symbolEntries: [
           {
             symbols: '{resource:faction-influence-up-choice}',
@@ -144,10 +173,6 @@ export function createSymbolGlossaryChapter(values: ManualGameValues): ManualCha
               'Verliere 1 Einfluss bei einer Fraktion deiner Wahl.',
               'Lose 1 influence with a faction of your choice.',
             ),
-          },
-          {
-            symbols: '{resource:council-seat-small}',
-            description: text('Erhalte deinen Sitz im Hohen Rat.', 'Gain your seat in the High Council.'),
           },
           {
             symbols: '{faction:fremen}',
@@ -171,13 +196,10 @@ export function createSymbolGlossaryChapter(values: ManualGameValues): ManualCha
             ),
           },
           {
-            symbols: '{resource:leader-health}',
-            description: text('Erhalte ein Leben für deinen Anführer.', 'Gain one health for your leader.'),
-          },
-          {
             symbols: '{resource:leader-wound}',
             description: text('Verwunde einen Anführer.', 'Wound a leader.'),
           },
+          ...createOptionalTechEntries(values),
         ],
       },
     ],
@@ -205,7 +227,7 @@ export function createAiChapter(): ManualChapter {
   };
 }
 
-function createOptionalSymbolEntries(values: ManualGameValues): ManualSymbolEntry[] {
+function createOptionalTechEntries(values: ManualGameValues): ManualSymbolEntry[] {
   const entries: ManualSymbolEntry[] = [
     {
       symbols: '{resource:tech}',
@@ -217,11 +239,26 @@ function createOptionalSymbolEntries(values: ManualGameValues): ManualSymbolEntr
           ),
     },
   ];
+  return entries;
+}
+
+function createOptionalDreadnoughtEntry(values: ManualGameValues): ManualSymbolEntry[] {
+  const entries: ManualSymbolEntry[] = [];
   if (values.useDreadnoughts) {
     entries.push({
       symbols: '{resource:dreadnought}',
-      description: text('Erhalte einen Leichter.', 'Gain a lighter or retreat one from the conflict.'),
+      description: text(
+        'Leichter: Eine starke Einheit, die nach einem Sieg im Kampf in {resource:victory-point} umgewandelt werden kann.',
+        'Lighter: A strong unit that can be converted into a {resource:victory-point} after winning a combat.',
+      ),
     });
+  }
+  return entries;
+}
+
+function createOptionalDreadnoughtEffectsEntry(values: ManualGameValues): ManualSymbolEntry[] {
+  const entries: ManualSymbolEntry[] = [];
+  if (values.useDreadnoughts) {
     entries.push({
       symbols: '{resource:dreadnought-retreat}',
       description: text('Ziehe einen Leichter aus dem Konflikt zurück.', 'Retreat a lighter from the conflict.'),

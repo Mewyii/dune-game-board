@@ -19,10 +19,10 @@
   align-items: center;
   gap: 4px;
   padding: 8px;
-  overflow: hidden;
-  transition: 0.7s;
+  transition: 0.9s;
   max-width: 500px;
   max-height: 1000px;
+  overflow: clip;
 }
 
 .player-container.hidden {
