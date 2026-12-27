@@ -15,29 +15,37 @@
     </button>
   </div>
   <div [class]="'player-container ' + (showAudioSelection ? 'shown' : 'hidden')">
+    @if (currentMusic) {
+      <div class="current-music">
+        <span class="subtitle">Currently playing:</span>
+        <a class="current-music-title" [href]="currentMusic.url" target="_blank" rel="noopener">{{ currentMusic.title }}</a>
+        <span class="current-music-artist">{{ currentMusic.artist }}</span>
+      </div>
+    }
     <mat-slide-toggle
       [color]="'accent'"
       [checked]="autoplayMusic"
       (change)="onAutoplayMusicClicked()"
       [style.marginBottom]="'12px'"
-      ><span [style.color]="'#fffcfa'" [style.marginLeft]="'2px'">Play Music</span></mat-slide-toggle
+      ><span [style.color]="'rgb(240, 223, 200)'" [style.marginLeft]="'2px'">Play Music</span></mat-slide-toggle
     >
-    <span class="subtitle">Music Volume</span>
+    <span class="subtitle">Ambient Volume</span>
     <input
       class="volume-slider"
       type="range"
       min="0"
       max="1"
       step="0.025"
-      [value]="musicVolume"
-      (input)="onMusicVolumeChange($event)"
-      aria-label="Music volume"
+      [value]="ambientVolume"
+      (input)="onAmbientVolumeChange($event)"
+      aria-label="Ambient volume"
     />
     <dune-soundcloud-player
       [musicId]="1935683711"
       [type]="'playlists'"
       [autoplay]="autoplayMusic"
-      [volume]="musicVolume * 40"
+      [volume]="musicPlayerVolume"
+      (soundChanged)="onCurrentMusicChanged($event)"
       [style.visibility]="'hidden'"
       [style.height]="0"
     ></dune-soundcloud-player>
@@ -48,15 +56,15 @@
       min="0"
       max="1"
       step="0.025"
-      [value]="effectsVolume"
-      (input)="onEffectsVolumeChange($event)"
-      aria-label="Effects volume"
+      [value]="soundEffectsVolume"
+      (input)="onSoundEffectsVolumeChange($event)"
+      aria-label="Sound effects volume"
     />
     <dune-soundcloud-player
       [musicId]="1985154320"
       [type]="'playlists'"
       [autoplay]="autoplayMusic"
-      [volume]="effectsVolume * 40"
+      [volume]="ambientEffectsPlayerVolume"
       [style.visibility]="'hidden'"
       [style.height]="0"
     ></dune-soundcloud-player>

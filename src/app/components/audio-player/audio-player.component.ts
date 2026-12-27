@@ -1,7 +1,11 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { Subscription } from 'rxjs';
+import { PlayingSound } from './soundcloud-player/soundcloud-player.component';
+import { AudioVolumeService, ambientEffectsToMusicVolumeRatio } from 'src/app/services/audio-volume.service';
 import { SettingsService } from 'src/app/services/settings.service';
 import { TranslateService } from 'src/app/services/translate-service';
+
+const soundCloudMaxVolume = 40;
 
 @Component({
   selector: 'dune-audio-player',
@@ -12,12 +16,16 @@ import { TranslateService } from 'src/app/services/translate-service';
 })
 export class AudioPlayerComponent implements OnInit, OnDestroy {
   private settingsService = inject(SettingsService);
+  private audioVolumeService = inject(AudioVolumeService);
   t = inject(TranslateService);
 
   public showAudioSelection = false;
   public autoplayMusic = false;
-  public musicVolume = 0.9;
-  public effectsVolume = 0.3;
+  public ambientVolume = 0;
+  public soundEffectsVolume = 0;
+  public musicPlayerVolume = 0;
+  public ambientEffectsPlayerVolume = 0;
+  public currentMusic: PlayingSound | undefined;
 
   subscriptions: Subscription[] = [];
 
@@ -25,7 +33,15 @@ export class AudioPlayerComponent implements OnInit, OnDestroy {
     const autoPlaySub = this.settingsService.autoplayMusic$.subscribe((value) => {
       this.autoplayMusic = value;
     });
-    this.subscriptions.push(autoPlaySub);
+    const ambientVolumeSub = this.audioVolumeService.ambientVolume$.subscribe((volume) => {
+      this.ambientVolume = volume;
+      this.musicPlayerVolume = volume * soundCloudMaxVolume;
+      this.ambientEffectsPlayerVolume = volume * ambientEffectsToMusicVolumeRatio * soundCloudMaxVolume;
+    });
+    const soundEffectsVolumeSub = this.audioVolumeService.soundEffectsVolume$.subscribe((volume) => {
+      this.soundEffectsVolume = volume;
+    });
+    this.subscriptions.push(autoPlaySub, ambientVolumeSub, soundEffectsVolumeSub);
   }
 
   ngOnDestroy(): void {
@@ -38,19 +54,23 @@ export class AudioPlayerComponent implements OnInit, OnDestroy {
     this.settingsService.setAutoplayMusic(!this.autoplayMusic);
   }
 
-  onMusicVolumeChange(event: Event): void {
-    if (!(event.target instanceof HTMLInputElement)) {
-      return;
-    }
-
-    this.musicVolume = Number(event.target.value);
+  onCurrentMusicChanged(sound: PlayingSound): void {
+    this.currentMusic = sound;
   }
 
-  onEffectsVolumeChange(event: Event): void {
+  onAmbientVolumeChange(event: Event): void {
     if (!(event.target instanceof HTMLInputElement)) {
       return;
     }
 
-    this.effectsVolume = Number(event.target.value);
+    this.audioVolumeService.setAmbientVolume(Number(event.target.value));
+  }
+
+  onSoundEffectsVolumeChange(event: Event): void {
+    if (!(event.target instanceof HTMLInputElement)) {
+      return;
+    }
+
+    this.audioVolumeService.setSoundEffectsVolume(Number(event.target.value));
   }
 }

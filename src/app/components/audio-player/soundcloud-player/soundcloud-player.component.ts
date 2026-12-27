@@ -2,10 +2,12 @@ import {
   AfterViewInit,
   ChangeDetectionStrategy,
   Component,
+  EventEmitter,
   Input,
   OnChanges,
   OnDestroy,
   OnInit,
+  Output,
   SimpleChanges,
   inject,
 } from '@angular/core';
@@ -14,6 +16,12 @@ import { SettingsService } from 'src/app/services/settings.service';
 
 const delayBeforePlayAttemptInMs = 5000;
 const maxPlayAttempts = 3;
+
+export interface PlayingSound {
+  title: string;
+  artist: string;
+  url: string;
+}
 
 @Component({
   selector: 'dune-soundcloud-player',
@@ -29,6 +37,7 @@ export class SoundcloudPlayerComponent implements OnInit, OnChanges, AfterViewIn
   @Input() type: 'tracks' | 'playlists' = 'tracks';
   @Input() volume = 50;
   @Input() autoplay: boolean = false;
+  @Output() soundChanged = new EventEmitter<PlayingSound>();
 
   public baseUrl = 'https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/';
   public srcSettings =
@@ -64,6 +73,9 @@ export class SoundcloudPlayerComponent implements OnInit, OnChanges, AfterViewIn
     this.widget = SC.Widget(this.musicId + '');
     this.widget.bind('ready', () => {
       this.widget?.setVolume(this.volume);
+    });
+    this.widget.bind('play', () => {
+      this.emitCurrentSound();
     });
 
     if (this.autoplay && this.widget) {
@@ -127,15 +139,22 @@ export class SoundcloudPlayerComponent implements OnInit, OnChanges, AfterViewIn
 
     this.widget.isPaused((isPaused) => {
       if (!isPaused) {
-        this.widget?.getCurrentSound((sound) => {
-          console.log('Now playing: ' + sound.user.username + ': ' + sound.title);
-        });
         return;
       }
 
       if (this.remainingPlayAttempts > 0) {
         this.schedulePlayAttempt();
       }
+    });
+  }
+
+  private emitCurrentSound() {
+    this.widget?.getCurrentSound((sound) => {
+      this.soundChanged.emit({
+        title: sound.title,
+        artist: sound.user.username,
+        url: sound.permalink_url,
+      });
     });
   }
 }

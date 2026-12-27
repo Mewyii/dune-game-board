@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
+import { AudioVolumeService } from './audio-volume.service';
 
 export type SoundType =
   | 'click'
@@ -84,7 +85,7 @@ export class AudioManager {
     shield: { url: 'assets/audio/sounds/card-buy.mp3', volume: 0.3 },
   };
 
-  constructor() {}
+  private audioVolumeService = inject(AudioVolumeService);
 
   playSound(sound: SoundType, chorusAmount = 1) {
     const soundToPlay = this.sounds[sound];
@@ -98,7 +99,7 @@ export class AudioManager {
 
   private play(sound: Sound) {
     const audio = new Audio(sound.url);
-    audio.volume = sound.volume;
+    audio.volume = sound.volume * this.audioVolumeService.soundEffectsVolume;
     audio.play();
   }
 }

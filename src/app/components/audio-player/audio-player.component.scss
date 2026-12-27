@@ -1,5 +1,5 @@
 .audio-container {
-  color: #fffcfa;
+  color: rgb(240, 223, 200);
   box-sizing: border-box;
   transition: 0.7s;
   display: flex;
@@ -40,7 +40,26 @@
 }
 
 .subtitle {
-  font-size: 14px;
+  font-size: 12px;
+}
+
+.current-music {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 300px;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.current-music-title {
+  color: #e49944;
+  overflow-wrap: anywhere;
+}
+
+.current-music-artist {
+  font-size: 12px;
+  opacity: 0.8;
 }
 
 .volume-slider {
