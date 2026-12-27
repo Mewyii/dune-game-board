@@ -11,7 +11,7 @@ import { IntrigueDeckCard } from '../intrigue';
 import { ActionType } from '../location';
 import { Player } from '../player';
 import { EffectPlayerTurnTiming } from '../reward';
-import { StructuredConversionEffectWithGameElement, TurnInfo } from '../turn-info';
+import { LeaderCustomConversionChoice, StructuredConversionEffectWithGameElement, TurnInfo } from '../turn-info';
 import { GameState } from './game-state';
 
 export interface CardGameAdjustmentsGameInterface {
@@ -79,6 +79,7 @@ export interface CardGameAdjustmentsGameInterface {
   updatePlayerTurnInfo: (playerId: number, turnInfo: Partial<TurnInfo>) => void;
   addPlayerRewardChoice: (playerId: number, reward: Effect) => void;
   addPlayerConversionChoice: (playerId: number, conversionChoice: StructuredConversionEffectWithGameElement) => void;
+  addPlayerLeaderCustomConversionChoice: (playerId: number, conversionChoice: LeaderCustomConversionChoice) => void;
   removePlayerRewardChoice: (playerId: number, id: string) => void;
 
   // Game Modifiers

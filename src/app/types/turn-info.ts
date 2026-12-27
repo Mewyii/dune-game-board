@@ -1,9 +1,10 @@
 import { ImperiumDeckCard } from '../services/cards.service';
 import { GameElement } from '../services/game-manager.service';
 import { CombatUnitType } from './combat-unit';
-import { StructuredChoiceEffect, StructuredConversionEffect } from './effect';
+import { EffectReward, StructuredChoiceEffect, StructuredConversionEffect } from './effect';
 import { ActiveFactionType } from './faction';
 import { IntrigueDeckCard } from './intrigue';
+import { LanguageString } from './language';
 import { ActionField } from './location';
 import { TechTileCard } from './tech-tile';
 
@@ -15,6 +16,12 @@ export interface StructuredChoiceEffectWithGameElement extends StructuredChoiceE
 export interface StructuredConversionEffectWithGameElement extends StructuredConversionEffect {
   exlusiveChoiceOfMultipleEffectsId?: string;
   element?: GameElement;
+}
+
+// The conversion reward is not a structured effect but the custom conversion function of the player's leader.
+export interface LeaderCustomConversionChoice {
+  effectCosts: EffectReward[];
+  rewardDescription: LanguageString;
 }
 
 export interface TurnInfo {

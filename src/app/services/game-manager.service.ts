@@ -43,7 +43,11 @@ import { AIManager } from './ai/ai.manager';
 
 import { MatDialog } from '@angular/material/dialog';
 import { CardGameAdjustmentsGameInterface, GameState } from 'src/app/types/ai';
-import { StructuredChoiceEffectWithGameElement, StructuredConversionEffectWithGameElement } from 'src/app/types/turn-info';
+import {
+  LeaderCustomConversionChoice,
+  StructuredChoiceEffectWithGameElement,
+  StructuredConversionEffectWithGameElement,
+} from 'src/app/types/turn-info';
 import { CardAcquiringPlacementType } from '../constants/board-settings';
 import { imperiumCardsGameAdjustments } from '../constants/imperium-cards-game-adjustments';
 import { leadersGameAdjustments } from '../constants/leaders-game-adjustments';
@@ -1848,6 +1852,28 @@ export class GameManager {
     }
   }
 
+  resolveLeaderCustomConversionIfPossible(playerId: number, conversionChoice: LeaderCustomConversionChoice) {
+    const player = this.playersService.getPlayer(playerId);
+    const leader = this.leadersService.getLeader(playerId);
+    if (!player || !leader?.customConversionFunction) {
+      return false;
+    }
+
+    const gameState = this.getGameState(player);
+    if (!playerCanPayCosts(conversionChoice.effectCosts, player, gameState)) {
+      this.notificationService.showWarning(this.t.translate('playerboardWarningNotEnoughResources'));
+      return false;
+    }
+
+    for (const cost of conversionChoice.effectCosts) {
+      this.effectsService.payCostForPlayer(player.id, cost);
+    }
+
+    leader.customConversionFunction(player, this.getGameState(player), this.getUsableGameCommands());
+    this.resolveRewardChoices();
+    return true;
+  }
+
   acquireImperiumCard(
     playerId: number,
     card: ImperiumRowCard | ImperiumDeckCard,
@@ -2139,6 +2165,8 @@ export class GameManager {
       addPlayerRewardChoice: (playerId, reward) => this.effectsService.addPlayerRewardChoiceIfResolvable(playerId, reward),
       addPlayerConversionChoice: (playerId, reward) =>
         this.playerRewardChoicesService.addPlayerConversionChoice(playerId, reward),
+      addPlayerLeaderCustomConversionChoice: (playerId, conversionChoice) =>
+        this.playerRewardChoicesService.addPlayerLeaderCustomConversionChoice(playerId, conversionChoice),
       removePlayerRewardChoice: (playerId, id) => this.playerRewardChoicesService.removePlayerRewardChoice(playerId, id),
       dialog: this.dialog,
       translation: this.t,

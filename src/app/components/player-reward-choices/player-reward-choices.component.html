@@ -115,6 +115,45 @@
         }
       </div>
     }
+    @for (
+      customConversion of playerRewardChoices.leaderCustomConversionChoices;
+      track customConversion.id;
+      let idx = $index
+    ) {
+      <div
+        [class]="'rewards-choice ' + (activeEffectId === 'customConversion' + idx ? 'active' : '')"
+        [class.read-only]="!isActivePlayerDecidedHere"
+        (click)="setEffectActive('customConversion' + idx)"
+      >
+        <div class="custom-conversion-container">
+          @for (effectCost of customConversion.choice.effectCosts; track $index) {
+            <dune-reward-array [rewards]="[effectCost]" [textColor]="'white'"></dune-reward-array>
+          }
+          <dune-reward-array [rewards]="[{ type: 'helper-trade' }]"></dune-reward-array>
+          <div [innerHTML]="t.translateLS(customConversion.choice.rewardDescription) | duneSymbols: '22px'"></div>
+        </div>
+        @if (activeEffectId === 'customConversion' + idx) {
+          <div class="control-bar">
+            <button
+              class="tech-buy-button"
+              mat-fab
+              [color]="'accent'"
+              (click)="onConvertLeaderCustomConversionClicked(customConversion)"
+            >
+              <mat-icon>check</mat-icon>
+            </button>
+            <button
+              class="tech-buy-button"
+              mat-fab
+              [color]="'accent'"
+              (click)="onDenyLeaderCustomConversionClicked(customConversion.id)"
+            >
+              <mat-icon>clear</mat-icon>
+            </button>
+          </div>
+        }
+      </div>
+    }
   }
   @if (deployableUnits && !activePlayer?.isAI) {
     <div

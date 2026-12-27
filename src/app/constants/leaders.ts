@@ -34,8 +34,8 @@ export const leaders: Leader[] = [
       de: 'Atreides-Ausbildung',
     },
     passiveDescription: {
-      en: 'Whenever you send an agent to a {faction:fremen} or {faction:spice} board space: {resource:signet}',
-      de: 'Immer wenn du einen Agenten zu einem {faction:fremen}- oder {faction:spice}-Feld entsendest: {resource:signet}',
+      en: 'Whenever you send an agent to a {faction:fremen} or {faction:spice} board space: {resource:leader-health} {resource:helper-trade} {resource:signet}',
+      de: 'Immer wenn du einen Agenten zu einem {faction:fremen}- oder {faction:spice}-Feld entsendest: {resource:leader-health} {resource:helper-trade} {resource:signet}',
     },
     signetName: {
       en: 'Kwisatz Haderach',
@@ -54,7 +54,7 @@ export const leaders: Leader[] = [
     startingResources: [
       {
         type: 'leader-health',
-        amount: 3,
+        amount: 4,
       },
       {
         type: 'troop',
@@ -219,8 +219,8 @@ export const leaders: Leader[] = [
       de: 'Rücksichtsloser Ehrgeiz',
     },
     signetDescription: {
-      en: 'Select a card from the imperium row. Activate its agent effect. Then trash it.',
-      de: 'Wähle eine Karte aus der Imperium-Reihe. Aktiviere ihren Agenten-Effekt. Entsorge sie anschließend.',
+      en: '{resource:leader-health} {resource:helper-trade} Select a card from the imperium row. Activate its agent effect. Then trash it.',
+      de: '{resource:leader-health} {resource:helper-trade} Wähle eine Karte aus der Imperium-Reihe. Aktiviere ihren Agenten-Effekt. Entsorge sie anschließend.',
     },
     imageUrl: '/assets/images/leaders/feyd.png',
     type: 'new',
@@ -231,7 +231,7 @@ export const leaders: Leader[] = [
     startingResources: [
       {
         type: 'leader-health',
-        amount: 3,
+        amount: 4,
       },
       {
         type: 'troop',
@@ -498,8 +498,8 @@ export const leaders: Leader[] = [
       de: 'Pflanzen des Paradieses',
     },
     signetDescription: {
-      en: '{resource:signet} {resource:helper-or} {resource:water}{resource:water}{resource:helper-trade}{resource:signet;amount:3} {resource:helper-or} {resource:signet;amount:3}{resource:helper-trade}{resource:victory-point}',
-      de: '{resource:signet} {resource:helper-or} {resource:water}{resource:water}{resource:helper-trade}{resource:signet;amount:3} {resource:helper-or} {resource:signet;amount:3}{resource:helper-trade}{resource:victory-point}',
+      en: '{resource:signet} {resource:helper-or} {resource:water}{resource:water}{resource:helper-trade}{resource:signet;amount:2} {resource:helper-or} {resource:signet;amount:3}{resource:helper-trade}{resource:victory-point}',
+      de: '{resource:signet} {resource:helper-or} {resource:water}{resource:water}{resource:helper-trade}{resource:signet;amount:2} {resource:helper-or} {resource:signet;amount:3}{resource:helper-trade}{resource:victory-point}',
     },
     imageUrl: '/assets/images/leaders/liet.png',
     type: 'new',

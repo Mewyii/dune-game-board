@@ -2,7 +2,11 @@ import { inject, Injectable } from '@angular/core';
 import { cloneDeep } from 'lodash';
 import { BehaviorSubject, distinctUntilChanged, map } from 'rxjs';
 import { Effect, EffectRewardType, EffectType } from 'src/app/types';
-import { StructuredChoiceEffectWithGameElement, StructuredConversionEffectWithGameElement } from 'src/app/types/turn-info';
+import {
+  LeaderCustomConversionChoice,
+  StructuredChoiceEffectWithGameElement,
+  StructuredConversionEffectWithGameElement,
+} from 'src/app/types/turn-info';
 import { GameStatePersistenceService } from './persistence/game-state-persistence.service';
 
 export interface PlayerRewardChoice<T> {
@@ -15,6 +19,7 @@ export interface PlayerRewardChoices {
   rewardChoices: PlayerRewardChoice<Effect>[];
   rewardsChoices: PlayerRewardChoice<Effect[]>[];
   conversionEffectChoices: PlayerRewardChoice<StructuredConversionEffectWithGameElement>[];
+  leaderCustomConversionChoices: PlayerRewardChoice<LeaderCustomConversionChoice>[];
   eitherOrEffectChoices: PlayerRewardChoice<StructuredChoiceEffectWithGameElement>[];
   customChoices: PlayerRewardChoice<string>[];
   conflictChoice: PlayerRewardChoice<boolean> | undefined;
@@ -219,6 +224,26 @@ export class PlayerRewardChoicesService {
     this.addPlayerChoiceNeedsProcessing(playerId, id);
   }
 
+  addPlayerLeaderCustomConversionChoice(playerId: number, conversionChoice: LeaderCustomConversionChoice) {
+    const playerRewardChoices = this.playersRewardChoices;
+
+    const index = playerRewardChoices.findIndex((x) => x.playerId === playerId);
+    const id = crypto.randomUUID();
+
+    if (index > -1) {
+      playerRewardChoices[index].leaderCustomConversionChoices.push({ id: id, choice: conversionChoice });
+      this.playersRewardChoicesSubject.next(playerRewardChoices);
+    } else {
+      const newPlayerRewardChoices = this.getInitialPlayerRewardChoices(playerId);
+      newPlayerRewardChoices.leaderCustomConversionChoices.push({ id: id, choice: conversionChoice });
+      playerRewardChoices.push(newPlayerRewardChoices);
+
+      this.playersRewardChoicesSubject.next(playerRewardChoices);
+    }
+
+    this.addPlayerChoiceNeedsProcessing(playerId, id);
+  }
+
   addPlayerEitherOrChoice(playerId: number, choiceCoice: StructuredChoiceEffectWithGameElement) {
     const playerRewardChoices = this.playersRewardChoices;
 
@@ -313,6 +338,20 @@ export class PlayerRewardChoicesService {
     }
   }
 
+  removePlayerLeaderCustomConversionChoice(playerId: number, id: string) {
+    const playerRewardChoices = this.playersRewardChoices;
+
+    const index = playerRewardChoices.findIndex((x) => x.playerId === playerId);
+
+    if (index > -1) {
+      playerRewardChoices[index].leaderCustomConversionChoices = playerRewardChoices[
+        index
+      ].leaderCustomConversionChoices.filter((x) => x.id !== id);
+      this.playersRewardChoicesSubject.next(playerRewardChoices);
+      this.removePlayerChoiceNeedsProcessing(playerId, id);
+    }
+  }
+
   removePlayerEitherOrChoice(playerId: number, id: string, exlusiveChoiceOfMultipleEffectsId?: string) {
     const playerRewardChoices = this.playersRewardChoices;
 
@@ -392,6 +431,7 @@ export class PlayerRewardChoicesService {
       rewardsChoices: [],
       customChoices: [],
       conversionEffectChoices: [],
+      leaderCustomConversionChoices: [],
       eitherOrEffectChoices: [],
       conflictChoice: undefined,
     };

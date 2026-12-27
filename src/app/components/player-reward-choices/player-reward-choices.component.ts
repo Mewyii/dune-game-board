@@ -18,7 +18,11 @@ import { TranslateService } from 'src/app/services/translate-service';
 import { MinimizableDialogsService, MinimizedDialog } from '../immediate-effects/minimizable-dialogs.service';
 import { Effect, StructuredConversionEffect, StructuredRewardEffect } from 'src/app/types';
 import { Player } from 'src/app/types/player';
-import { StructuredChoiceEffectWithGameElement, StructuredConversionEffectWithGameElement } from 'src/app/types/turn-info';
+import {
+  LeaderCustomConversionChoice,
+  StructuredChoiceEffectWithGameElement,
+  StructuredConversionEffectWithGameElement,
+} from 'src/app/types/turn-info';
 
 @Component({
   selector: 'dune-player-reward-choices',
@@ -164,6 +168,20 @@ export class PlayerRewardChoicesComponent implements OnInit, OnDestroy {
 
   onDenyConversionClicked(id: string) {
     this.playerRewardChoicesService.removePlayerConversionChoice(this.activePlayerId, id);
+  }
+
+  onConvertLeaderCustomConversionClicked(conversion: PlayerRewardChoice<LeaderCustomConversionChoice>) {
+    const conversionSuccessFull = this.gameManager.resolveLeaderCustomConversionIfPossible(
+      this.activePlayerId,
+      conversion.choice,
+    );
+    if (conversionSuccessFull) {
+      this.playerRewardChoicesService.removePlayerLeaderCustomConversionChoice(this.activePlayerId, conversion.id);
+    }
+  }
+
+  onDenyLeaderCustomConversionClicked(id: string) {
+    this.playerRewardChoicesService.removePlayerLeaderCustomConversionChoice(this.activePlayerId, id);
   }
 
   onDeployTroopsClicked(amount: number) {

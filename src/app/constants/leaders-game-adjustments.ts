@@ -19,6 +19,7 @@ import { playerCanPayCosts } from '../helpers/rewards';
 import { ImperiumDeckCard, ImperiumRowCard } from '../services/cards.service';
 import { FieldCostsModifier, FieldRewardsModifier, GameModifiers } from '../services/game-modifier.service';
 import { TechTileDeckCard } from '../services/tech-tiles.service';
+import { LanguageString } from '../types/language';
 
 export interface LeaderGameAdjustments {
   id: string;
@@ -27,6 +28,7 @@ export interface LeaderGameAdjustments {
   customSignetEffects?: StructuredEffect[];
   customSignetFunction?: (player: Player, gameState: GameState, game: CardGameAdjustmentsGameInterface) => void;
   customSignetAIFunction?: (player: Player, gameState: GameState, game: CardGameAdjustmentsGameInterface) => void;
+  customConversionFunction?: (player: Player, gameState: GameState, game: CardGameAdjustmentsGameInterface) => void;
   customTimedActivatedFunctions?: TimedFunction[];
   customTimedFunctions?: TimedFunction[];
   customTimedAIFunctions?: TimedFunction[];
@@ -43,15 +45,42 @@ export interface LeaderGameAdjustments {
 export const leadersGameAdjustments: LeaderGameAdjustments[] = [
   {
     id: 'Paul Atreides',
-    gameModifiers: {
-      fieldReward: [
-        { id: 'paul-fremen-signet-reward', rewardType: 'signet', amount: 1, actionType: 'fremen' },
-        { id: 'paul-fremen-signet-reward', rewardType: 'signet', amount: 1, actionType: 'spice' },
-      ],
+    aiAdjustments: {
+      fieldEvaluationModifier: (player, gameState, field) =>
+        isPaulSignetBoardSpace(field) && shouldPaulTradeLeaderHealthForSignet(gameState) ? 1.05 : 1,
     },
+    customTimedFunctions: [
+      {
+        timing: 'timing-agent-placed',
+        function: (player: Player, gameState: GameState, game: CardGameAdjustmentsGameInterface) => {
+          if (player.isAI || gameState.playerResources['leader-health'] < 1 || !isPaulAgentOnSignetBoardSpace(gameState)) {
+            return;
+          }
+
+          game.addPlayerConversionChoice(player.id, {
+            type: 'helper-trade',
+            effectCosts: { type: 'reward', effectRewards: [{ type: 'leader-health' }] },
+            effectConversionRewards: { type: 'reward', effectRewards: [{ type: 'signet' }] },
+          });
+        },
+      },
+    ],
+    customTimedAIFunctions: [
+      {
+        timing: 'timing-agent-placed',
+        function: (player: Player, gameState: GameState, game: CardGameAdjustmentsGameInterface) => {
+          if (!isPaulAgentOnSignetBoardSpace(gameState) || !shouldPaulTradeLeaderHealthForSignet(gameState)) {
+            return;
+          }
+
+          game.payCostForPlayer(player.id, { type: 'leader-health' });
+          game.addRewardToPlayer(player.id, { type: 'signet' });
+        },
+      },
+    ],
     customSignetFunction: (player: Player, gameState: GameState, game: CardGameAdjustmentsGameInterface) => {
       const signetCount = gameState.playerResources.signet;
-      if (signetCount > 3) {
+      if (signetCount >= paulMaxUsefulSignets) {
         game.addRewardToPlayer(player.id, { type: 'card-draw' });
         game.addRewardToPlayer(player.id, { type: 'agent-lift' });
         game.resolveRewardChoices();
@@ -79,7 +108,7 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
     signetRingValue: (player, gameState) => {
       let value = 0;
       const signetCount = gameState.playerResources.signet;
-      if (signetCount > 3) {
+      if (signetCount >= paulMaxUsefulSignets) {
         if (gameState.playerAgentsOnFields.length > 0) {
           value += 5.0;
         } else {
@@ -92,7 +121,7 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
     },
     signetTokenOrFieldMarkerValue: (player, gameState, targetBoardSpace) => {
       const signetCount = gameState.playerResources.signet;
-      if (signetCount > 3) {
+      if (signetCount >= paulMaxUsefulSignets) {
         return 0;
       } else {
         return 1.25;
@@ -255,11 +284,22 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
         return;
       }
 
-      const imperiumRowCards = gameState.imperiumRowCards;
-      if (imperiumRowCards.length < 1 || !gameState.playerLeader) {
+      const hasImperiumRowCardWithAgentEffects = gameState.imperiumRowCards.some((card) => card.structuredAgentEffects);
+      if (!hasImperiumRowCardWithAgentEffects || gameState.playerResources['leader-health'] < 1) {
         return;
       }
 
+      game.addPlayerLeaderCustomConversionChoice(player.id, {
+        effectCosts: [{ type: 'leader-health' }],
+        rewardDescription: feydSignetConversionRewardDescription,
+      });
+    },
+    customConversionFunction: (player, gameState, game) => {
+      if (player.isAI || !gameState.playerLeader) {
+        return;
+      }
+
+      const imperiumRowCards = gameState.imperiumRowCards.filter((card) => card.structuredAgentEffects);
       const dialogRef = game.dialog.open(ImperiumCardsPreviewDialogComponent, {
         data: {
           title: `${game.translation.translateLS(gameState.playerLeader.name)}: ${game.translation.translate('commonEffectCardChoice')}`,
@@ -280,12 +320,19 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
     },
     customSignetAIFunction: (player, gameState, game) => {
       const imperiumRowCards = gameState.imperiumRowCards;
-      if (imperiumRowCards.length < 1) {
+      if (imperiumRowCards.length < 1 || gameState.playerResources['leader-health'] < 1) {
         return;
       }
 
+      const leaderHealthEffect: StructuredEffect = { type: 'reward', effectRewards: [{ type: 'leader-health' }] };
+      const leaderHealthValue = game.ai.getStructuredEffectUsefulnesAndCosts(
+        [leaderHealthEffect],
+        player,
+        gameState,
+      ).usefullness;
+
       let chosenImperiumRowCard: ImperiumRowCard | undefined;
-      let bestEffectValue = 0;
+      let bestEffectValue = leaderHealthValue;
       for (const card of imperiumRowCards) {
         if (card.structuredAgentEffects) {
           const effectEvaluation = game.ai.getStructuredEffectUsefulnesAndCosts(
@@ -304,10 +351,12 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
       }
 
       if (chosenImperiumRowCard && chosenImperiumRowCard.structuredAgentEffects) {
+        game.payCostForPlayer(player.id, { type: 'leader-health' });
         game.resolveStructuredEffects(chosenImperiumRowCard.structuredAgentEffects, player, gameState);
         game.removeCardFromImperiumRow(chosenImperiumRowCard);
       }
     },
+    signetRingValue: (player, gameState) => (gameState.playerResources['leader-health'] > 0 ? 2 : 0),
     customTimedActivatedFunctions: [
       {
         timing: 'timing-combat',
@@ -812,7 +861,7 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
             effectRewards: [
               {
                 type: 'signet',
-                amount: 3,
+                amount: 2,
               },
             ],
           },
@@ -868,9 +917,9 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
       if (gameState.playerResources.signet > 2) {
         game.addRewardToPlayer(player.id, { type: 'victory-point' });
         game.payCostForPlayer(player.id, { type: 'signet', amount: 3 });
-      } else if (gameState.playerResources.water > 1) {
+      } else if (gameState.playerResources.water > (gameState.playerResources.signet > 0 ? 1 : 2)) {
         game.payCostForPlayer(player.id, { type: 'water', amount: 2 });
-        game.addRewardToPlayer(player.id, { type: 'signet', amount: 3 });
+        game.addRewardToPlayer(player.id, { type: 'signet', amount: 2 });
       } else {
         game.addRewardToPlayer(player.id, { type: 'signet' });
       }
@@ -1611,9 +1660,33 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
 
 const solariPerRhomburSignetToken = 2;
 const fallbackBoardSpaceColor = 'rgb(72, 89, 71)';
+const feydSignetConversionRewardDescription: LanguageString = {
+  en: 'Select a card from the imperium row. Activate its agent effect. Then trash it.',
+  de: 'Wähle eine Karte aus der Imperium-Reihe. Aktiviere ihren Agenten-Effekt. Entsorge sie anschließend.',
+};
+
+const paulMaxUsefulSignets = 4;
+// The AI keeps one leader health to be able to heal Paul after combat.
+const paulMinLeaderHealthToKeep = 1;
 
 function isSignetRingCard(card: ImperiumDeckCard) {
   return card.agentEffects?.some((effect) => effect.type === 'signet-ring') ?? false;
+}
+
+function isPaulSignetBoardSpace(boardSpace: ActionField) {
+  return boardSpace.actionType === 'fremen' || boardSpace.actionType === 'spice';
+}
+
+function isPaulAgentOnSignetBoardSpace(gameState: GameState) {
+  const boardSpace = gameState.boardSpaces.find((x) => x.title.en === gameState.playerAgentPlacedOnFieldThisTurn);
+  return !!boardSpace && isPaulSignetBoardSpace(boardSpace);
+}
+
+function shouldPaulTradeLeaderHealthForSignet(gameState: GameState) {
+  return (
+    gameState.playerResources['leader-health'] > paulMinLeaderHealthToKeep &&
+    gameState.playerResources.signet < paulMaxUsefulSignets
+  );
 }
 
 function addPlayerAgentToFields(gameState: GameState, player: Player, targetBoardSpace?: ActionField) {

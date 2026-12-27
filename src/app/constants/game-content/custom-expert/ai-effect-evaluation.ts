@@ -34,7 +34,8 @@ export function getRewardEffectEvaluation(
     case 'water':
       return (
         3.2 +
-        0.02 * gameState.playerTechTilesConversionCosts.water -
+        0.02 * gameState.playerTechTilesConversionCosts.water +
+        0.01 * gameState.playerIntriguesConversionCosts.water -
         (player.hasMentat ? 0.05 : 0) -
         (player.hasCouncilSeat ? 0.05 : 0) -
         0.025 * getPlayerdreadnoughtCount(gameState.playerCombatUnits) -
@@ -45,7 +46,8 @@ export function getRewardEffectEvaluation(
     case 'spice':
       return (
         2.4 +
-        0.015 * gameState.playerTechTilesConversionCosts.spice -
+        0.015 * gameState.playerTechTilesConversionCosts.spice +
+        0.0075 * gameState.playerIntriguesConversionCosts.spice -
         (player.hasMentat ? 0.1 : 0) -
         (player.hasCouncilSeat ? 0.1 : 0) -
         0.05 * getPlayerdreadnoughtCount(gameState.playerCombatUnits) -
@@ -56,7 +58,8 @@ export function getRewardEffectEvaluation(
     case 'solari':
       return (
         1.2 +
-        0.01 * gameState.playerTechTilesConversionCosts.solari -
+        0.01 * gameState.playerTechTilesConversionCosts.solari +
+        0.05 * gameState.playerIntriguesConversionCosts.solari -
         (player.hasMentat ? 0.15 : 0) -
         0.1 * getPlayerdreadnoughtCount(gameState.playerCombatUnits) -
         0.03 * (gameState.currentRound - 1) -
@@ -73,7 +76,10 @@ export function getRewardEffectEvaluation(
       );
     case 'troop':
       return (
-        1.5 + 0.015 * gameState.playerTechTilesConversionCosts['troop-trash'] - 0.015 * gameState.playerCardsRewards.troop
+        1.5 +
+        0.015 * gameState.playerTechTilesConversionCosts['troop-trash'] +
+        0.0075 * gameState.playerIntriguesConversionCosts['troop-trash'] -
+        0.015 * gameState.playerCardsRewards.troop
       );
     case 'dreadnought':
       const maxDreadnoughts = game.settings.maxPlayerDreadnoughtCount;
@@ -250,9 +256,21 @@ export function getRewardEffectEvaluation(
     case 'tech-tile-trash':
       return -5 + (gameState.isFinale ? 1.0 : 0);
     case 'leader-health':
-      return 2 - 0.1 * (gameState.currentRound - 1);
+      return (
+        2 -
+        0.1 * (gameState.currentRound - 1) +
+        0.05 * gameState.playerTechTilesConversionCosts['leader-health'] +
+        0.05 * gameState.playerIntriguesConversionCosts['leader-health'] -
+        0.1 * gameState.playerCardsRewards['leader-health'] -
+        0.1 * gameState.playerTechTilesRewards['leader-health']
+      );
     case 'leader-wound':
-      return -2 + 0.1 * (gameState.currentRound - 1);
+      return (
+        -2 +
+        0.1 * (gameState.currentRound - 1) +
+        0.025 * gameState.playerCardsRewards['leader-health'] +
+        0.025 * gameState.playerTechTilesRewards['leader-health']
+      );
     default:
       return 0;
   }
@@ -641,10 +659,19 @@ export function getRewardEffectEvaluationForTurnState(
 
       const leaderHealth = gameState.playerResources['leader-health'];
       const leaderWoundedModifier = gameState.playerLeader?.isFlipped ? 2 : 0;
+      const leaderHealthReserveShortfall = getLeaderHealthReserveShortfall(gameState);
 
-      return value * 0.35 * (4 + leaderWoundedModifier - leaderHealth);
+      return (
+        value * 0.35 * (4 + leaderWoundedModifier - leaderHealth) * (1 + leaderHealthReserveShortfall) +
+        0.2 * gameState.playerIntriguesConversionCosts['leader-health'] +
+        0.2 * gameState.playerTechTilesConversionCosts['leader-health']
+      );
     case 'leader-wound':
-      return value;
+      if (gameState.playerLeader?.isFlipped) {
+        return 0;
+      }
+
+      return value * (1 + 0.5 * getLeaderHealthReserveShortfall(gameState));
     default:
       return value;
   }
@@ -816,4 +843,18 @@ function getUsefulRetreatEvaluation(
   );
   const usefulRetreats = isTroop ? unitsToRetreat.troops : unitsToRetreat.dreadnoughts;
   return (value * usefulRetreats) / rewardAmount;
+}
+
+// The AI wants to keep a leader health reserve, which gets smaller during the game (2.5 in round 1, 0.5 in round 9).
+const leaderHealthReserveAtGameStart = 2.75;
+const leaderHealthReserveDecreasePerRound = 0.25;
+
+function getLeaderHealthReserveShortfall(gameState: GameState) {
+  const desiredLeaderHealthReserve = Math.max(
+    0,
+    leaderHealthReserveAtGameStart - leaderHealthReserveDecreasePerRound * gameState.currentRound,
+  );
+  // Losing the next leader health is measured, so the current health counts as one less.
+  const leaderHealthAfterPayment = gameState.playerResources['leader-health'] - 1;
+  return Math.max(0, desiredLeaderHealthReserve - leaderHealthAfterPayment);
 }
