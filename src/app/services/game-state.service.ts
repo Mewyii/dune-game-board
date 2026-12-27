@@ -114,6 +114,9 @@ export class GameStateService {
       if (playerCard.faction) {
         playerCardsFactions[playerCard.faction] += 1;
       }
+      if (playerCard.factionSecondary) {
+        playerCardsFactions[playerCard.factionSecondary] += 1;
+      }
       if (playerCard.fieldAccess) {
         for (const access of playerCard.fieldAccess) {
           if (!playerCardsFieldAccess.includes(access)) {
@@ -177,11 +180,17 @@ export class GameStateService {
       if (playerCard.faction) {
         playerCardsFactionsInPlay[playerCard.faction] += 1;
       }
+      if (playerCard.factionSecondary) {
+        playerCardsFactionsInPlay[playerCard.factionSecondary] += 1;
+      }
     }
 
     for (const playerHandCard of playerHandCards) {
       if (playerHandCard.faction) {
         playerHandCardsFactions[playerHandCard.faction] += 1;
+      }
+      if (playerHandCard.factionSecondary) {
+        playerHandCardsFactions[playerHandCard.factionSecondary] += 1;
       }
       if (playerHandCard.fieldAccess) {
         for (const access of playerHandCard.fieldAccess) {

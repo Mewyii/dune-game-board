@@ -527,7 +527,9 @@ export function isEffectConditionFullfilled(
       }
     } else {
       const isImperiumCardFromConnectionFaction =
-        gameElement?.type === 'imperium-card' && gameElement.object.faction === conditionEffect.faction;
+        gameElement?.type === 'imperium-card' &&
+        (gameElement.object.faction === conditionEffect.faction ||
+          gameElement.object.factionSecondary === conditionEffect.faction);
 
       // Card itself will be in hand or in play, this will handle it
       const playerFactionCardsRequired = isImperiumCardFromConnectionFaction ? 2 : 1;
