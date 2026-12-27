@@ -23,9 +23,13 @@ import { MinimizableDialogsService } from './minimizable-dialogs.service';
 
 const leaderSelectionDialogId = 'leader-selection';
 
+/** Their dialogs show hidden cards of the player, so only the host and the active player's device may preview them. */
+const hiddenCardEffectChoices: ImmediateEffect['choice'][] = ['card-discard', 'intrigue-trash'];
+
 /**
  * Opens the dialogs of immediate effects for the players deciding on this device, one after another.
  * Immediate effects of players deciding on other devices are only shown as minimized read-only previews.
+ * Previews of hidden-card effects can only be opened by the host and the active player's device.
  */
 @Component({
   selector: 'dune-immediate-effects',
@@ -108,6 +112,16 @@ export class ImmediateEffectsComponent implements OnInit, OnDestroy {
       .flatMap((playerRewardChoices) => getOpenImmediateEffects(playerRewardChoices));
   }
 
+  private canOpenEffectPreview(effect: ImmediateEffect) {
+    if (!hiddenCardEffectChoices.includes(effect.choice)) {
+      return true;
+    }
+    const activePlayerId = this.gameManager.activePlayerId;
+    return (
+      this.gameSessionService.playerIsSessionHost || this.gameSessionService.isPlayerDecidedOnThisDevice(activePlayerId)
+    );
+  }
+
   private openNextEffectDialog() {
     if (this.effectIdInOpenDialog !== undefined) {
       return;
@@ -172,6 +186,9 @@ export class ImmediateEffectsComponent implements OnInit, OnDestroy {
   }
 
   private openEffectPreviewDialog(effect: ImmediateEffect): MatDialogRef<unknown, unknown> | undefined {
+    if (!this.canOpenEffectPreview(effect)) {
+      return undefined;
+    }
     const effectDialog = this.immediateEffectDialogsService.createImmediateEffectDialog(effect, 'preview');
     if (!effectDialog) {
       return undefined;
