@@ -473,10 +473,10 @@ export class GameManager {
         }
       }
 
-      const playerLeader = this.leadersService.getLeader(player.id);
-      if (playerLeader?.structuredPassiveEffects) {
+      const playerLeader = this.leadersService.getPlayerLeader(player.id);
+      if (!playerLeader?.isFlipped && playerLeader?.leader.structuredPassiveEffects) {
         const gameState = this.getGameState(player);
-        this.effectsService.resolveStructuredEffects(playerLeader.structuredPassiveEffects, player, gameState);
+        this.effectsService.resolveStructuredEffects(playerLeader.leader.structuredPassiveEffects, player, gameState);
       }
 
       this.resolveRewardChoices();
@@ -1217,6 +1217,29 @@ export class GameManager {
     this.resolveRewardChoices();
   }
 
+  private resolveLeaderSignetRing(player: Player, gameState: GameState) {
+    const playerLeader = this.leadersService.getPlayerLeader(player.id);
+    if (!playerLeader || playerLeader.isFlipped) {
+      return;
+    }
+
+    const leader = playerLeader.leader;
+
+    if (leader.structuredSignetEffects) {
+      this.effectsService.resolveStructuredEffects(leader.structuredSignetEffects, player, gameState);
+    } else if (leader.customSignetEffects) {
+      this.effectsService.resolveStructuredEffects(leader.customSignetEffects, player, gameState);
+    } else if (leader.customSignetFunction) {
+      leader.customSignetFunction(player, gameState, this.getUsableGameCommands());
+    } else if (!leader.customSignetAIFunction && leader.signetDescription.en) {
+      this.playerRewardChoicesService.addPlayerCustomChoice(player.id, this.t.translateLS(leader.signetDescription));
+    }
+
+    if (player.isAI && leader.customSignetAIFunction) {
+      leader.customSignetAIFunction(player, gameState, this.getUsableGameCommands());
+    }
+  }
+
   private resolveLeaderEffects(playerId: number, timing: EffectTimingType, ignoreStructuredEffects = false) {
     const player = this.playersService.getPlayer(playerId);
     const playerLeader = this.leadersService.getPlayerLeader(playerId);
@@ -1453,21 +1476,7 @@ export class GameManager {
 
       if (choiceType === 'signet-ring') {
         for (let i = 0; i < choiceAmount; i++) {
-          const playerLeader = this.leadersService.getLeader(player.id);
-          if (playerLeader) {
-            if (playerLeader.structuredSignetEffects) {
-              this.effectsService.resolveStructuredEffects(playerLeader.structuredSignetEffects, player, gameState);
-            } else if (playerLeader.customSignetEffects) {
-              this.effectsService.resolveStructuredEffects(playerLeader.customSignetEffects, player, gameState);
-            } else if (playerLeader.customSignetFunction) {
-              playerLeader.customSignetFunction(player, gameState, this.getUsableGameCommands());
-            } else if (!playerLeader.customSignetAIFunction && playerLeader.signetDescription.en) {
-              this.playerRewardChoicesService.addPlayerCustomChoice(
-                player.id,
-                this.t.translateLS(playerLeader.signetDescription),
-              );
-            }
-          }
+          this.resolveLeaderSignetRing(player, gameState);
         }
       }
       this.playerRewardChoicesService.removePlayerRewardChoice(player.id, rewardChoice.id);
@@ -1605,24 +1614,7 @@ export class GameManager {
         }
       } else if (choiceType === 'signet-ring') {
         for (let i = 0; i < choiceAmount; i++) {
-          const playerLeader = this.leadersService.getLeader(player.id);
-          if (playerLeader) {
-            if (playerLeader.structuredSignetEffects) {
-              this.effectsService.resolveStructuredEffects(playerLeader.structuredSignetEffects, player, gameState);
-            } else if (playerLeader.customSignetEffects) {
-              this.effectsService.resolveStructuredEffects(playerLeader.customSignetEffects, player, gameState);
-            } else if (playerLeader.customSignetFunction) {
-              playerLeader.customSignetFunction(player, gameState, this.getUsableGameCommands());
-            } else if (!playerLeader.customSignetAIFunction && playerLeader.signetDescription.en) {
-              this.playerRewardChoicesService.addPlayerCustomChoice(
-                player.id,
-                this.t.translateLS(playerLeader.signetDescription),
-              );
-            }
-            if (playerLeader.customSignetAIFunction) {
-              playerLeader.customSignetAIFunction(player, gameState, this.getUsableGameCommands());
-            }
-          }
+          this.resolveLeaderSignetRing(player, gameState);
         }
       } else if (choiceType === 'card-return-to-hand') {
         const cardToReturn = this.aiManager.getCardToReturnToHandFromDiscardPile(player.id);
@@ -2041,7 +2033,7 @@ export class GameManager {
 
   activatePlayerLeader(playerId: number, playerLeader: PlayerLeader, type: 'effect' | 'function') {
     const player = this.playersService.getPlayer(playerId);
-    if (!player) {
+    if (!player || playerLeader.isFlipped) {
       return;
     }
 

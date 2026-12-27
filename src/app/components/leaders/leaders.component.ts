@@ -544,6 +544,10 @@ export class LeadersComponent implements OnInit, OnDestroy {
     let hasActiveEffect = false;
     let hasActiveFunction = false;
 
+    if (playerLeader.isFlipped) {
+      return { ...playerLeader, hasActiveEffect, hasActiveFunction };
+    }
+
     if (activeLeader.structuredPassiveEffects) {
       hasActiveEffect = activeLeader.structuredPassiveEffects.some(
         (x) =>

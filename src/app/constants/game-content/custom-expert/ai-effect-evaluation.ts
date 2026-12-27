@@ -521,6 +521,9 @@ export function getRewardEffectEvaluationForTurnState(
         ? gameState.playerLeader.signetTokenOrFieldMarkerValue(player, gameState, targetBoardSpace)
         : 0.75;
     case 'signet-ring':
+      if (gameState.playerLeader?.isFlipped) {
+        return 0;
+      }
       if (gameState.playerLeader) {
         if (gameState.playerLeader.signetRingValue) {
           return gameState.playerLeader.signetRingValue(player, gameState, targetBoardSpace);
