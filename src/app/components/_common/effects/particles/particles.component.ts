@@ -1,12 +1,14 @@
 import { AfterViewInit, ChangeDetectionStrategy, Component, Input, NgZone, OnDestroy, inject } from '@angular/core';
 import { Container, ISourceOptions, tsParticles } from '@tsparticles/engine';
 import { loadFull } from 'tsparticles';
+import { cacheMediaQueryListsOf } from './media-query-list-cache';
 
 let particlesEngineLoading: Promise<void> | undefined;
 let nextContainerNumber = 0;
 
 function loadParticlesEngineOnce(): Promise<void> {
   if (!particlesEngineLoading) {
+    cacheMediaQueryListsOf(window);
     particlesEngineLoading = loadFull(tsParticles);
   }
   return particlesEngineLoading;
@@ -36,8 +38,7 @@ export class ParticlesComponent implements AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.isDestroyed = true;
-    // Destroying a container while it is still starting leaves its event listeners attached,
-    // which keeps the container and its canvas in memory forever. So wait until loading is finished.
+    // The container is only known after loading has finished
     this.containerLoading?.then((container) => container?.destroy());
   }
 
