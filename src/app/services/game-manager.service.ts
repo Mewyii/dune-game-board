@@ -515,7 +515,7 @@ export class GameManager {
     this.leadersService.resetLeaders();
     this.conflictsService.resetConflicts();
     this.cardsService.resetPlayerHandCards();
-    this.cardsService.resetPlayerTrashPiles();
+    this.cardsService.resetPlayerTrashedCards();
     this.cardsService.resetImperiumRowCards();
     this.techTilesService.resetTechTileDeck();
 
@@ -644,7 +644,7 @@ export class GameManager {
       }
     }
 
-    this.audioManager.playSound('click');
+    this.audioManager.playSound('click', { isLocalOnly: true });
 
     this.setPlayerAgentOnField(activePlayer.id, field);
 
@@ -778,7 +778,7 @@ export class GameManager {
   }
 
   liftPlayerAgentFromField(playerId: number, field: ActionField) {
-    this.audioManager.playSound('click-reverse');
+    this.audioManager.playSound('click-reverse', { isLocalOnly: true });
 
     const agentLiftTodo = this.playerRewardChoicesService.getPlayerRewardChoice(playerId, 'agent-lift');
     if (agentLiftTodo) {
@@ -1978,6 +1978,13 @@ export class GameManager {
     }
   }
 
+  removeCardFromImperiumRow(playerId: number, card: ImperiumRowCard) {
+    const isCardRemoved = this.cardsService.removeCardFromImperiumRow(card);
+    if (isCardRemoved) {
+      this.loggingService.logPlayerRemovedCardFromImperiumRow(playerId, this.t.translateLS(card.name));
+    }
+  }
+
   returnDiscardedPlayerCardToHand(playerId: number, card: ImperiumDeckCard) {
     const cardReturnTodo = this.playerRewardChoicesService.getPlayerRewardChoice(playerId, 'card-return-to-hand');
     if (cardReturnTodo) {
@@ -2105,7 +2112,7 @@ export class GameManager {
       // High-level game actions
       acquireImperiumCard: (playerId, card, source, options) => this.acquireImperiumCard(playerId, card, source, options),
       resolveRewardChoices: () => this.resolveRewardChoices(),
-      playSound: (sound, chorusAmount) => this.audioManager.playSound(sound, chorusAmount),
+      playSound: (sound, options) => this.audioManager.playSound(sound, options),
       addRewardToPlayer: (playerId, reward) => this.effectsService.addRewardToPlayer(playerId, reward),
       payCostForPlayer: (playerId, cost, options) => this.effectsService.payCostForPlayer(playerId, cost, options),
       removeGameModifier: (playerId, modifierType, modifierId) =>
@@ -2153,7 +2160,7 @@ export class GameManager {
           ),
       },
       trashImperiumCard: (playerId, card, source) => this.trashImperiumCard(playerId, card, source),
-      removeCardFromImperiumRow: (card) => this.cardsService.removeCardFromImperiumRow(card),
+      removeCardFromImperiumRow: (playerId, card) => this.removeCardFromImperiumRow(playerId, card),
       updatePlayerTurnInfo: (playerId, turnInfo) => this.turnInfoService.updatePlayerTurnInfo(playerId, turnInfo),
       getPlayableCombatIntrigues: (player, gameState, playerCombatIntrigues) =>
         this.aIConflictService.getPlayableCombatIntrigues(player, gameState, playerCombatIntrigues),

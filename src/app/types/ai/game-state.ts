@@ -50,7 +50,6 @@ export type GameState = Readonly<{
   playerDeckCards: ImperiumDeckCard[];
   playerHandCards: ImperiumDeckCard[];
   playerDiscardPileCards?: ImperiumDeckCard[];
-  playerTrashPileCards?: ImperiumDeckCard[];
   playerCardsBought: number;
   playerCardsTrashed: number;
   playerDreadnoughtCount: number;

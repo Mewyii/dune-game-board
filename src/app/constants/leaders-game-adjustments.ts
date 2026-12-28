@@ -190,7 +190,7 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
       });
 
       dialogRef.afterClosed().subscribe((location: DuneLocation) => {
-        game.playSound('click-soft');
+        game.playSound('click-soft', { isLocalOnly: true });
         game.changeFieldMarkerModifier(player.id, location.actionField.title.en, 1);
         const fieldCosts = location.actionField.costs?.[0];
         if (fieldCosts && isResourceType(fieldCosts.type)) {
@@ -314,7 +314,7 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
       dialogRef.afterClosed().subscribe((chosenImperiumRowCard: ImperiumRowCard) => {
         if (chosenImperiumRowCard && chosenImperiumRowCard.structuredAgentEffects) {
           game.resolveStructuredEffects(chosenImperiumRowCard.structuredAgentEffects, player, gameState);
-          game.removeCardFromImperiumRow(chosenImperiumRowCard);
+          game.removeCardFromImperiumRow(player.id, chosenImperiumRowCard);
         }
       });
     },
@@ -353,7 +353,7 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
       if (chosenImperiumRowCard && chosenImperiumRowCard.structuredAgentEffects) {
         game.payCostForPlayer(player.id, { type: 'leader-health' });
         game.resolveStructuredEffects(chosenImperiumRowCard.structuredAgentEffects, player, gameState);
-        game.removeCardFromImperiumRow(chosenImperiumRowCard);
+        game.removeCardFromImperiumRow(player.id, chosenImperiumRowCard);
       }
     },
     signetRingValue: (player, gameState) => (gameState.playerResources['leader-health'] > 0 ? 2 : 0),
@@ -465,7 +465,7 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
       });
 
       dialogRef.afterClosed().subscribe((locations: DuneLocation[]) => {
-        game.playSound('click-soft');
+        game.playSound('click-soft', { isLocalOnly: true });
         for (const location of locations) {
           if (location.actionField.ownerReward) {
             game.addRewardToPlayer(player.id, location.actionField.ownerReward);

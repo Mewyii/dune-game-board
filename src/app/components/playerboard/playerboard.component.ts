@@ -113,12 +113,12 @@ export class PlayerboardComponent implements OnInit, OnDestroy {
   }
 
   onAddPlayerClicked() {
-    this.audioManager.playSound('click-soft');
+    this.audioManager.playSound('click-soft', { isLocalOnly: true });
     this.lobbyService.addPlayerSlot(true);
   }
 
   onRemovePlayerClicked() {
-    this.audioManager.playSound('click-soft');
+    this.audioManager.playSound('click-soft', { isLocalOnly: true });
     void this.lobbyService.removeLastPlayerSlot();
   }
 

@@ -1,6 +1,6 @@
 import { MatDialog } from '@angular/material/dialog';
 import { CardAcquiringPlacementType } from 'src/app/constants/board-settings';
-import { SoundType } from 'src/app/services/audio-manager.service';
+import { PlaySoundOptions, SoundType } from 'src/app/services/audio-manager.service';
 import { ImperiumDeckCard, ImperiumRowCard } from 'src/app/services/cards.service';
 import { GameElement } from 'src/app/services/game-manager.service';
 import { GameModifiers, ImperiumRowModifier } from 'src/app/services/game-modifier.service';
@@ -31,7 +31,7 @@ export interface CardGameAdjustmentsGameInterface {
   trashImperiumCard: (playerId: number, card: ImperiumDeckCard, source: 'hand' | 'discard-pile') => void;
   discardPlayerHandCard: (playerId: number, card: ImperiumDeckCard) => void;
   returnDiscardedPlayerCardToHand: (playerId: number, card: ImperiumDeckCard) => void;
-  removeCardFromImperiumRow: (card: ImperiumRowCard) => void;
+  removeCardFromImperiumRow: (playerId: number, card: ImperiumRowCard) => void;
 
   // Intrigues
   addPlayerIntrigue: (playerId: number, intrigue: IntrigueDeckCard) => void;
@@ -115,7 +115,7 @@ export interface CardGameAdjustmentsGameInterface {
   logPlayerGainedLocationControl: (playerId: number, roundNumber: number, locationId: string) => void;
 
   // Audio
-  playSound: (sound: SoundType, chorusAmount?: number) => void;
+  playSound: (sound: SoundType, options?: PlaySoundOptions) => void;
 
   // AI
   ai: {

@@ -158,6 +158,8 @@ export const enLocale = {
     'For a manual on new symbols, updated and new mechanics and about the AI, click the button below.',
   imperiumcardspreviewSearchTooltip: 'Card name or faction...',
   imperiumrowSearchTitle: 'Search Imperium Deck',
+  imperiumrowDiscardPileTitle: 'Discard Pile',
+  imperiumrowTooltipDiscardPile: 'Show discard pile',
   imperiumrowRecruitmentTitle: 'Imperium Deck Recruitment',
   turninfosCardsBought: 'Cards Bought',
   turninfosCardsTrashed: 'Cards Trashed',

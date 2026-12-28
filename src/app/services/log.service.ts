@@ -61,6 +61,11 @@ export interface PlayerCardReturnToHandLog extends LogBase {
   cardName: string;
 }
 
+export interface PlayerImperiumRowCardRemoveLog extends LogBase {
+  type: 'imperium-row-card-remove';
+  cardName: string;
+}
+
 export interface PlayerIntriguePlayLog extends LogBase {
   type: 'intrigue-play';
   cardName: string;
@@ -201,6 +206,7 @@ export type PlayerActionLog =
   | PlayerCardTrashLog
   | PlayerCardDiscardLog
   | PlayerCardReturnToHandLog
+  | PlayerImperiumRowCardRemoveLog
   | PlayerIntriguePlayLog
   | PlayerIntrigueTrashLog
   | PlayerIntrigueStealLog
@@ -322,6 +328,13 @@ export class LoggingService {
     this.playerActionLogSubject.next([
       ...this.playerActionLogs,
       { playerId, type: 'card-return-to-hand', cardName: cardName },
+    ]);
+  }
+
+  logPlayerRemovedCardFromImperiumRow(playerId: number, cardName: string) {
+    this.playerActionLogSubject.next([
+      ...this.playerActionLogs,
+      { playerId, type: 'imperium-row-card-remove', cardName: cardName },
     ]);
   }
 

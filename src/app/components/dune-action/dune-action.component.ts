@@ -267,7 +267,7 @@ export class DuneActionComponent implements OnInit, OnChanges {
 
     if (rewardType === 'spice-accumulation') {
       this.boardSpaceService.increaseAccumulatedSpiceOnBoardSpace(fieldId);
-      this.audioManager.playSound('click-soft');
+      this.audioManager.playSound('click-soft', { isLocalOnly: true });
     }
   }
 
@@ -278,7 +278,7 @@ export class DuneActionComponent implements OnInit, OnChanges {
 
     if (rewardType === 'spice-accumulation') {
       this.boardSpaceService.decreaseAccumulatedSpiceOnBoardSpace(fieldId);
-      this.audioManager.playSound('click-soft');
+      this.audioManager.playSound('click-soft', { isLocalOnly: true });
     }
     return false;
   }
@@ -288,7 +288,7 @@ export class DuneActionComponent implements OnInit, OnChanges {
   }
 
   public onFieldMarkerChangeClicked(changeAmount: number) {
-    this.audioManager.playSound('click-soft');
+    this.audioManager.playSound('click-soft', { isLocalOnly: true });
     this.gameModifierService.changeFieldMarkerModifier(this.activePlayerId, this.actionField.title.en, changeAmount);
 
     return false;

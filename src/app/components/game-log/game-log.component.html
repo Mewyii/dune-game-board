@@ -22,6 +22,8 @@
           Player {{ logEntry.playerId }} discarded card {{ logEntry.cardName }}.
         } @else if (logEntry.type === 'card-return-to-hand') {
           Player {{ logEntry.playerId }} returned card {{ logEntry.cardName }} to his hand.
+        } @else if (logEntry.type === 'imperium-row-card-remove') {
+          Player {{ logEntry.playerId }} removed card {{ logEntry.cardName }} from the imperium row.
         } @else if (logEntry.type === 'intrigue-play') {
           Player {{ logEntry.playerId }} played intrigue {{ logEntry.cardName }}.
         } @else if (logEntry.type === 'intrigue-trash') {

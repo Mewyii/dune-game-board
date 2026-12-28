@@ -110,23 +110,23 @@ export class DuneCombatComponent implements OnInit, OnDestroy {
   }
 
   onAddTroopToCombatClicked(playerId: number) {
-    this.audioManager.playSound('click');
+    this.audioManager.playSound('click', { isLocalOnly: true });
     this.gameManager.addUnitsIntoCombat(playerId, 'troop', 1);
   }
 
   onRemoveTroopFromCombatClicked(playerId: number) {
-    this.audioManager.playSound('click');
+    this.audioManager.playSound('click', { isLocalOnly: true });
     this.effectsService.retreatUnitsIfPossible(playerId, 'troop', 1);
     return false;
   }
 
   onAddShipToCombatClicked(playerId: number) {
-    this.audioManager.playSound('click');
+    this.audioManager.playSound('click', { isLocalOnly: true });
     this.gameManager.addUnitsIntoCombat(playerId, 'dreadnought', 1);
   }
 
   onRemoveShipFromCombatClicked(playerId: number) {
-    this.audioManager.playSound('click');
+    this.audioManager.playSound('click', { isLocalOnly: true });
     this.effectsService.retreatUnitsIfPossible(playerId, 'dreadnought', 1);
     return false;
   }

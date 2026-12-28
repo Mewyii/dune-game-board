@@ -264,7 +264,7 @@ export class LeadersComponent implements OnInit, OnDestroy {
   }
 
   onRemoveTroopFromGarrisonClicked(player: Player) {
-    this.audioManager.playSound('click-reverse');
+    this.audioManager.playSound('click-reverse', { isLocalOnly: true });
     this.combatManager.removePlayerTroopsFromGarrison(player.id, 1);
 
     this.aiManager.setPreferredFieldsForAIPlayer(player.id);
@@ -277,7 +277,7 @@ export class LeadersComponent implements OnInit, OnDestroy {
   }
 
   onRemoveShipFromGarrisonClicked(player: Player) {
-    this.audioManager.playSound('click-reverse');
+    this.audioManager.playSound('click-reverse', { isLocalOnly: true });
     this.combatManager.removePlayerShipsFromGarrison(player.id, 1);
 
     this.aiManager.setPreferredFieldsForAIPlayer(player.id);
@@ -292,7 +292,7 @@ export class LeadersComponent implements OnInit, OnDestroy {
   }
 
   onRemoveResourceClicked(player: Player, type: ResourceType) {
-    this.audioManager.playSound('click-reverse');
+    this.audioManager.playSound('click-reverse', { isLocalOnly: true });
     this.playerResourcesService.removeResourceFromPlayer(player.id, type, 1);
 
     this.aiManager.setPreferredFieldsForAIPlayer(player.id);
@@ -300,12 +300,12 @@ export class LeadersComponent implements OnInit, OnDestroy {
   }
 
   onAddPlayerAgentClicked(playerId: number) {
-    this.audioManager.playSound('click-soft');
+    this.audioManager.playSound('click-soft', { isLocalOnly: true });
     this.playerAgentsService.addPlayerAgent(playerId);
   }
 
   onRemovePlayerAgentClicked(playerId: number) {
-    this.audioManager.playSound('click-reverse');
+    this.audioManager.playSound('click-reverse', { isLocalOnly: true });
     this.playerAgentsService.removePlayerAgent(playerId);
     return false;
   }
@@ -346,14 +346,14 @@ export class LeadersComponent implements OnInit, OnDestroy {
   }
 
   onAddPersuasionGainedThisRoundClicked(player: Player) {
-    this.audioManager.playSound('click-soft');
+    this.audioManager.playSound('click-soft', { isLocalOnly: true });
     this.playerResourcesService.addResourceToPlayer(player.id, 'persuasion', 1);
 
     this.aiManager.setPreferredFieldsForAIPlayer(player.id);
   }
 
   onRemovePersuasionGainedThisRoundClicked(player: Player) {
-    this.audioManager.playSound('click-reverse');
+    this.audioManager.playSound('click-reverse', { isLocalOnly: true });
     this.playerResourcesService.removeResourceFromPlayer(player.id, 'persuasion', 1);
 
     this.aiManager.setPreferredFieldsForAIPlayer(player.id);
@@ -414,7 +414,7 @@ export class LeadersComponent implements OnInit, OnDestroy {
     if (!this.canControlActivePlayerTurn) {
       return;
     }
-    this.audioManager.playSound('click-soft');
+    this.audioManager.playSound('click-soft', { isLocalOnly: true });
 
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {
       data: {
@@ -433,13 +433,13 @@ export class LeadersComponent implements OnInit, OnDestroy {
     if (this.hasActivePlayerOpenDecisions || !this.canControlActivePlayerTurn) {
       return;
     }
-    this.audioManager.playSound('click-soft');
+    this.audioManager.playSound('click-soft', { isLocalOnly: true });
     this.isLeaderActive = false;
     this.gameManager.endPlayerTurn(playerId);
   }
 
   onAiActionClicked(playerId: number) {
-    this.audioManager.playSound('click-soft');
+    this.audioManager.playSound('click-soft', { isLocalOnly: true });
     this.gameManager.executeAITurn(playerId);
   }
 
@@ -447,7 +447,7 @@ export class LeadersComponent implements OnInit, OnDestroy {
     if (!this.canControlActivePlayerTurn) {
       return;
     }
-    this.audioManager.playSound('click-soft');
+    this.audioManager.playSound('click-soft', { isLocalOnly: true });
     this.gameManager.playerPassedConflict(playerId);
   }
 

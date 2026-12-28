@@ -90,7 +90,7 @@ export class AdditionalPlayerActionsDialogComponent implements OnInit, OnDestroy
   }
 
   onAddPermanentPersuasionClicked(playerId: number) {
-    this.audioManager.playSound('click-soft');
+    this.audioManager.playSound('click-soft', { isLocalOnly: true });
     this.playersService.addPermanentPersuasionToPlayer(playerId, 1);
 
     const player = this.playersService.getPlayer(playerId);
@@ -100,7 +100,7 @@ export class AdditionalPlayerActionsDialogComponent implements OnInit, OnDestroy
   }
 
   onRemovePermanentPersuasionClicked(playerId: number) {
-    this.audioManager.playSound('click-reverse');
+    this.audioManager.playSound('click-reverse', { isLocalOnly: true });
     this.playersService.removePermanentPersuasionFromPlayer(playerId, 1);
 
     const player = this.playersService.getPlayer(playerId);
@@ -155,7 +155,7 @@ export class AdditionalPlayerActionsDialogComponent implements OnInit, OnDestroy
   }
 
   onRemovePlayerScoreClicked(id: number, scoreType: PlayerScoreType) {
-    this.audioManager.playSound('click-reverse');
+    this.audioManager.playSound('click-reverse', { isLocalOnly: true });
     this.playerScoreManager.removePlayerScore(id, scoreType, 1, this.roundService.currentRound);
 
     const player = this.playersService.getPlayer(id);

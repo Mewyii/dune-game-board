@@ -32,6 +32,15 @@
               >
                 <mat-icon>search</mat-icon>
               </button>
+              <button
+                class="card-buy-button"
+                mat-fab
+                [color]="'accent'"
+                (click)="onShowImperiumDeckDiscardPileClicked()"
+                [matTooltip]="t.translate('imperiumrowTooltipDiscardPile')"
+              >
+                <mat-icon>delete_sweep</mat-icon>
+              </button>
               @if (activePlayer?.turnState === 'reveal' && factionRecruitment.length > 0) {
                 <button
                   class="card-buy-button"

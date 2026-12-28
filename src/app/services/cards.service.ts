@@ -33,6 +33,18 @@ export interface PlayerCard {
   cardId: string;
 }
 
+export interface PlayerTrashedCards {
+  playerId: number;
+  trashedStartingCards: number;
+  trashedBoughtCards: number;
+}
+
+type TrashedCardCountType = 'trashedStartingCards' | 'trashedBoughtCards';
+
+function createEmptyPlayerTrashedCards(playerId: number): PlayerTrashedCards {
+  return { playerId, trashedStartingCards: 0, trashedBoughtCards: 0 };
+}
+
 export interface CardFactionAndFieldAccess {
   faction: FactionType;
   actionType: ActionType[];
@@ -52,6 +64,9 @@ export class CardsService {
 
   private imperiumRowSubject = new BehaviorSubject<ImperiumRowCard[]>([]);
   imperiumRow$ = this.imperiumRowSubject.asObservable();
+
+  private imperiumDeckDiscardPileSubject = new BehaviorSubject<ImperiumDeckCard[]>([]);
+  imperiumDeckDiscardPile$ = this.imperiumDeckDiscardPileSubject.asObservable();
 
   private playerDecksSubject = new BehaviorSubject<PlayerCardStack[]>([]);
   playerDecks$ = this.playerDecksSubject.asObservable();
@@ -77,8 +92,8 @@ export class CardsService {
       distinctUntilChanged(),
     );
 
-  private playerTrashPilesSubject = new BehaviorSubject<PlayerCardStack[]>([]);
-  playerTrashPiles$ = this.playerTrashPilesSubject.asObservable();
+  private playerTrashedCardsSubject = new BehaviorSubject<PlayerTrashedCards[]>([]);
+  playerTrashedCards$ = this.playerTrashedCardsSubject.asObservable();
 
   private playedPlayerCardsSubject = new BehaviorSubject<PlayerCard[]>([]);
   playedPlayerCards$ = this.playedPlayerCardsSubject.asObservable();
@@ -94,6 +109,10 @@ export class CardsService {
 
     this.gameStatePersistenceService.bindSubjectToStorage('imperiumRow', this.imperiumRowSubject, { scope: 'game' });
 
+    this.gameStatePersistenceService.bindSubjectToStorage('imperiumDeckDiscardPile', this.imperiumDeckDiscardPileSubject, {
+      scope: 'game',
+    });
+
     this.gameStatePersistenceService.bindSubjectToStorage('playerDecks', this.playerDecksSubject, { scope: 'game' });
 
     this.gameStatePersistenceService.bindSubjectToStorage('playerHandCards', this.playerHandsSubject, { scope: 'game' });
@@ -102,7 +121,7 @@ export class CardsService {
       scope: 'game',
     });
 
-    this.gameStatePersistenceService.bindSubjectToStorage('playerTrashPiles', this.playerTrashPilesSubject, {
+    this.gameStatePersistenceService.bindSubjectToStorage('playerTrashedCards', this.playerTrashedCardsSubject, {
       scope: 'game',
     });
 
@@ -129,6 +148,10 @@ export class CardsService {
     return cloneDeep(this.imperiumRowSubject.value);
   }
 
+  get imperiumDeckDiscardPile() {
+    return cloneDeep(this.imperiumDeckDiscardPileSubject.value);
+  }
+
   get playerDecks() {
     return cloneDeep(this.playerDecksSubject.value);
   }
@@ -145,8 +168,8 @@ export class CardsService {
     return cloneDeep(this.playerDiscardPilesSubject.value);
   }
 
-  get playerTrashPiles() {
-    return cloneDeep(this.playerTrashPilesSubject.value);
+  get playerTrashedCards() {
+    return cloneDeep(this.playerTrashedCardsSubject.value);
   }
 
   get limitedCustomCards() {
@@ -173,8 +196,9 @@ export class CardsService {
     return cloneDeep(this.playerDiscardPilesSubject.value.find((x) => x.playerId === playerId));
   }
 
-  getPlayerTrashPile(playerId: number) {
-    return cloneDeep(this.playerTrashPilesSubject.value.find((x) => x.playerId === playerId));
+  getPlayerTrashedCards(playerId: number): PlayerTrashedCards {
+    const playerTrashedCards = this.playerTrashedCardsSubject.value.find((x) => x.playerId === playerId);
+    return cloneDeep(playerTrashedCards ?? createEmptyPlayerTrashedCards(playerId));
   }
 
   getPlayerDeck(playerId: number) {
@@ -231,6 +255,7 @@ export class CardsService {
 
     this.imperiumRowSubject.next(imperiumRow);
     this.imperiumDeckSubject.next(imperiumDeck.splice(imperiumRowCardAmount));
+    this.imperiumDeckDiscardPileSubject.next([]);
   }
 
   setLimitedCustomCards() {
@@ -273,15 +298,23 @@ export class CardsService {
     this.imperiumDeckSubject.next([...this.imperiumDeck.filter((x) => x.id !== card.id)]);
   }
 
-  removeCardFromImperiumRow(card: ImperiumRowCard) {
+  removeCardFromImperiumRow(card: ImperiumRowCard): boolean {
     const imperiumDeck = this.imperiumDeck;
     const nextCard = imperiumDeck.shift();
-    if (nextCard) {
-      const imperiumRow = this.imperiumRow.filter((x) => x.id !== card.id);
-      imperiumRow.push({ ...nextCard, status: 'just-arrived' });
-      this.imperiumRowSubject.next(imperiumRow);
-      this.imperiumDeckSubject.next(imperiumDeck);
+    if (!nextCard) {
+      return false;
     }
+
+    const imperiumRow = this.imperiumRow.filter((x) => x.id !== card.id);
+    imperiumRow.push({ ...nextCard, status: 'just-arrived' });
+    this.imperiumRowSubject.next(imperiumRow);
+    this.imperiumDeckSubject.next(imperiumDeck);
+    this.addCardsToImperiumDeckDiscardPile([card]);
+    return true;
+  }
+
+  private addCardsToImperiumDeckDiscardPile(cards: ImperiumDeckCard[]) {
+    this.imperiumDeckDiscardPileSubject.next([...this.imperiumDeckDiscardPile, ...cards]);
   }
 
   resetImperiumRowCards() {
@@ -377,8 +410,8 @@ export class CardsService {
     this.playerHandsSubject.next([]);
   }
 
-  resetPlayerTrashPiles() {
-    this.playerTrashPilesSubject.next([]);
+  resetPlayerTrashedCards() {
+    this.playerTrashedCardsSubject.next([]);
   }
 
   returnDiscardedPlayerCardToHand(playerId: number, card: ImperiumDeckCard) {
@@ -415,7 +448,7 @@ export class CardsService {
           (x) => x.id !== card.id,
         );
         this.playerDiscardPilesSubject.next(playerDiscardPiles);
-        this.addCardToPlayerTrashPile(playerId, card);
+        this.recordTrashedPlayerCard(playerId, card);
       }
     }
   }
@@ -428,7 +461,7 @@ export class CardsService {
       if (cardIndex > -1) {
         playerHands[playerHandIndex].cards = playerHands[playerHandIndex].cards.filter((x) => x.id !== card.id);
         this.playerHandsSubject.next(playerHands);
-        this.addCardToPlayerTrashPile(playerId, card);
+        this.recordTrashedPlayerCard(playerId, card);
       }
     }
   }
@@ -495,9 +528,10 @@ export class CardsService {
     const imperiumRow = this.imperiumRow;
     const imperiumDeck = this.imperiumDeck;
 
-    imperiumRow.splice(imperiumRowCardAmount);
+    const cutOffCards = imperiumRow.splice(imperiumRowCardAmount);
 
     const newImperiumRow: ImperiumRowCard[] = [];
+    const churnedCards: ImperiumDeckCard[] = [...cutOffCards];
     for (const imperiumCard of imperiumRow) {
       if (imperiumCard.status === 'just-arrived') {
         imperiumCard.status = 'present';
@@ -506,6 +540,7 @@ export class CardsService {
         imperiumCard.status = 'leaving';
         newImperiumRow.push(imperiumCard);
       } else if (imperiumCard.status === 'leaving') {
+        churnedCards.push(imperiumCard);
         const nextCard = imperiumDeck.shift();
         if (nextCard) {
           newImperiumRow.push({ ...nextCard, status: 'present' });
@@ -515,6 +550,7 @@ export class CardsService {
 
     this.imperiumRowSubject.next(newImperiumRow);
     this.imperiumDeckSubject.next(imperiumDeck);
+    this.addCardsToImperiumDeckDiscardPile(churnedCards);
   }
 
   aquirePlayerCardFromImperiumRow(
@@ -648,15 +684,22 @@ export class CardsService {
     }
   }
 
-  addCardToPlayerTrashPile(playerId: number, card: ImperiumDeckCard) {
-    const playerTrashPile = this.getPlayerTrashPile(playerId);
-    if (playerTrashPile) {
-      playerTrashPile.cards.push(card);
-      this.playerTrashPilesSubject.next([...this.playerTrashPiles.filter((x) => x.playerId !== playerId), playerTrashPile]);
+  private recordTrashedPlayerCard(playerId: number, card: ImperiumDeckCard) {
+    if (card.persuasionCosts) {
+      this.addCardsToImperiumDeckDiscardPile([card]);
+      this.increasePlayerTrashedCount(playerId, 'trashedBoughtCards');
     } else {
-      const newTrashPile: PlayerCardStack = { playerId, cards: [card] };
-      this.playerTrashPilesSubject.next([...this.playerTrashPiles, newTrashPile]);
+      this.increasePlayerTrashedCount(playerId, 'trashedStartingCards');
     }
+  }
+
+  private increasePlayerTrashedCount(playerId: number, countType: TrashedCardCountType) {
+    const playerTrashedCards = this.getPlayerTrashedCards(playerId);
+    playerTrashedCards[countType] += 1;
+    this.playerTrashedCardsSubject.next([
+      ...this.playerTrashedCards.filter((x) => x.playerId !== playerId),
+      playerTrashedCards,
+    ]);
   }
 
   instantiateImperiumCard(card: ImperiumCard): ImperiumDeckCard {

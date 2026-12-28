@@ -55,12 +55,12 @@ export class LeaderSelectionDialogComponent implements OnInit, OnDestroy {
   }
 
   onBrowseLeadersClicked(direction: LeaderBrowseDirection) {
-    this.audioManager.playSound('click-soft');
+    this.audioManager.playSound('click-soft', { isLocalOnly: true });
     this.leadersService.assignNeighbouringLeaderToPlayer(this.data.playerId, direction);
   }
 
   onRandomLeaderClicked() {
-    this.audioManager.playSound('click');
+    this.audioManager.playSound('click', { isLocalOnly: true });
     this.leadersService.assignRandomFreeLeaderToPlayer(this.data.playerId);
   }
 

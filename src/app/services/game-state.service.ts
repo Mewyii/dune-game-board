@@ -90,8 +90,8 @@ export class GameStateService {
     const playerDeckCards = this.cardsService.getPlayerDeck(player.id)?.cards ?? [];
     const playerHandCards = this.cardsService.getPlayerHand(player.id)?.cards ?? [];
     const playerDiscardPileCards = this.cardsService.getPlayerDiscardPile(player.id)?.cards ?? [];
-    const playerTrashPileCards = this.cardsService.getPlayerTrashPile(player.id)?.cards;
-    const playerCardsTrashed = playerTrashPileCards?.length ?? 0;
+    const playerTrashedCards = this.cardsService.getPlayerTrashedCards(player.id);
+    const playerCardsTrashed = playerTrashedCards.trashedStartingCards + playerTrashedCards.trashedBoughtCards;
 
     const playerCards = [...playerDeckCards, ...playerHandCards, ...playerDiscardPileCards];
 
@@ -369,7 +369,7 @@ export class GameStateService {
       (playerDeckCards.filter((x) => x.persuasionCosts).length ?? 0) +
       (playerHandCards.filter((x) => x.persuasionCosts).length ?? 0) +
       (playerDiscardPileCards.filter((x) => x.persuasionCosts).length ?? 0) +
-      (playerTrashPileCards?.filter((x) => x.persuasionCosts).length ?? 0);
+      playerTrashedCards.trashedBoughtCards;
 
     const playerScore = this.playerScoreManager.getPlayerScore(player.id)!;
     const playerFactionFriendships = this.getFactionFriendships(playerScore);
@@ -433,7 +433,6 @@ export class GameStateService {
       playerHandCards,
       playerDeckCards,
       playerDiscardPileCards,
-      playerTrashPileCards,
       playerCardsBought,
       playerCardsTrashed,
       playerDreadnoughtCount,

@@ -169,11 +169,11 @@ export class EffectsService {
     const gameElement = additionalInfos?.gameElement;
     if (isResourceType(rewardType)) {
       if (rewardType === 'solari') {
-        this.audioManager.playSound('solari', rewardAmount);
+        this.audioManager.playSound('solari', { chorusAmount: rewardAmount });
       } else if (rewardType === 'water') {
-        this.audioManager.playSound('water', rewardAmount);
+        this.audioManager.playSound('water', { chorusAmount: rewardAmount });
       } else if (rewardType === 'spice') {
-        this.audioManager.playSound('spice', rewardAmount);
+        this.audioManager.playSound('spice', { chorusAmount: rewardAmount });
       } else if (rewardType === 'focus') {
         this.audioManager.playSound('focus');
       } else if (rewardType === 'leader-health') {
@@ -189,7 +189,7 @@ export class EffectsService {
         additionalInfos?.valuesCanBeNegative,
       );
     } else if (rewardType === 'tech') {
-      this.audioManager.playSound('tech-agent', rewardAmount);
+      this.audioManager.playSound('tech-agent', { chorusAmount: rewardAmount });
 
       const techReplacementConversion = this.settingsService.getTechReplacementConversion();
       if (techReplacementConversion) {
@@ -269,7 +269,7 @@ export class EffectsService {
         amount: rewardAmount,
       });
     } else if (rewardType === 'intrigue') {
-      this.audioManager.playSound('intrigue', rewardAmount);
+      this.audioManager.playSound('intrigue', { chorusAmount: rewardAmount });
       this.intriguesService.drawPlayerIntriguesFromDeck(playerId, rewardAmount);
 
       const maxPlayerIntrigueCount = this.settingsService.getMaxPlayerIntrigueCount();
@@ -286,7 +286,7 @@ export class EffectsService {
         amount: rewardAmount,
       });
     } else if (rewardType === 'troop') {
-      this.audioManager.playSound('troops', rewardAmount);
+      this.audioManager.playSound('troops', { chorusAmount: rewardAmount });
       this.combatManager.addPlayerTroopsToGarrison(playerId, rewardAmount);
       this.turnInfoService.updatePlayerTurnInfo(playerId, { troopsGained: rewardAmount });
     } else if (rewardType === 'troop-trash') {
@@ -522,7 +522,7 @@ export class EffectsService {
         amount: costAmount,
       });
     } else if (costType === 'intrigue') {
-      this.audioManager.playSound('intrigue', costAmount);
+      this.audioManager.playSound('intrigue', { chorusAmount: costAmount });
       this.intriguesService.drawPlayerIntriguesFromDeck(playerId, costAmount);
     } else if (costType === 'intrigue-trash') {
       this.addPlayerRewardChoiceIfResolvable(playerId, {

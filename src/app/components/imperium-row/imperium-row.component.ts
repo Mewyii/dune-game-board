@@ -49,6 +49,7 @@ export class ImperiumRowComponent implements OnInit, OnDestroy {
   })[] = [];
   activeCardId = '';
   hoveredCardId = '';
+  imperiumDeckDiscardPile: ImperiumDeckCard[] = [];
 
   activePlayerId: number = 0;
   activePlayer: Player | undefined;
@@ -74,6 +75,10 @@ export class ImperiumRowComponent implements OnInit, OnDestroy {
 
     const limitedCustomCardsSub = this.cardsService.limitedCustomCards$.subscribe((limitedCards) => {
       this.setRowCards();
+    });
+
+    const imperiumDeckDiscardPileSub = this.cardsService.imperiumDeckDiscardPile$.subscribe((discardPile) => {
+      this.imperiumDeckDiscardPile = discardPile;
     });
 
     const activePlayerSub = this.gameManager.activePlayer$.subscribe((activePlayer) => {
@@ -112,6 +117,7 @@ export class ImperiumRowComponent implements OnInit, OnDestroy {
       imperiumRowSub,
       unlimitedCustomCardsSub,
       limitedCustomCardsSub,
+      imperiumDeckDiscardPileSub,
       activePlayerSub,
       playerGameModifiersSub,
       turnInfosSub,
@@ -142,7 +148,7 @@ export class ImperiumRowComponent implements OnInit, OnDestroy {
   }
 
   onRemoveCardClicked(card: ImperiumRowCard) {
-    this.cardsService.removeCardFromImperiumRow(card);
+    this.gameManager.removeCardFromImperiumRow(this.activePlayerId, card);
   }
 
   onCharmCardClicked(card: ImperiumRowCard) {
@@ -176,6 +182,17 @@ export class ImperiumRowComponent implements OnInit, OnDestroy {
         this.cardsService.shuffleImperiumDeck();
       });
     }
+  }
+
+  onShowImperiumDeckDiscardPileClicked() {
+    this.dialog.open(ImperiumCardsPreviewDialogComponent, {
+      data: {
+        title: this.t.translate('imperiumrowDiscardPileTitle'),
+        imperiumCards: this.imperiumDeckDiscardPile,
+        mode: 'preview',
+        colorScheme: 'neutral',
+      } as ImperiumCardSelectorData,
+    });
   }
 
   onRecruitFromImperiumRowClicked() {

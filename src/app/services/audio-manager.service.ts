@@ -1,5 +1,7 @@
 import { inject, Injectable } from '@angular/core';
+import { BehaviorSubject } from 'rxjs';
 import { AudioVolumeService } from './audio-volume.service';
+import { GameStatePersistenceService } from './persistence/game-state-persistence.service';
 
 export type SoundType =
   | 'click'
@@ -42,6 +44,22 @@ export interface Sound {
   url: string;
   volume: number;
 }
+
+export interface PlaySoundOptions {
+  chorusAmount?: number;
+  /** Local sounds (e.g. clicks) aren't played on the other devices of a game session. */
+  isLocalOnly?: boolean;
+}
+
+interface PlayedSound {
+  id: string;
+  sound: SoundType;
+  chorusAmount: number;
+}
+
+const maxStoredPlayedSounds = 30;
+const delayBetweenChorusSoundsInMs = 200;
+const delayBetweenReceivedSoundsInMs = 150;
 
 @Injectable({
   providedIn: 'root',
@@ -86,14 +104,62 @@ export class AudioManager {
   };
 
   private audioVolumeService = inject(AudioVolumeService);
+  private persistenceService = inject(GameStatePersistenceService);
 
-  playSound(sound: SoundType, chorusAmount = 1) {
+  /** Synchronized with the game session, so the other devices play the sounds of this device as well. */
+  private playedSoundsSubject = new BehaviorSubject<PlayedSound[]>([]);
+  private knownPlayedSoundIds = new Set<string>();
+
+  constructor() {
+    this.persistenceService.bindSubjectToStorage('playedSounds', this.playedSoundsSubject, { scope: 'game' });
+    this.playedSoundsSubject.subscribe((playedSounds) => this.playSoundsReceivedFromOtherDevices(playedSounds));
+  }
+
+  playSound(sound: SoundType, options: PlaySoundOptions = {}) {
+    const chorusAmount = options.chorusAmount ?? 1;
+    if (!options.isLocalOnly) {
+      this.recordPlayedSound(sound, chorusAmount);
+    }
+    this.playWithChorus(sound, chorusAmount);
+  }
+
+  private recordPlayedSound(sound: SoundType, chorusAmount: number) {
+    const playedSound: PlayedSound = { id: crypto.randomUUID(), sound, chorusAmount };
+    this.knownPlayedSoundIds.add(playedSound.id);
+
+    const playedSounds = [...this.playedSoundsSubject.value, playedSound].slice(-maxStoredPlayedSounds);
+    this.playedSoundsSubject.next(playedSounds);
+  }
+
+  /**
+   * Unknown sounds are only played if the list also contains a known sound. Otherwise the list belongs to another game
+   * (e.g. after joining a session or restoring the local game after leaving it) and its sounds are long over.
+   */
+  private playSoundsReceivedFromOtherDevices(playedSounds: PlayedSound[]) {
+    const unknownSounds = playedSounds.filter((playedSound) => !this.knownPlayedSoundIds.has(playedSound.id));
+    const hasKnownSound = unknownSounds.length < playedSounds.length;
+
+    if (hasKnownSound) {
+      unknownSounds.forEach((playedSound, index) => {
+        setTimeout(
+          () => this.playWithChorus(playedSound.sound, playedSound.chorusAmount),
+          index * delayBetweenReceivedSoundsInMs,
+        );
+      });
+    }
+
+    this.knownPlayedSoundIds = new Set(playedSounds.map((playedSound) => playedSound.id));
+  }
+
+  private playWithChorus(sound: SoundType, chorusAmount: number) {
     const soundToPlay = this.sounds[sound];
-    if (soundToPlay) {
-      this.play(soundToPlay);
-      if (chorusAmount > 1) {
-        setTimeout(() => this.playSound(sound, chorusAmount - 1), 200);
-      }
+    if (!soundToPlay) {
+      return;
+    }
+
+    this.play(soundToPlay);
+    if (chorusAmount > 1) {
+      setTimeout(() => this.playWithChorus(sound, chorusAmount - 1), delayBetweenChorusSoundsInMs);
     }
   }
 

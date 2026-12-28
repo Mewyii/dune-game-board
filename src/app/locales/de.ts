@@ -163,6 +163,8 @@ export const deLocale: Locale = {
     'Für eine Anleitung zu den neuen Symbolen, geupdateten oder neuen Mechaniken und der KI, klicke auf den Button unten.',
   imperiumcardspreviewSearchTooltip: 'Karten-Name oder Fraktion...',
   imperiumrowSearchTitle: 'Imperium Deck durchsuchen',
+  imperiumrowDiscardPileTitle: 'Ablagestapel',
+  imperiumrowTooltipDiscardPile: 'Ablagestapel anzeigen',
   imperiumrowRecruitmentTitle: 'Imperium Deck Rekrutierung',
   turninfosCardsBought: 'Erworbene Karten',
   turninfosCardsTrashed: 'Entsorgte Karten',
