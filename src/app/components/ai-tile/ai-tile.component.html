@@ -5,18 +5,10 @@
         <div class="info-container">
           <div>personality</div>
           <div class="ai-name">{{ activeAIPlayer.name }}</div>
-          <button
-            mat-mini-fab
-            [color]="'accent'"
-            (click)="onSetPreviousAIPersonalityClicked()"
-          >
+          <button mat-mini-fab [color]="'accent'" (click)="onSetPreviousAIPersonalityClicked()">
             <mat-icon>remove</mat-icon>
           </button>
-          <button
-            mat-mini-fab
-            [color]="'accent'"
-            (click)="onSetNextAIPersonalityClicked()"
-          >
+          <button mat-mini-fab [color]="'accent'" (click)="onSetNextAIPersonalityClicked()">
             <mat-icon>add</mat-icon>
           </button>
         </div>
@@ -24,9 +16,7 @@
           <mat-slide-toggle
             [color]="'accent'"
             [checked]="activeAIPlayer.canAccessBlockedFields"
-            (change)="
-              onChangeFieldAccessClicked(!activeAIPlayer.canAccessBlockedFields)
-            "
+            (change)="onChangeFieldAccessClicked(!activeAIPlayer.canAccessBlockedFields)"
             >can access blocked fields</mat-slide-toggle
           >
         </div>
@@ -36,22 +26,11 @@
       <div class="decision-container">
         @if (showDetails) {
           <div class="preferred-fields-container">
-            @for (
-              field of activeAIPlayer.preferredFields;
-              track field;
-              let i = $index;
-              let isFirst = $first
-            ) {
-              <div
-                [class]="
-                  'field ' +
-                  (i < 3 ? 'good ' : i < 6 ? 'medium ' : 'bad ') +
-                  (isFirst ? 'first' : '')
-                "
-              >
+            @for (field of activeAIPlayer.preferredFields; track field; let i = $index; let isFirst = $first) {
+              <div class="field" [style.background-color]="getFieldBackgroundColor(field.value)">
                 {{ field.fieldId }}
                 @if (showDetails) {
-                  <span> {{ field.value }}</span>
+                  <span> {{ field.value | number: '1.1-1' }}</span>
                 }
               </div>
             }
@@ -59,18 +38,9 @@
         }
         <div>
           Conflict:
-          {{
-            activeAIPlayer.gameStateEvaluations.conflictEvaluation
-              | number: "1.2-2"
-          }}, Tech:
-          {{
-            activeAIPlayer.gameStateEvaluations.techEvaluation
-              | number: "1.2-2"
-          }}, Imperium-Row:
-          {{
-            activeAIPlayer.gameStateEvaluations.imperiumRowEvaluation
-              | number: "1.2-2"
-          }}
+          {{ activeAIPlayer.gameStateEvaluations.conflictEvaluation | number: '1.1-1' }}, Tech:
+          {{ activeAIPlayer.gameStateEvaluations.techEvaluation | number: '1.1-1' }}, Imperium-Row:
+          {{ activeAIPlayer.gameStateEvaluations.imperiumRowEvaluation | number: '1.1-1' }}
         </div>
       </div>
     }

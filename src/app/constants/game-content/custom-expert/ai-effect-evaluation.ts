@@ -126,8 +126,8 @@ export function getRewardEffectEvaluation(
       );
     case 'foldspace':
       return (
-        2.1 +
-        0.125 * (7 - gameState.playerCardsFieldAccess.length) -
+        2.0 +
+        0.15 * (7 - gameState.playerCardsFieldAccess.length) -
         0.05 * gameState.playerCardsBought -
         0.025 * gameState.playerCardsTrashed
       );
@@ -162,7 +162,7 @@ export function getRewardEffectEvaluation(
     case 'spice-accumulation':
       return 0;
     case 'victory-point':
-      return 8 + 1.5 * (gameState.currentRound - 1);
+      return 7.5 + 1.75 * (gameState.currentRound - 1);
     case 'sword':
       return 1 + 0.05 * (gameState.currentRound - 1);
     case 'combat':
@@ -177,28 +177,28 @@ export function getRewardEffectEvaluation(
       return 3.5 + 0.1 * (gameState.currentRound - 1);
     case 'faction-influence-up-emperor':
       return gameState.playerScore.emperor < gameState.gameSettings.factionInfluenceMaxScore
-        ? 2.5 +
+        ? 2.75 +
             0.05 * (gameState.currentRound - 1) -
             0.1 * gameState.playerScore.emperor -
             (playerHasUncontestedAlliance(gameState, 'emperor') ? 2 : 0)
         : 0;
     case 'faction-influence-up-guild':
       return gameState.playerScore.guild < gameState.gameSettings.factionInfluenceMaxScore
-        ? 2.5 +
+        ? 2.75 +
             0.05 * (gameState.currentRound - 1) -
             0.1 * gameState.playerScore.guild -
             (playerHasUncontestedAlliance(gameState, 'guild') ? 2 : 0)
         : 0;
     case 'faction-influence-up-bene':
       return gameState.playerScore.bene < gameState.gameSettings.factionInfluenceMaxScore
-        ? 2.5 +
+        ? 2.75 +
             0.05 * (gameState.currentRound - 1) -
             0.1 * gameState.playerScore.bene -
             (playerHasUncontestedAlliance(gameState, 'bene') ? 2 : 0)
         : 0;
     case 'faction-influence-up-fremen':
       return gameState.playerScore.fremen < gameState.gameSettings.factionInfluenceMaxScore
-        ? 2.5 +
+        ? 2.75 +
             0.05 * (gameState.currentRound - 1) -
             0.1 * gameState.playerScore.fremen -
             (playerHasUncontestedAlliance(gameState, 'fremen') ? 2 : 0)
@@ -379,7 +379,9 @@ export function getRewardEffectEvaluationForTurnState(
 
         const imperiumRowEvaluationModifier = gameState.aiPlayer?.gameStateEvaluations?.imperiumRowEvaluation ?? 0.5;
 
-        return value * 2 * (0.4 + imperiumRowEvaluationModifier / 5) * efficiency;
+        const unaffordableImperiumRowBonus = canAffordAnyImperiumRowCard(gameState) ? 0 : 0.5;
+
+        return (value * 2 * (0.4 + imperiumRowEvaluationModifier / 5) + unaffordableImperiumRowBonus) * efficiency;
       }
     case 'card-discard':
       return value + 0.025 * gameState.playerHandCards.length;
@@ -399,7 +401,9 @@ export function getRewardEffectEvaluationForTurnState(
       return value - 0.25 * gameState.playerIntrigueCount;
     case 'persuasion':
       const imperiumRowEvaluationModifier = gameState.aiPlayer?.gameStateEvaluations?.imperiumRowEvaluation ?? 0.5;
-      return value * 2 * (0.25 + imperiumRowEvaluationModifier / 2);
+      const unaffordableImperiumRowBonus = canAffordAnyImperiumRowCard(gameState) ? 0 : 1;
+
+      return value * 2 * (0.25 + imperiumRowEvaluationModifier / 2) + unaffordableImperiumRowBonus;
     case 'foldspace':
       let importantFieldAccessValue = 0;
       if (!player.hasMentat) {
@@ -415,8 +419,9 @@ export function getRewardEffectEvaluationForTurnState(
 
       return (
         (hasAgentsLeftToPlace ? value : 0.1 * value) +
-        0.1 * (7 - gameState.playerHandCardsFieldAccess.length) +
-        importantFieldAccessValue
+        0.15 * (7 - gameState.playerHandCardsFieldAccess.length) +
+        importantFieldAccessValue -
+        0.075 * gameState.playerHandCards.length
       );
     case 'council-seat-small':
     case 'council-seat-large':
@@ -698,7 +703,9 @@ export function getTechTileBuyEvaluation(
     const differentTechTileActivations = techTile.effects?.filter((x) => x.type === 'tech-tile-flip').length ?? 0;
     const differentTechTileActivationsFactor = differentTechTileActivations > 0 ? differentTechTileActivations * 0.66 : 1;
     const value = game.getStructuredEffectsEvaluation(techTile.structuredEffects, player, gameState);
-    evaluationValue += (value / differentTechTileActivationsFactor) * ((10 - gameState.currentRound) / 1.66);
+    const trashesItselfAfterUse = techTile.effects?.some((x) => x.type === 'trash-self') ?? false;
+    const effectTimesEstimation = trashesItselfAfterUse ? 1 : (10 - gameState.currentRound) / 1.66;
+    evaluationValue += (value / differentTechTileActivationsFactor) * effectTimesEstimation;
   }
   if (techTile.customEffect?.en) {
     if (techTile.aiEvaluation) {
@@ -737,7 +744,7 @@ function getTechTileEvaluationForTurnState(
   const highestEvaluation = getHighestTechTileBuyEvaluation(buyableTechTiles, player, gameState, game);
 
   // A triggered tech effect is always used, so a clearly better but unaffordable tile is a reason to wait.
-  const unaffordableTechTilePenaltyFactor = 0.5;
+  const unaffordableTechTilePenaltyFactor = 0.75;
   const missedEvaluation = highestEvaluation - highestAffordableEvaluation;
   const adjustedEvaluation = Math.max(0, highestAffordableEvaluation - unaffordableTechTilePenaltyFactor * missedEvaluation);
 
@@ -845,11 +852,18 @@ function getUsefulRetreatEvaluation(
   return (value * usefulRetreats) / rewardAmount;
 }
 
-// The AI wants to keep a leader health reserve, which gets smaller during the game (2.5 in round 1, 0.5 in round 9).
-const leaderHealthReserveAtGameStart = 2.75;
-const leaderHealthReserveDecreasePerRound = 0.25;
+function canAffordAnyImperiumRowCard(gameState: GameState) {
+  const expectedPersuasion =
+    gameState.playerResources.persuasion +
+    gameState.playerHandCardsRewards.persuasion -
+    0.5 * gameState.playerAgentsAvailable;
+  return gameState.imperiumRowCards.some((card) => (card.persuasionCosts ?? 0) <= expectedPersuasion);
+}
 
 function getLeaderHealthReserveShortfall(gameState: GameState) {
+  const leaderHealthReserveAtGameStart = 2.5;
+  const leaderHealthReserveDecreasePerRound = 0.25;
+
   const desiredLeaderHealthReserve = Math.max(
     0,
     leaderHealthReserveAtGameStart - leaderHealthReserveDecreasePerRound * gameState.currentRound,
