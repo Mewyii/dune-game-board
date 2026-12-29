@@ -26,6 +26,11 @@ export type CustomEffectFunctionWithGameElement = (
   gameElement: GameElement,
 ) => void;
 
+export interface CustomEffectFunctionWithId {
+  id: string;
+  function: CustomEffectFunction;
+}
+
 export interface TimedFunction {
   timing: EffectTimingType;
   function: CustomEffectFunction;

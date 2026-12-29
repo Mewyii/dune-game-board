@@ -48,7 +48,7 @@ export const imperiumCards: ImperiumCard[] = [
       en: 'Yueh, Traitor',
       de: 'Dr. Yueh, Verräter',
     },
-    persuasionCosts: 2,
+    persuasionCosts: 3,
     fieldAccess: [],
     imageUrl: '/assets/images/action-backgrounds/yueh.png',
     cardAmount: 1,
@@ -559,7 +559,7 @@ export const imperiumCards: ImperiumCard[] = [
     revealEffects: [
       {
         type: 'persuasion',
-        amount: 2,
+        amount: 1,
       },
       {
         type: 'sword',
@@ -569,73 +569,6 @@ export const imperiumCards: ImperiumCard[] = [
       },
     ],
     rarity: 'normal',
-  },
-  {
-    name: {
-      en: 'Duncan Idaho, Swordmaster',
-      de: 'Duncan Idaho, Schwertmeister',
-    },
-    persuasionCosts: 6,
-    fieldAccess: ['fremen', 'spice', 'town'],
-    imageUrl: '/assets/images/action-backgrounds/duncan.png',
-    cardAmount: 1,
-    canInfiltrate: true,
-    agentEffectSize: 'small',
-    rarity: 'rare',
-    customAgentEffect: {
-      en: '',
-      de: '',
-      fontSize: 'small',
-    },
-    revealEffectSize: 'medium',
-    customRevealEffect: {
-      en: '',
-      de: '',
-      fontSize: 'medium',
-    },
-    buyEffects: [
-      {
-        type: 'focus',
-      },
-    ],
-    agentEffects: [
-      {
-        type: 'multiplier-troops-in-conflict',
-      },
-      {
-        type: 'sword',
-      },
-    ],
-    revealEffects: [
-      {
-        type: 'persuasion',
-        amount: 2,
-      },
-      {
-        type: 'sword',
-      },
-      {
-        type: 'sword',
-      },
-      {
-        type: 'helper-or',
-      },
-      {
-        type: 'trash-self',
-      },
-      {
-        type: 'sword',
-      },
-      {
-        type: 'sword',
-      },
-      {
-        type: 'sword',
-      },
-      {
-        type: 'sword',
-      },
-    ],
   },
   {
     name: {
@@ -701,15 +634,86 @@ export const imperiumCards: ImperiumCard[] = [
   },
   {
     name: {
+      en: 'Duncan Idaho, Swordmaster',
+      de: 'Duncan Idaho, Schwertmeister',
+    },
+    persuasionCosts: 7,
+    fieldAccess: ['fremen', 'spice', 'town'],
+    imageUrl: '/assets/images/action-backgrounds/duncan.png',
+    cardAmount: 1,
+    canInfiltrate: true,
+    agentEffectSize: 'small',
+    rarity: 'rare',
+    customAgentEffect: {
+      en: '',
+      de: '',
+      fontSize: 'small',
+    },
+    revealEffectSize: 'medium',
+    customRevealEffect: {
+      en: '',
+      de: '',
+      fontSize: 'medium',
+    },
+    buyEffects: [
+      {
+        type: 'focus',
+      },
+    ],
+    agentEffects: [
+      {
+        type: 'card-discard',
+      },
+      {
+        type: 'helper-trade',
+      },
+      {
+        type: 'multiplier-troops-in-conflict',
+      },
+      {
+        type: 'sword',
+      },
+    ],
+    revealEffects: [
+      {
+        type: 'persuasion',
+        amount: 2,
+      },
+      {
+        type: 'sword',
+      },
+      {
+        type: 'sword',
+      },
+      {
+        type: 'helper-or',
+      },
+      {
+        type: 'trash-self',
+      },
+      {
+        type: 'sword',
+      },
+      {
+        type: 'sword',
+      },
+      {
+        type: 'sword',
+      },
+      {
+        type: 'sword',
+      },
+    ],
+  },
+  {
+    name: {
       en: 'Trade Agreement with House Hagal',
       de: 'Handelsabkommen mit Haus Hagal',
     },
     buyEffects: [],
     agentEffects: [
       {
-        type: 'multiplier-own-agents-on-field-type',
-        amount: 2,
-        action: 'landsraad',
+        type: 'multiplier-agents-on-board-spaces',
       },
       {
         type: 'solari',
@@ -803,7 +807,7 @@ export const imperiumCards: ImperiumCard[] = [
     revealEffects: [
       {
         type: 'persuasion',
-        amount: 1,
+        amount: 2,
       },
       {
         type: 'helper-or',
@@ -821,53 +825,7 @@ export const imperiumCards: ImperiumCard[] = [
         type: 'agent',
       },
     ],
-  },
-  {
-    name: {
-      en: 'Gurney Halleck, Warmaster',
-      de: 'Gurney Halleck, Kriegsmeister',
-    },
-    persuasionCosts: 7,
-    fieldAccess: ['landsraad', 'spice', 'town'],
-    imageUrl: '/assets/images/action-backgrounds/gurney_5.png',
-    cardAmount: 1,
-    canInfiltrate: false,
-    agentEffectSize: 'small',
-    rarity: 'rare',
-    customAgentEffect: {
-      en: '',
-      de: '',
-      fontSize: 'medium',
-    },
-    revealEffectSize: 'large',
-    customRevealEffect: {
-      en: '',
-      de: '',
-      fontSize: 'medium',
-    },
-    buyEffects: [
-      {
-        type: 'troop',
-      },
-    ],
-    agentEffects: [
-      {
-        type: 'multiplier-troops-in-conflict',
-      },
-      {
-        type: 'sword',
-      },
-    ],
-    revealEffects: [
-      {
-        type: 'persuasion',
-        amount: 2,
-      },
-      {
-        type: 'troop',
-        amount: 2,
-      },
-    ],
+    rarity: 'normal',
   },
   {
     name: {
@@ -1111,6 +1069,56 @@ export const imperiumCards: ImperiumCard[] = [
     persuasionCosts: 7,
     canInfiltrate: true,
     imageUrl: '/assets/images/action-backgrounds/house_spinette.png',
+  },
+  {
+    name: {
+      en: 'Gurney Halleck, Warmaster',
+      de: 'Gurney Halleck, Kriegsmeister',
+    },
+    persuasionCosts: 8,
+    fieldAccess: ['landsraad', 'spice', 'town'],
+    imageUrl: '/assets/images/action-backgrounds/gurney_5.png',
+    cardAmount: 1,
+    canInfiltrate: false,
+    agentEffectSize: 'small',
+    rarity: 'rare',
+    customAgentEffect: {
+      en: '',
+      de: '',
+      fontSize: 'medium',
+    },
+    revealEffectSize: 'large',
+    customRevealEffect: {
+      en: '',
+      de: '',
+      fontSize: 'medium',
+    },
+    buyEffects: [
+      {
+        type: 'shield-choice',
+      },
+    ],
+    agentEffects: [
+      {
+        type: 'card-discard',
+      },
+      {
+        type: 'helper-trade',
+      },
+      {
+        type: 'multiplier-troops-in-conflict',
+      },
+    ],
+    revealEffects: [
+      {
+        type: 'persuasion',
+        amount: 2,
+      },
+      {
+        type: 'troop',
+        amount: 2,
+      },
+    ],
   },
   {
     name: {
@@ -4611,6 +4619,60 @@ export const imperiumCards: ImperiumCard[] = [
   },
   {
     name: {
+      en: 'Javid, Fremen',
+      de: 'Javid, Fremen',
+    },
+    buyEffects: [],
+    agentEffects: [
+      {
+        type: 'troop-trash',
+      },
+      {
+        type: 'helper-trade',
+      },
+      {
+        type: 'water',
+      },
+    ],
+    revealEffects: [
+      {
+        type: 'persuasion',
+        amount: 1,
+      },
+      {
+        type: 'sword',
+      },
+      {
+        type: 'helper-or',
+      },
+      {
+        type: 'trash-self',
+      },
+      {
+        type: 'faction-influence-up-fremen',
+      },
+    ],
+    fieldAccess: ['spice', 'town'],
+    agentEffectSize: 'large',
+    revealEffectSize: 'large',
+    customAgentEffect: {
+      en: '',
+      de: '',
+      fontSize: 'medium',
+    },
+    customRevealEffect: {
+      en: '',
+      de: '',
+      fontSize: 'medium',
+    },
+    rarity: 'rare',
+    cardAmount: 1,
+    persuasionCosts: 2,
+    faction: 'fremen',
+    imageUrl: '/assets/images/action-backgrounds/fremen_7.png',
+  },
+  {
+    name: {
       en: 'Desert power',
       de: 'Wüstenmacht',
     },
@@ -4852,7 +4914,7 @@ export const imperiumCards: ImperiumCard[] = [
   {
     name: {
       en: 'Shishakli, Fedaykin Commando',
-      de: 'Shishakli, Fedaykin Kommando',
+      de: 'Shishakli, Fedaykin',
     },
     faction: 'fremen',
     persuasionCosts: 3,
@@ -4882,8 +4944,9 @@ export const imperiumCards: ImperiumCard[] = [
         type: 'helper-separator',
       },
       {
-        type: 'condition-connection',
+        type: 'condition-influence',
         faction: 'fremen',
+        amount: 2,
       },
       {
         type: 'troop',
@@ -5128,21 +5191,17 @@ export const imperiumCards: ImperiumCard[] = [
         type: 'target-enemies-on-this-field',
       },
       {
-        type: 'card-discard',
-      },
-      {
         type: 'troop-trash',
       },
       {
         type: 'helper-separator',
       },
       {
-        type: 'condition-influence',
-        amount: 2,
+        type: 'condition-connection',
         faction: 'fremen',
       },
       {
-        type: 'focus',
+        type: 'troop',
       },
     ],
     revealEffects: [
@@ -5235,6 +5294,17 @@ export const imperiumCards: ImperiumCard[] = [
     buyEffects: [],
     agentEffects: [
       {
+        type: 'card-draw',
+      },
+      {
+        type: 'helper-separator',
+      },
+      {
+        type: 'condition-influence',
+        amount: 2,
+        faction: 'fremen',
+      },
+      {
         type: 'intrigue',
       },
     ],
@@ -5263,7 +5333,7 @@ export const imperiumCards: ImperiumCard[] = [
       },
     ],
     fieldAccess: ['spice', 'town'],
-    agentEffectSize: 'large',
+    agentEffectSize: 'medium',
     revealEffectSize: 'large',
     customAgentEffect: {
       en: '',
@@ -5280,6 +5350,65 @@ export const imperiumCards: ImperiumCard[] = [
     faction: 'fremen',
     persuasionCosts: 4,
     imageUrl: '/assets/images/action-backgrounds/rasir.png',
+    canInfiltrate: true,
+  },
+  {
+    name: {
+      en: 'Farok, Fedaykin',
+      de: 'Farok, Fedaykin',
+    },
+    buyEffects: [],
+    agentEffects: [
+      {
+        type: 'leader-health',
+      },
+      {
+        type: 'helper-separator',
+      },
+      {
+        type: 'condition-connection',
+        faction: 'fremen',
+      },
+      {
+        type: 'shield-choice',
+      },
+    ],
+    revealEffects: [
+      {
+        type: 'persuasion',
+        amount: 1,
+      },
+      {
+        type: 'focus',
+      },
+      {
+        type: 'helper-separator',
+      },
+      {
+        type: 'multiplier-cards-with-sword',
+      },
+      {
+        type: 'sword',
+      },
+    ],
+    fieldAccess: ['spice', 'town'],
+    agentEffectSize: 'medium',
+    revealEffectSize: 'small',
+    customAgentEffect: {
+      en: '',
+      de: '',
+      fontSize: 'medium',
+    },
+    customRevealEffect: {
+      en: '',
+      de: '',
+      fontSize: 'medium',
+    },
+    rarity: 'rare',
+    cardAmount: 1,
+    faction: 'fremen',
+    persuasionCosts: 4,
+    imageUrl: '/assets/images/action-backgrounds/fremen_4.png',
   },
   {
     name: {
@@ -5666,24 +5795,11 @@ export const imperiumCards: ImperiumCard[] = [
     },
     faction: 'fremen',
     persuasionCosts: 7,
-    fieldAccess: ['fremen'],
+    fieldAccess: ['fremen', 'town'],
     imageUrl: '/assets/images/action-backgrounds/fremen_elder_2.png',
     cardAmount: 1,
-    buyEffects: [
-      {
-        type: 'faction-influence-up-fremen',
-      },
-    ],
+    buyEffects: [],
     agentEffects: [
-      {
-        type: 'intrigue',
-      },
-      {
-        type: 'helper-or',
-      },
-      {
-        type: 'trash-self',
-      },
       {
         type: 'faction-influence-up-fremen',
       },
@@ -5694,10 +5810,10 @@ export const imperiumCards: ImperiumCard[] = [
         amount: 2,
       },
       {
-        type: 'recruitment-fremen',
+        type: 'focus',
       },
       {
-        type: 'water',
+        type: 'recruitment-fremen',
       },
     ],
     agentEffectSize: 'large',
@@ -5721,7 +5837,7 @@ export const imperiumCards: ImperiumCard[] = [
     },
     faction: 'fremen',
     persuasionCosts: 7,
-    fieldAccess: ['fremen'],
+    fieldAccess: ['fremen', 'town'],
     imageUrl: '/assets/images/action-backgrounds/fremen_elder.png',
     cardAmount: 1,
     canInfiltrate: false,
@@ -5737,21 +5853,8 @@ export const imperiumCards: ImperiumCard[] = [
       de: '',
       fontSize: 'medium',
     },
-    buyEffects: [
-      {
-        type: 'faction-influence-up-fremen',
-      },
-    ],
+    buyEffects: [],
     agentEffects: [
-      {
-        type: 'signet-ring',
-      },
-      {
-        type: 'helper-or',
-      },
-      {
-        type: 'trash-self',
-      },
       {
         type: 'faction-influence-up-fremen',
       },
@@ -5762,10 +5865,10 @@ export const imperiumCards: ImperiumCard[] = [
         amount: 2,
       },
       {
-        type: 'recruitment-fremen',
+        type: 'leader-health',
       },
       {
-        type: 'spice',
+        type: 'recruitment-fremen',
       },
     ],
     rarity: 'normal',
@@ -6136,7 +6239,7 @@ export const imperiumCards: ImperiumCard[] = [
     persuasionCosts: 1,
     fieldAccess: ['spice'],
     imageUrl: '/assets/images/action-backgrounds/smugglers_2.png',
-    cardAmount: 2,
+    cardAmount: 1,
     canInfiltrate: false,
     agentEffectSize: 'large',
     customAgentEffect: {
@@ -6235,7 +6338,7 @@ export const imperiumCards: ImperiumCard[] = [
     persuasionCosts: 2,
     fieldAccess: ['spice'],
     imageUrl: '/assets/images/action-backgrounds/sandcrawler.png',
-    cardAmount: 2,
+    cardAmount: 1,
     canInfiltrate: true,
     agentEffectSize: 'large',
     customAgentEffect: {
@@ -6467,7 +6570,7 @@ export const imperiumCards: ImperiumCard[] = [
     faction: 'guild',
     persuasionCosts: 3,
     fieldAccess: ['guild', 'landsraad'],
-    imageUrl: '/assets/images/action-backgrounds/guild_banker_3.png',
+    imageUrl: '/assets/images/action-backgrounds/guild_navigators.png',
     cardAmount: 2,
     canInfiltrate: false,
     agentEffectSize: 'small',
@@ -7000,7 +7103,7 @@ export const imperiumCards: ImperiumCard[] = [
     faction: 'guild',
     persuasionCosts: 6,
     fieldAccess: ['emperor', 'guild', 'landsraad'],
-    imageUrl: '/assets/images/action-backgrounds/guild_navigators_3.png',
+    imageUrl: '/assets/images/action-backgrounds/guild_navigator_3.png',
     cardAmount: 1,
     canInfiltrate: false,
     agentEffectSize: 'large',
@@ -7103,7 +7206,7 @@ export const imperiumCards: ImperiumCard[] = [
     faction: 'guild',
     persuasionCosts: 7,
     fieldAccess: ['bene', 'emperor', 'guild', 'town'],
-    imageUrl: '/assets/images/action-backgrounds/guild_navigators.png',
+    imageUrl: '/assets/images/action-backgrounds/guild_navigator_2.png',
     cardAmount: 1,
     canInfiltrate: false,
     agentEffectSize: 'large',

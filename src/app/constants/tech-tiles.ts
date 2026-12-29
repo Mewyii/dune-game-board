@@ -769,6 +769,20 @@ export const techTiles: TechTileCard[] = [
   },
   {
     name: {
+      en: 'Stone Burner',
+      de: 'Steinbrenner',
+    },
+    costs: 4,
+    customEffect: {
+      en: '<b>Reveal turn:</b> <br>If you have a high council seat:<br>{resource:tech-tile-flip} {resource:helper-trade}{resource:water}{resource:helper-or}Each opponent loses one troop in the conflict.',
+      de: '<b>Aufdeckzug:</b> <br>Wenn du einen Sitz im hohen Rat hast:<br>{resource:tech-tile-flip} {resource:helper-trade}{resource:water}{resource:helper-or}Jeder Gegner verliert einen Trupp im Konflikt.',
+    },
+    effects: [],
+    buyEffects: [{ type: 'faction-influence-down-choice' }],
+    imageUrl: '/assets/images/action-backgrounds/stone_burner.png',
+  },
+  {
+    name: {
       en: 'Armored Spice Harvesters',
       de: 'Gepanzerte Sandcrawler',
     },

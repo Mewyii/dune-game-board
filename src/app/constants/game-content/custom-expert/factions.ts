@@ -152,7 +152,7 @@ export const factionsCustomExpert: Faction[] = [
         title: { de: 'Sitz im hohen Rat', en: 'High Council Seat' },
         actionType: 'landsraad',
         costs: [{ type: 'spice', amount: 5 }],
-        rewards: [{ type: 'council-seat-small', amount: 3, iconHeight: 110 }],
+        rewards: [{ type: 'council-seat-small', amount: 4, iconHeight: 110 }],
         customWidth: 'fit-content',
         pathToImage: 'assets/images/action-backgrounds/empire_ambassador_2.png',
       },

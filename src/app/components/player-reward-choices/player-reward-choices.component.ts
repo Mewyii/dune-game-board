@@ -8,21 +8,21 @@ import { GameManager } from 'src/app/services/game-manager.service';
 import { PlayerActionLog } from 'src/app/services/log.service';
 import { GameSessionService } from 'src/app/services/persistence/game-session.service';
 import {
-  isImmediateEffectType,
   PlayerRewardChoice,
   PlayerRewardChoices,
   PlayerRewardChoicesService,
+  isImmediateEffectType,
 } from 'src/app/services/player-reward-choices.service';
 import { TurnInfoService } from 'src/app/services/player-turn-info.service';
 import { TranslateService } from 'src/app/services/translate-service';
-import { MinimizableDialogsService, MinimizedDialog } from '../immediate-effects/minimizable-dialogs.service';
 import { Effect, StructuredConversionEffect, StructuredRewardEffect } from 'src/app/types';
 import { Player } from 'src/app/types/player';
 import {
-  LeaderCustomConversionChoice,
+  CustomConversionChoice,
   StructuredChoiceEffectWithGameElement,
   StructuredConversionEffectWithGameElement,
 } from 'src/app/types/turn-info';
+import { MinimizableDialogsService, MinimizedDialog } from '../immediate-effects/minimizable-dialogs.service';
 
 @Component({
   selector: 'dune-player-reward-choices',
@@ -170,18 +170,15 @@ export class PlayerRewardChoicesComponent implements OnInit, OnDestroy {
     this.playerRewardChoicesService.removePlayerConversionChoice(this.activePlayerId, id);
   }
 
-  onConvertLeaderCustomConversionClicked(conversion: PlayerRewardChoice<LeaderCustomConversionChoice>) {
-    const conversionSuccessFull = this.gameManager.resolveLeaderCustomConversionIfPossible(
-      this.activePlayerId,
-      conversion.choice,
-    );
+  onConvertCustomConversionClicked(conversion: PlayerRewardChoice<CustomConversionChoice>) {
+    const conversionSuccessFull = this.gameManager.resolveCustomConversionIfPossible(this.activePlayerId, conversion.choice);
     if (conversionSuccessFull) {
-      this.playerRewardChoicesService.removePlayerLeaderCustomConversionChoice(this.activePlayerId, conversion.id);
+      this.playerRewardChoicesService.removePlayerConversionChoice(
+        this.activePlayerId,
+        conversion.id,
+        conversion.choice.exlusiveChoiceOfMultipleEffectsId,
+      );
     }
-  }
-
-  onDenyLeaderCustomConversionClicked(id: string) {
-    this.playerRewardChoicesService.removePlayerLeaderCustomConversionChoice(this.activePlayerId, id);
   }
 
   onDeployTroopsClicked(amount: number) {

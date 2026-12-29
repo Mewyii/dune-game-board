@@ -44,7 +44,7 @@ import { AIManager } from './ai/ai.manager';
 import { MatDialog } from '@angular/material/dialog';
 import { CardGameAdjustmentsGameInterface, GameState } from 'src/app/types/ai';
 import {
-  LeaderCustomConversionChoice,
+  CustomConversionChoice,
   StructuredChoiceEffectWithGameElement,
   StructuredConversionEffectWithGameElement,
 } from 'src/app/types/turn-info';
@@ -1852,10 +1852,18 @@ export class GameManager {
     }
   }
 
-  resolveLeaderCustomConversionIfPossible(playerId: number, conversionChoice: LeaderCustomConversionChoice) {
+  resolveCustomConversionIfPossible(playerId: number, conversionChoice: CustomConversionChoice) {
     const player = this.playersService.getPlayer(playerId);
-    const leader = this.leadersService.getLeader(playerId);
-    if (!player || !leader?.customConversionFunction) {
+    const element = conversionChoice.element;
+    const customEffectFunctions =
+      element?.type === 'tech-tile'
+        ? techTilesGameAdjustments.find((x) => x.id === element.object.name.en)?.customEffectFunctions
+        : this.leadersService.getLeader(playerId)?.customEffectFunctions;
+
+    const customConversionFunction = customEffectFunctions?.find(
+      (x) => x.id === conversionChoice.customEffectFunctionId,
+    )?.function;
+    if (!player || !customConversionFunction) {
       return false;
     }
 
@@ -1866,10 +1874,10 @@ export class GameManager {
     }
 
     for (const cost of conversionChoice.effectCosts) {
-      this.effectsService.payCostForPlayer(player.id, cost);
+      this.effectsService.payCostForPlayer(player.id, cost, { gameElement: conversionChoice.element });
     }
 
-    leader.customConversionFunction(player, this.getGameState(player), this.getUsableGameCommands());
+    customConversionFunction(player, this.getGameState(player), this.getUsableGameCommands());
     this.resolveRewardChoices();
     return true;
   }
@@ -2172,8 +2180,8 @@ export class GameManager {
       addPlayerRewardChoice: (playerId, reward) => this.effectsService.addPlayerRewardChoiceIfResolvable(playerId, reward),
       addPlayerConversionChoice: (playerId, reward) =>
         this.playerRewardChoicesService.addPlayerConversionChoice(playerId, reward),
-      addPlayerLeaderCustomConversionChoice: (playerId, conversionChoice) =>
-        this.playerRewardChoicesService.addPlayerLeaderCustomConversionChoice(playerId, conversionChoice),
+      addPlayerCustomConversionChoice: (playerId, conversionChoice) =>
+        this.playerRewardChoicesService.addPlayerCustomConversionChoice(playerId, conversionChoice),
       removePlayerRewardChoice: (playerId, id) => this.playerRewardChoicesService.removePlayerRewardChoice(playerId, id),
       dialog: this.dialog,
       translation: this.t,

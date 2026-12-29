@@ -3,7 +3,7 @@ import { cloneDeep } from 'lodash';
 import { BehaviorSubject, distinctUntilChanged, map } from 'rxjs';
 import { Effect, EffectRewardType, EffectType } from 'src/app/types';
 import {
-  LeaderCustomConversionChoice,
+  CustomConversionChoice,
   StructuredChoiceEffectWithGameElement,
   StructuredConversionEffectWithGameElement,
 } from 'src/app/types/turn-info';
@@ -19,7 +19,7 @@ export interface PlayerRewardChoices {
   rewardChoices: PlayerRewardChoice<Effect>[];
   rewardsChoices: PlayerRewardChoice<Effect[]>[];
   conversionEffectChoices: PlayerRewardChoice<StructuredConversionEffectWithGameElement>[];
-  leaderCustomConversionChoices: PlayerRewardChoice<LeaderCustomConversionChoice>[];
+  customConversionChoices: PlayerRewardChoice<CustomConversionChoice>[];
   eitherOrEffectChoices: PlayerRewardChoice<StructuredChoiceEffectWithGameElement>[];
   customChoices: PlayerRewardChoice<string>[];
   conflictChoice: PlayerRewardChoice<boolean> | undefined;
@@ -224,18 +224,18 @@ export class PlayerRewardChoicesService {
     this.addPlayerChoiceNeedsProcessing(playerId, id);
   }
 
-  addPlayerLeaderCustomConversionChoice(playerId: number, conversionChoice: LeaderCustomConversionChoice) {
+  addPlayerCustomConversionChoice(playerId: number, conversionChoice: CustomConversionChoice) {
     const playerRewardChoices = this.playersRewardChoices;
 
     const index = playerRewardChoices.findIndex((x) => x.playerId === playerId);
     const id = crypto.randomUUID();
 
     if (index > -1) {
-      playerRewardChoices[index].leaderCustomConversionChoices.push({ id: id, choice: conversionChoice });
+      playerRewardChoices[index].customConversionChoices.push({ id: id, choice: conversionChoice });
       this.playersRewardChoicesSubject.next(playerRewardChoices);
     } else {
       const newPlayerRewardChoices = this.getInitialPlayerRewardChoices(playerId);
-      newPlayerRewardChoices.leaderCustomConversionChoices.push({ id: id, choice: conversionChoice });
+      newPlayerRewardChoices.customConversionChoices.push({ id: id, choice: conversionChoice });
       playerRewardChoices.push(newPlayerRewardChoices);
 
       this.playersRewardChoicesSubject.next(playerRewardChoices);
@@ -320,33 +320,26 @@ export class PlayerRewardChoicesService {
     }
   }
 
+  /** Removes a structured or custom conversion choice, including all conversion choices sharing its exclusive choice id. */
   removePlayerConversionChoice(playerId: number, id: string, exlusiveChoiceOfMultipleEffectsId?: string) {
     const playerRewardChoices = this.playersRewardChoices;
 
     const index = playerRewardChoices.findIndex((x) => x.playerId === playerId);
 
     if (index > -1) {
+      const isConversionChoiceToRemove = (
+        conversionChoice: PlayerRewardChoice<{ exlusiveChoiceOfMultipleEffectsId?: string }>,
+      ) =>
+        conversionChoice.id === id ||
+        (!!exlusiveChoiceOfMultipleEffectsId &&
+          conversionChoice.choice.exlusiveChoiceOfMultipleEffectsId === exlusiveChoiceOfMultipleEffectsId);
+
       playerRewardChoices[index].conversionEffectChoices = playerRewardChoices[index].conversionEffectChoices.filter(
-        (x) =>
-          x.id !== id &&
-          (exlusiveChoiceOfMultipleEffectsId
-            ? x.choice.exlusiveChoiceOfMultipleEffectsId !== exlusiveChoiceOfMultipleEffectsId
-            : true),
+        (x) => !isConversionChoiceToRemove(x),
       );
-      this.playersRewardChoicesSubject.next(playerRewardChoices);
-      this.removePlayerChoiceNeedsProcessing(playerId, id);
-    }
-  }
-
-  removePlayerLeaderCustomConversionChoice(playerId: number, id: string) {
-    const playerRewardChoices = this.playersRewardChoices;
-
-    const index = playerRewardChoices.findIndex((x) => x.playerId === playerId);
-
-    if (index > -1) {
-      playerRewardChoices[index].leaderCustomConversionChoices = playerRewardChoices[
-        index
-      ].leaderCustomConversionChoices.filter((x) => x.id !== id);
+      playerRewardChoices[index].customConversionChoices = playerRewardChoices[index].customConversionChoices.filter(
+        (x) => !isConversionChoiceToRemove(x),
+      );
       this.playersRewardChoicesSubject.next(playerRewardChoices);
       this.removePlayerChoiceNeedsProcessing(playerId, id);
     }
@@ -431,7 +424,7 @@ export class PlayerRewardChoicesService {
       rewardsChoices: [],
       customChoices: [],
       conversionEffectChoices: [],
-      leaderCustomConversionChoices: [],
+      customConversionChoices: [],
       eitherOrEffectChoices: [],
       conflictChoice: undefined,
     };

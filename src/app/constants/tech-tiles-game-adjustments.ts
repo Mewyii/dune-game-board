@@ -1,5 +1,10 @@
 import { DuneLocation } from 'src/app/types';
-import { CardGameAdjustmentsGameInterface, GameState, TimedFunctionWithGameElement } from 'src/app/types/ai';
+import {
+  CardGameAdjustmentsGameInterface,
+  CustomEffectFunctionWithId,
+  GameState,
+  TimedFunctionWithGameElement,
+} from 'src/app/types/ai';
 import { Player } from 'src/app/types/player';
 import {
   BoardSpaceSelectorData,
@@ -20,6 +25,7 @@ export interface TechTileGameAdjustments {
   customTimedActivatedFunction?: TimedFunctionWithGameElement;
   customTimedFunction?: TimedFunctionWithGameElement;
   customTimedAIFunction?: TimedFunctionWithGameElement;
+  customEffectFunctions?: CustomEffectFunctionWithId[];
   onTrashFunction?: (player: Player, gameState: GameState, game: CardGameAdjustmentsGameInterface) => void;
 }
 
@@ -511,4 +517,70 @@ export const techTilesGameAdjustments: TechTileGameAdjustments[] = [
       },
     },
   },
+  {
+    id: 'Stone Burner',
+    aiEvaluation: (player, gameState) => (player.hasCouncilSeat ? 12 : 6) - 0.5 * (gameState.currentRound - 1),
+    customTimedFunction: {
+      timing: 'timing-reveal-turn',
+      function: (player, gameState, game, gameElement) => {
+        if (player.isAI || !player.hasCouncilSeat) {
+          return;
+        }
+
+        const exclusiveID = crypto.randomUUID();
+        game.addPlayerConversionChoice(player.id, {
+          type: 'helper-trade',
+          effectCosts: { type: 'reward', effectRewards: [{ type: 'tech-tile-flip' }] },
+          effectConversionRewards: { type: 'reward', effectRewards: [{ type: 'water' }] },
+          exlusiveChoiceOfMultipleEffectsId: exclusiveID,
+          element: gameElement,
+        });
+        game.addPlayerCustomConversionChoice(player.id, {
+          effectCosts: [{ type: 'tech-tile-flip' }],
+          rewardDescription: {
+            en: 'Each opponent loses one troop in the conflict.',
+            de: 'Jeder Gegner verliert einen Trupp im Konflikt.',
+          },
+          exlusiveChoiceOfMultipleEffectsId: exclusiveID,
+          element: gameElement,
+          customEffectFunctionId: 'stone-burner-troop-loss',
+        });
+      },
+    },
+    customEffectFunctions: [
+      {
+        id: 'stone-burner-troop-loss',
+        function: (player, gameState, game) => {
+          removeOneTroopOfEachOpponentFromCombat(gameState, game);
+        },
+      },
+    ],
+    customTimedAIFunction: {
+      timing: 'timing-reveal-turn',
+      function: (player, gameState, game, gameElement) => {
+        if (!player.hasCouncilSeat) {
+          return;
+        }
+
+        const enemiesWithTroopsInCombat = gameState.enemyCombatUnits.filter((x) => x.troopsInCombat > 0).length;
+        const isPlayerInCombat = gameState.playerCombatUnits.troopsInCombat > 0;
+        const isTroopLossMoreUseful = enemiesWithTroopsInCombat > 1 || (enemiesWithTroopsInCombat > 0 && isPlayerInCombat);
+
+        if (isTroopLossMoreUseful) {
+          removeOneTroopOfEachOpponentFromCombat(gameState, game);
+        } else {
+          game.addRewardToPlayer(player.id, { type: 'water' }, { gameElement });
+        }
+        game.payCostForPlayer(player.id, { type: 'tech-tile-flip' }, { gameElement });
+      },
+    },
+  },
 ];
+
+function removeOneTroopOfEachOpponentFromCombat(gameState: GameState, game: CardGameAdjustmentsGameInterface) {
+  for (const enemy of gameState.enemyCombatUnits) {
+    if (enemy.troopsInCombat > 0) {
+      game.removePlayerTroopsFromCombat(enemy.playerId, 1);
+    }
+  }
+}

@@ -1,5 +1,11 @@
 import { ActionField, DuneLocation, StructuredConversionEffect, StructuredEffect } from 'src/app/types';
-import { AIAdjustments, CardGameAdjustmentsGameInterface, GameState, TimedFunction } from 'src/app/types/ai';
+import {
+  AIAdjustments,
+  CardGameAdjustmentsGameInterface,
+  CustomEffectFunctionWithId,
+  GameState,
+  TimedFunction,
+} from 'src/app/types/ai';
 import { Player } from 'src/app/types/player';
 import {
   BoardSpaceSelectorData,
@@ -28,7 +34,7 @@ export interface LeaderGameAdjustments {
   customSignetEffects?: StructuredEffect[];
   customSignetFunction?: (player: Player, gameState: GameState, game: CardGameAdjustmentsGameInterface) => void;
   customSignetAIFunction?: (player: Player, gameState: GameState, game: CardGameAdjustmentsGameInterface) => void;
-  customConversionFunction?: (player: Player, gameState: GameState, game: CardGameAdjustmentsGameInterface) => void;
+  customEffectFunctions?: CustomEffectFunctionWithId[];
   customTimedActivatedFunctions?: TimedFunction[];
   customTimedFunctions?: TimedFunction[];
   customTimedAIFunctions?: TimedFunction[];
@@ -289,35 +295,41 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
         return;
       }
 
-      game.addPlayerLeaderCustomConversionChoice(player.id, {
+      game.addPlayerCustomConversionChoice(player.id, {
         effectCosts: [{ type: 'leader-health' }],
         rewardDescription: feydSignetConversionRewardDescription,
+        customEffectFunctionId: 'feyd-signet-conversion',
       });
     },
-    customConversionFunction: (player, gameState, game) => {
-      if (player.isAI || !gameState.playerLeader) {
-        return;
-      }
+    customEffectFunctions: [
+      {
+        id: 'feyd-signet-conversion',
+        function: (player, gameState, game) => {
+          if (player.isAI || !gameState.playerLeader) {
+            return;
+          }
 
-      const imperiumRowCards = gameState.imperiumRowCards.filter((card) => card.structuredAgentEffects);
-      const dialogRef = game.dialog.open(ImperiumCardsPreviewDialogComponent, {
-        data: {
-          title: `${game.translation.translateLS(gameState.playerLeader.name)}: ${game.translation.translate('commonEffectCardChoice')}`,
-          playerId: player.id,
-          imperiumCards: imperiumRowCards,
-          mode: 'select',
-          colorScheme: 'neutral',
-        } as ImperiumCardSelectorData,
-        disableClose: true,
-      });
+          const imperiumRowCards = gameState.imperiumRowCards.filter((card) => card.structuredAgentEffects);
+          const dialogRef = game.dialog.open(ImperiumCardsPreviewDialogComponent, {
+            data: {
+              title: `${game.translation.translateLS(gameState.playerLeader.name)}: ${game.translation.translate('commonEffectCardChoice')}`,
+              playerId: player.id,
+              imperiumCards: imperiumRowCards,
+              mode: 'select',
+              colorScheme: 'neutral',
+            } as ImperiumCardSelectorData,
+            disableClose: true,
+          });
 
-      dialogRef.afterClosed().subscribe((chosenImperiumRowCard: ImperiumRowCard) => {
-        if (chosenImperiumRowCard && chosenImperiumRowCard.structuredAgentEffects) {
-          game.resolveStructuredEffects(chosenImperiumRowCard.structuredAgentEffects, player, gameState);
-          game.removeCardFromImperiumRow(player.id, chosenImperiumRowCard);
-        }
-      });
-    },
+          dialogRef.afterClosed().subscribe((chosenImperiumRowCard: ImperiumRowCard) => {
+            if (chosenImperiumRowCard && chosenImperiumRowCard.structuredAgentEffects) {
+              game.resolveStructuredEffects(chosenImperiumRowCard.structuredAgentEffects, player, gameState);
+              game.removeCardFromImperiumRow(player.id, chosenImperiumRowCard);
+            }
+          });
+        },
+      },
+    ],
     customSignetAIFunction: (player, gameState, game) => {
       const imperiumRowCards = gameState.imperiumRowCards;
       if (imperiumRowCards.length < 1 || gameState.playerResources['leader-health'] < 1) {

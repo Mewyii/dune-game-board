@@ -115,11 +115,7 @@
         }
       </div>
     }
-    @for (
-      customConversion of playerRewardChoices.leaderCustomConversionChoices;
-      track customConversion.id;
-      let idx = $index
-    ) {
+    @for (customConversion of playerRewardChoices.customConversionChoices; track customConversion.id; let idx = $index) {
       <div
         [class]="'rewards-choice ' + (activeEffectId === 'customConversion' + idx ? 'active' : '')"
         [class.read-only]="!isActivePlayerDecidedHere"
@@ -138,7 +134,7 @@
               class="tech-buy-button"
               mat-fab
               [color]="'accent'"
-              (click)="onConvertLeaderCustomConversionClicked(customConversion)"
+              (click)="onConvertCustomConversionClicked(customConversion)"
             >
               <mat-icon>check</mat-icon>
             </button>
@@ -146,7 +142,7 @@
               class="tech-buy-button"
               mat-fab
               [color]="'accent'"
-              (click)="onDenyLeaderCustomConversionClicked(customConversion.id)"
+              (click)="onDenyConversionClicked(customConversion.id)"
             >
               <mat-icon>clear</mat-icon>
             </button>

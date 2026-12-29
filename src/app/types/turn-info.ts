@@ -18,10 +18,12 @@ export interface StructuredConversionEffectWithGameElement extends StructuredCon
   element?: GameElement;
 }
 
-// The conversion reward is not a structured effect but the custom conversion function of the player's leader.
-export interface LeaderCustomConversionChoice {
+export interface CustomConversionChoice {
   effectCosts: EffectReward[];
   rewardDescription: LanguageString;
+  customEffectFunctionId: string;
+  exlusiveChoiceOfMultipleEffectsId?: string;
+  element?: GameElement;
 }
 
 export interface TurnInfo {
