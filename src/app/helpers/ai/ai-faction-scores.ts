@@ -1,5 +1,8 @@
 import { PlayerFactionScoreType, PlayerScore } from 'src/app/services/player-score-manager.service';
 import { ActiveFactionType, activeFactionTypes } from 'src/app/types';
+import { GameState } from 'src/app/types/ai';
+import { Player } from 'src/app/types/player';
+import { playerAllianceIsContested, playerCanGetAllianceThisTurn } from './ai-goals';
 
 export function getMostDesiredFactionScoreType(
   playerId: number,
@@ -76,21 +79,49 @@ export function getMostDesiredFactionScoreType(
   return mostDesiredFaction;
 }
 
-export function getLeastDesiredFactionScoreType(
-  playerScores: PlayerScore,
-  exclusions?: PlayerFactionScoreType[],
+export function getCheapestFactionInfluenceReduction(
+  player: Player,
+  gameState: GameState,
 ): PlayerFactionScoreType | undefined {
-  let desiredFactionScoreType: PlayerFactionScoreType | undefined;
-  let desiredFactionScoreAmount = 100;
+  const reducibleFactions = activeFactionTypes.filter((faction) => gameState.playerScore[faction] > 0);
 
-  for (const factionType of activeFactionTypes) {
-    if (!exclusions?.includes(factionType)) {
-      if (playerScores[factionType] < desiredFactionScoreAmount && playerScores[factionType] > 0) {
-        desiredFactionScoreType = factionType;
-        desiredFactionScoreAmount = playerScores[factionType];
-      }
-    }
+  return [...reducibleFactions].sort(
+    (first, second) =>
+      getFactionInfluenceReductionValue(player, gameState, second) -
+        getFactionInfluenceReductionValue(player, gameState, first) ||
+      gameState.playerScore[first] - gameState.playerScore[second],
+  )[0];
+}
+
+export function getFactionInfluenceChoiceReductionValue(player: Player, gameState: GameState): number {
+  const cheapestFaction = getCheapestFactionInfluenceReduction(player, gameState);
+
+  return cheapestFaction ? getFactionInfluenceReductionValue(player, gameState, cheapestFaction) : 0;
+}
+
+export function getFactionInfluenceReductionValue(
+  player: Player,
+  gameState: GameState,
+  faction: PlayerFactionScoreType,
+): number {
+  const influence = gameState.playerScore[faction];
+  if (influence <= 0) {
+    return 0;
   }
 
-  return desiredFactionScoreType;
+  const allianceThreshold = gameState.gameSettings.factionInfluenceAllianceTreshold;
+  const maxInfluence = gameState.gameSettings.factionInfluenceMaxScore;
+  const enemyCanReachAlliance = gameState.enemyScore.some((enemy) => enemy[faction] >= allianceThreshold);
+  if (influence >= maxInfluence && !enemyCanReachAlliance) {
+    return 0;
+  }
+
+  const isFarFromAlliance = influence < allianceThreshold - 1;
+  if (isFarFromAlliance) {
+    return -1;
+  }
+
+  const isAllianceContested =
+    playerAllianceIsContested(gameState, faction) || playerCanGetAllianceThisTurn(player, gameState, faction);
+  return isAllianceContested ? -4 : -3;
 }

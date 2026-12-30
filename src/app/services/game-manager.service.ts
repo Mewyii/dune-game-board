@@ -1611,7 +1611,7 @@ export class GameManager {
         }
       } else if (choiceType === 'faction-influence-down-choice') {
         for (let i = 0; i < choiceAmount; i++) {
-          const factionType = this.aiManager.getFactionInfluenceDecreaseChoice(player.id);
+          const factionType = this.aiManager.getFactionInfluenceDecreaseChoice(player);
           if (factionType) {
             this.decreasePlayerFactionScore(player.id, factionType);
           }

@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { clamp, take } from 'lodash';
-import { getLeastDesiredFactionScoreType, getMostDesiredFactionScoreType } from 'src/app/helpers/ai';
+import { getCheapestFactionInfluenceReduction, getMostDesiredFactionScoreType } from 'src/app/helpers/ai';
 import { getTrashableDreadnoughtsAfterCombatWin } from 'src/app/helpers/combat';
 import { getNumberAverage, normalizeNumber } from 'src/app/helpers/common';
 import { getImperiumCardModifier, getTechTileCostModifier } from 'src/app/helpers/game-modifiers';
@@ -555,15 +555,9 @@ export class AIManager {
     return chosenFactionScoreTypes;
   }
 
-  getFactionInfluenceDecreaseChoice(playerId: number) {
-    const playerScores = this.playerScoreManager.getPlayerScore(playerId);
-    if (playerScores) {
-      const leastDesiredScoreType = getLeastDesiredFactionScoreType(playerScores);
-      if (leastDesiredScoreType) {
-        return leastDesiredScoreType;
-      }
-    }
-    return undefined;
+  getFactionInfluenceDecreaseChoice(player: Player) {
+    const gameState = this.getGameState(player);
+    return getCheapestFactionInfluenceReduction(player, gameState);
   }
 
   aiConvertRewardIfUsefulAndPossible(

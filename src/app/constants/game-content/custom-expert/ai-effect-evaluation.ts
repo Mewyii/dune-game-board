@@ -4,6 +4,8 @@ import {
   getCombatUnitsToRetreat,
   getEstimatedGameProgress,
   getExpectedImperialFiefBonusVictoryPoints,
+  getFactionInfluenceChoiceReductionValue,
+  getFactionInfluenceReductionValue,
   getOpenConflictLocationValue,
   getParticipateInCombatDesire,
   getPickableConflictLocationIds,
@@ -176,29 +178,85 @@ export function getRewardEffectEvaluation(
     case 'faction-influence-up-choice':
       return 3.5 + 0.1 * (gameState.currentRound - 1);
     case 'faction-influence-up-emperor':
-      return gameState.playerScore.emperor < gameState.gameSettings.factionInfluenceMaxScore
-        ? 2.75 +
-            0.05 * (gameState.currentRound - 1) -
-            0.1 * gameState.playerScore.emperor -
-            (playerHasUncontestedAlliance(gameState, 'emperor') ? 2 : 0)
-        : 0;
+      const weHaveEmperorAllianceSecured = gameState.playerScore.emperor >= gameState.gameSettings.factionInfluenceMaxScore;
+      if (weHaveEmperorAllianceSecured) {
+        return 0;
+      }
+
+      const enemyHasEmperorAllianceSecured = gameState.enemyScore.some(
+        (x) => x.emperor >= gameState.gameSettings.factionInfluenceMaxScore,
+      );
+      const ownEmperorScoreIsAboveAllianceTreshold =
+        gameState.playerScore.emperor >= gameState.gameSettings.factionInfluenceAllianceTreshold;
+      if (enemyHasEmperorAllianceSecured && ownEmperorScoreIsAboveAllianceTreshold) {
+        return 0;
+      }
+
+      return (
+        2.7 +
+        0.05 * (gameState.currentRound - 1) -
+        0.1 * gameState.playerScore.emperor -
+        (playerHasUncontestedAlliance(gameState, 'emperor') ? 2 : 0)
+      );
     case 'faction-influence-up-guild':
+      const weHaveGuildAllianceSecured = gameState.playerScore.guild >= gameState.gameSettings.factionInfluenceMaxScore;
+      if (weHaveGuildAllianceSecured) {
+        return 0;
+      }
+
+      const enemyHasGuildAllianceSecured = gameState.enemyScore.some(
+        (x) => x.guild >= gameState.gameSettings.factionInfluenceMaxScore,
+      );
+      const ownGuildScoreIsAboveAllianceTreshold =
+        gameState.playerScore.guild >= gameState.gameSettings.factionInfluenceAllianceTreshold;
+      if (enemyHasGuildAllianceSecured && ownGuildScoreIsAboveAllianceTreshold) {
+        return 0;
+      }
+
       return gameState.playerScore.guild < gameState.gameSettings.factionInfluenceMaxScore
-        ? 2.75 +
+        ? 2.7 +
             0.05 * (gameState.currentRound - 1) -
             0.1 * gameState.playerScore.guild -
             (playerHasUncontestedAlliance(gameState, 'guild') ? 2 : 0)
         : 0;
     case 'faction-influence-up-bene':
+      const weHaveBeneAllianceSecured = gameState.playerScore.bene >= gameState.gameSettings.factionInfluenceMaxScore;
+      if (weHaveBeneAllianceSecured) {
+        return 0;
+      }
+
+      const enemyHasBeneAllianceSecured = gameState.enemyScore.some(
+        (x) => x.bene >= gameState.gameSettings.factionInfluenceMaxScore,
+      );
+      const ownBeneScoreIsAboveAllianceTreshold =
+        gameState.playerScore.bene >= gameState.gameSettings.factionInfluenceAllianceTreshold;
+      if (enemyHasBeneAllianceSecured && ownBeneScoreIsAboveAllianceTreshold) {
+        return 0;
+      }
+
       return gameState.playerScore.bene < gameState.gameSettings.factionInfluenceMaxScore
-        ? 2.75 +
+        ? 2.7 +
             0.05 * (gameState.currentRound - 1) -
             0.1 * gameState.playerScore.bene -
             (playerHasUncontestedAlliance(gameState, 'bene') ? 2 : 0)
         : 0;
     case 'faction-influence-up-fremen':
+      const weHaveFremenAllianceSecured = gameState.playerScore.fremen >= gameState.gameSettings.factionInfluenceMaxScore;
+      if (weHaveFremenAllianceSecured) {
+        return 0;
+      }
+
+      const enemyHasFremenAllianceSecured = gameState.enemyScore.some(
+        (x) => x.fremen >= gameState.gameSettings.factionInfluenceMaxScore,
+      );
+      const ownFremenScoreIsAboveAllianceTreshold =
+        gameState.playerScore.fremen >= gameState.gameSettings.factionInfluenceAllianceTreshold;
+      if (enemyHasFremenAllianceSecured && ownFremenScoreIsAboveAllianceTreshold) {
+        return 0;
+      }
+
       return gameState.playerScore.fremen < gameState.gameSettings.factionInfluenceMaxScore
-        ? 2.75 +
+        ? 2.7 +
             0.05 * (gameState.currentRound - 1) -
             0.1 * gameState.playerScore.fremen -
             (playerHasUncontestedAlliance(gameState, 'fremen') ? 2 : 0)
@@ -206,12 +264,11 @@ export function getRewardEffectEvaluation(
     case 'faction-influence-up-twice-choice':
       return 7 + 0.2 * (gameState.currentRound - 1);
     case 'faction-influence-down-choice':
-      return -2.5;
     case 'faction-influence-down-emperor':
     case 'faction-influence-down-guild':
     case 'faction-influence-down-bene':
     case 'faction-influence-down-fremen':
-      return -3;
+      return -2.5;
     case 'agent-lift':
       return 2.5 + 0.25 * (gameState.currentRound - 1);
     case 'signet':
@@ -487,6 +544,10 @@ export function getRewardEffectEvaluationForTurnState(
     case 'faction-influence-up-choice':
       return value;
     case 'faction-influence-up-emperor':
+      if (value === 0) {
+        return value;
+      }
+
       return (
         value +
         0.15 * gameState.playerScore.emperor +
@@ -496,6 +557,10 @@ export function getRewardEffectEvaluationForTurnState(
         (gameState.enemyScore.some((x) => x.emperor >= gameState.gameSettings.factionInfluenceMaxScore) ? 3 : 0)
       );
     case 'faction-influence-up-guild':
+      if (value === 0) {
+        return value;
+      }
+
       return (
         value +
         0.15 * gameState.playerScore.guild +
@@ -505,6 +570,10 @@ export function getRewardEffectEvaluationForTurnState(
         (gameState.enemyScore.some((x) => x.guild >= gameState.gameSettings.factionInfluenceMaxScore) ? 3 : 0)
       );
     case 'faction-influence-up-bene':
+      if (value === 0) {
+        return value;
+      }
+
       return (
         value +
         0.15 * gameState.playerScore.bene +
@@ -514,6 +583,10 @@ export function getRewardEffectEvaluationForTurnState(
         (gameState.enemyScore.some((x) => x.bene >= gameState.gameSettings.factionInfluenceMaxScore) ? 3 : 0)
       );
     case 'faction-influence-up-fremen':
+      if (value === 0) {
+        return value;
+      }
+
       return (
         value +
         0.15 * gameState.playerScore.fremen +
@@ -525,12 +598,15 @@ export function getRewardEffectEvaluationForTurnState(
     case 'faction-influence-up-twice-choice':
       return value;
     case 'faction-influence-down-choice':
-      return value;
+      return getFactionInfluenceChoiceReductionValue(player, gameState);
     case 'faction-influence-down-emperor':
+      return getFactionInfluenceReductionValue(player, gameState, 'emperor');
     case 'faction-influence-down-guild':
+      return getFactionInfluenceReductionValue(player, gameState, 'guild');
     case 'faction-influence-down-bene':
+      return getFactionInfluenceReductionValue(player, gameState, 'bene');
     case 'faction-influence-down-fremen':
-      return value;
+      return getFactionInfluenceReductionValue(player, gameState, 'fremen');
     case 'agent-lift':
       if (player.turnState !== 'agent-placement') {
         return -3;
