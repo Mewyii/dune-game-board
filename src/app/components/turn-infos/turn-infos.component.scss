@@ -53,30 +53,28 @@
 }
 
 .card-container {
-  height: 274px;
-  width: 189px;
+  height: 355px;
+  width: 250px;
   position: relative;
 }
 
-dune-imperium-row-card.small {
+dune-imperium-row-card {
   display: block;
-  transform: scale(0.75);
   position: absolute;
-  top: -45px;
-  left: -30px;
+  top: -5px;
+  left: 0px;
 }
 
 .intrigue-card-container {
-  height: 192px;
-  width: 128px;
+  height: 245px;
+  width: 140px;
   position: relative;
 }
 
 dune-intrigue-card {
   display: block;
-  transform: scale(0.75);
   position: absolute;
-  top: -30px;
+  top: -10px;
   left: -20px;
 }
 

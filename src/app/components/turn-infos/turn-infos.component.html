@@ -16,10 +16,7 @@
             <div class="agent-placement-container">
               @if (playerTurnInfo.cardsPlayedThisTurn[i]) {
                 <div class="card-container">
-                  <dune-imperium-row-card
-                    class="small"
-                    [card]="playerTurnInfo.cardsPlayedThisTurn[i]"
-                  ></dune-imperium-row-card>
+                  <dune-imperium-row-card [card]="playerTurnInfo.cardsPlayedThisTurn[i]"></dune-imperium-row-card>
                 </div>
                 <img class="reward" [src]="'helper-trade' | effectTypePath" />
               }
