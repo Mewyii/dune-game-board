@@ -11,7 +11,6 @@ export interface CombatUnitsSelectorData {
   dreadnoughts: number;
   mode: CombatUnitsSelectorMode;
   playerId: number;
-  playerColor: string;
   colorScheme: 'neutral' | 'positive' | 'negative';
   minSelected?: number;
   maxSelected?: number;

@@ -44,7 +44,7 @@
           <div class="alliance-token-container">
             <dune-alliance-token
               [faction]="faction"
-              [customColor]="playerColors[allianceTakenByPlayerId]"
+              [customColor]="allianceTakenByPlayerId ? (allianceTakenByPlayerId | playerColor) : ''"
             ></dune-alliance-token>
           </div>
           @for (playerScore of playerScores; track trackPlayerScore(playerScore); let i = $index) {
@@ -53,7 +53,7 @@
               [class.hidden]="isExcluded(playerScore.playerId)"
               [style.bottom]="15 + playerScore.score * 48 + 'px'"
               [style.left]="35 - 5 * playerScores.length + (i * 160) / playerScores.length + 'px'"
-              [style.background-color]="playerColors[playerScore.playerId]"
+              [style.background-color]="playerScore.playerId | playerColor"
               (click)="onIncreaseFactionScoreClicked(playerScore.playerId)"
               (contextmenu)="onDecreaseFactionScoreClicked(playerScore.playerId)"
             ></div>

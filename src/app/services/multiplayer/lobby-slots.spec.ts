@@ -56,7 +56,6 @@ function createPlayer(id: number, isAI = false): Player {
     agents: 2,
     turnNumber: 0,
     turnState: 'agent-placement',
-    color: '#c4302b',
     hasMentat: false,
     hasCouncilSeat: false,
     cardsDrawnAtRoundStart: 5,

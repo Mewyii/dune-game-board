@@ -73,8 +73,6 @@ export class DuneCombatComponent implements OnInit, OnDestroy {
     5: { x: '620px', y: '50px' },
   };
 
-  playerColors: { [key: number]: string } = {};
-
   ngOnInit(): void {
     this.combatScoreArray = new Array(this.maxCombatScore);
 
@@ -87,10 +85,6 @@ export class DuneCombatComponent implements OnInit, OnDestroy {
       this.players = players;
     });
 
-    const playerColorsSub = this.playersService.playerColors$.subscribe((playerColors) => {
-      this.playerColors = playerColors;
-    });
-
     const turnInfosSub = this.turnInfoService.turnInfos$.subscribe((turnInfos) => {
       this.activeGarrisonPlayerId = turnInfos.find((x) => playerCanEnterCombat(x))?.playerId ?? 0;
     });
@@ -100,7 +94,7 @@ export class DuneCombatComponent implements OnInit, OnDestroy {
       this.troopCombatStrength = x.troopCombatStrength;
     });
 
-    this.subscriptions.push(playerCombatUnitsSub, playersSub, playerColorsSub, turnInfosSub, gameContentSub);
+    this.subscriptions.push(playerCombatUnitsSub, playersSub, turnInfosSub, gameContentSub);
   }
 
   ngOnDestroy(): void {

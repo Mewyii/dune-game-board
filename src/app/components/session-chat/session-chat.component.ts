@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { SessionChatService } from 'src/app/services/multiplayer/session-chat.service';
-import { PlayersService } from 'src/app/services/players.service';
 import { GameSessionService } from 'src/app/services/persistence/game-session.service';
 import { SessionChatMessage } from 'src/app/services/persistence/session-api.client';
 import { TranslateService } from 'src/app/services/translate-service';
@@ -17,7 +16,6 @@ export const maxChatMessageLength = 100;
 })
 export class SessionChatComponent implements OnInit, OnDestroy {
   t = inject(TranslateService);
-  playersService = inject(PlayersService);
   private gameSessionService = inject(GameSessionService);
   private chatService = inject(SessionChatService);
 

@@ -47,11 +47,18 @@ export class SettingsService {
     distinctUntilChanged(),
   );
 
+  // Display preference of this device only, so it must not be part of the synchronized host settings.
+  private isColorblindModeActiveSubject = new BehaviorSubject<boolean>(false);
+  isColorblindModeActive$ = this.isColorblindModeActiveSubject.asObservable();
+
   constructor() {
     this.gameStatePersistenceService.bindSubjectToStorage('gameContents', this.gameContentsSubject, {
       scope: 'host-setup',
     });
     this.gameStatePersistenceService.bindSubjectToStorage('settings', this.settingsSubject, { scope: 'host-setup' });
+    this.gameStatePersistenceService.bindSubjectToStorage('isColorblindModeActive', this.isColorblindModeActiveSubject, {
+      scope: 'local',
+    });
 
     this.settings$.subscribe((settings) => {
       this.setFields();
@@ -81,6 +88,10 @@ export class SettingsService {
 
   get eventsEnabled() {
     return cloneDeep(this.settingsSubject.value.eventsEnabled);
+  }
+
+  get isColorblindModeActive() {
+    return this.isColorblindModeActiveSubject.value;
   }
 
   get locations() {
@@ -291,6 +302,10 @@ export class SettingsService {
 
   setMode(mode: AppMode) {
     this.settingsSubject.next({ ...this.settings, mode });
+  }
+
+  setColorblindModeActive(isActive: boolean) {
+    this.isColorblindModeActiveSubject.next(isActive);
   }
 
   private selectAIForGameContent(gameContent: GameContent) {

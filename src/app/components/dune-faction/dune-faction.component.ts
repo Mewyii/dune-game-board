@@ -5,7 +5,6 @@ import { AppMode } from 'src/app/constants/board-settings';
 import { GameManager } from 'src/app/services/game-manager.service';
 import { GameModifiersService } from 'src/app/services/game-modifier.service';
 import { PlayerScoreManager } from 'src/app/services/player-score-manager.service';
-import { PlayersService } from 'src/app/services/players.service';
 import { SettingsService } from 'src/app/services/settings.service';
 import { TranslateService } from 'src/app/services/translate-service';
 import { Faction } from 'src/app/types';
@@ -19,7 +18,6 @@ import { Faction } from 'src/app/types';
 })
 export class DuneFactionComponent implements OnInit, OnDestroy {
   t = inject(TranslateService);
-  private playersService = inject(PlayersService);
   private playerScoreManager = inject(PlayerScoreManager);
   private gameModifiersService = inject(GameModifiersService);
   private settingsService = inject(SettingsService);
@@ -68,8 +66,6 @@ export class DuneFactionComponent implements OnInit, OnDestroy {
 
   excludedPlayers: number[] = [];
 
-  playerColors: { [key: number]: string } = {};
-
   ngOnInit(): void {
     this.influenceScoreArray = new Array(this.settingsService.getFactionInfluenceMaxScore() + 1);
     this.allianceTreshold = this.settingsService.getFactionInfluenceAllianceTreshold() - 1;
@@ -107,11 +103,7 @@ export class DuneFactionComponent implements OnInit, OnDestroy {
         .map((x) => x.playerId);
     });
 
-    const playerColorsSub = this.playersService.playerColors$.subscribe((playerColors) => {
-      this.playerColors = playerColors;
-    });
-
-    this.subscriptions.push(playerScoresSub, playerAlliancesSub, playerGameModifiersSub, playerColorsSub);
+    this.subscriptions.push(playerScoresSub, playerAlliancesSub, playerGameModifiersSub);
   }
 
   ngOnDestroy(): void {

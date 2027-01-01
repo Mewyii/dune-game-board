@@ -2,7 +2,7 @@
   <div class="player-heading font-medieval">
     <div
       class="player-name {{ player.id === gameManager.activePlayerId ? 'highlighted' : '' }}"
-      [style.color]="player.color"
+      [style.color]="player.id | playerColor"
     >
       <span [style.color]="'white'"> {{ gameManager.startingPlayerId === player.id ? '- ' : '' }}</span>
       @if (seatPlayerName) {
@@ -27,7 +27,7 @@
         <div
           class="agents-icon"
           [class.greyed-out]="availablePlayerAgents < i + 1"
-          [style.background-color]="player.color"
+          [style.background-color]="player.id | playerColor"
         ></div>
       </div>
     }

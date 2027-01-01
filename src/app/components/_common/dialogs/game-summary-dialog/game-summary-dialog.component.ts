@@ -12,7 +12,6 @@ interface PlayerSummary {
   playerId: number;
   playerName: string;
   playerImageURL: string;
-  playerColor: string;
   playerRank: number;
   victoryPoints: number;
   victoryPointsGained: { round?: number; source?: string }[];
@@ -23,7 +22,6 @@ interface PlayerSummary {
   boughtCards: number;
   trashedCards: number;
   playedIntrigues: number;
-  fontColor: string;
 }
 
 @Component({
@@ -69,8 +67,6 @@ export class GameSummaryDialogComponent implements OnInit {
       const combatsWon = playerLogs.filter((x) => x.type === 'combat-win').map((x) => x.roundNumber);
       const locationControlsGained = playerLogs.filter((x) => x.type === 'location-control-gain').map((x) => x.roundNumber);
       const locationControlsLost = playerLogs.filter((x) => x.type === 'location-control-loss').map((x) => x.roundNumber);
-      const playerColor = player.color;
-      const fontColor = player.id === 1 || player.id == 3 ? '#101010' : '#e1e1e1';
 
       const playerRank = playerScores.findIndex((x) => x.playerId === player.id) + 1;
 
@@ -87,9 +83,7 @@ export class GameSummaryDialogComponent implements OnInit {
         combatsWon,
         locationControlsGained,
         locationControlsLost,
-        playerColor,
         playerRank,
-        fontColor,
       };
     });
   }

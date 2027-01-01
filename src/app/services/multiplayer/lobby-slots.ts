@@ -5,7 +5,6 @@ export type LobbySlotOccupant = 'ai' | 'free' | 'this-device' | 'other-device';
 
 export interface LobbySlot {
   playerId: number;
-  color: string;
   occupant: LobbySlotOccupant;
   isHostSeat: boolean;
   isReady: boolean;
@@ -27,7 +26,6 @@ export function createLobbySlots(players: Player[], seats: SessionSeat[], device
 
     return {
       playerId: player.id,
-      color: player.color,
       occupant,
       isHostSeat,
       isReady: isSlotReady(occupant, seat, isHostSeat),

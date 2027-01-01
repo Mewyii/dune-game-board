@@ -63,7 +63,7 @@ export class DuneActionComponent implements OnInit, OnChanges {
   public accumulatedSpice = 0;
   public isHighCouncilField = false;
 
-  public highCouncilSeats: string[] = [];
+  public highCouncilSeatPlayerIds: number[] = [];
 
   public activePlayerId: number = 0;
   public activePlayerTurnState: PlayerTurnState | undefined;
@@ -80,8 +80,6 @@ export class DuneActionComponent implements OnInit, OnChanges {
 
   public canPlaceFieldMarkers = false;
   public playerFieldMarkers: { playerId: number; amount: number }[] = [];
-
-  playerColors: { [key: number]: string } = {};
 
   public isActiveForPlayerCount = true;
 
@@ -190,16 +188,12 @@ export class DuneActionComponent implements OnInit, OnChanges {
       this.playerFieldMarkers = this.gameModifierService.getPlayerFieldMarkers(this.actionField.title.en);
     });
 
-    const playerColorsSub = this.playersService.playerColors$.subscribe((playerColors) => {
-      this.playerColors = playerColors;
-    });
-
     this.isHighCouncilField = this.actionField.rewards.some(
       (x) => x.type === 'council-seat-small' || x.type === 'council-seat-large',
     );
     if (this.isHighCouncilField) {
       const highCouncilSeatsSub = this.playersService.players$.subscribe((players) => {
-        this.highCouncilSeats = players.filter((x) => x.hasCouncilSeat).map((x) => x.color);
+        this.highCouncilSeatPlayerIds = players.filter((x) => x.hasCouncilSeat).map((x) => x.id);
       });
       this.subscriptions.push(highCouncilSeatsSub);
     }
@@ -212,7 +206,6 @@ export class DuneActionComponent implements OnInit, OnChanges {
       accumulatedSpiceOnBoardSpacesSub,
       playerScoresSub,
       playerGameModifiersSub,
-      playerColorsSub,
     );
   }
 

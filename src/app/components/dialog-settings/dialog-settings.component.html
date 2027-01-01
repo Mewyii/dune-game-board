@@ -56,8 +56,14 @@
       <mat-checkbox [checked]="eventsEnabled === true" (click)="enableEvents(true)">Enabled</mat-checkbox>
     </div>
   </div>
+  <div class="setting-container">
+    <div>Colorblind Mode</div>
+    <div class="options-container">
+      <mat-checkbox [checked]="!isColorblindModeActive" (click)="setColorblindModeActive(false)">Disabled</mat-checkbox>
+      <mat-checkbox [checked]="isColorblindModeActive" (click)="setColorblindModeActive(true)">Enabled</mat-checkbox>
+    </div>
+  </div>
 </div>
 <div mat-dialog-actions>
   <button mat-button (click)="onCancel()">Close</button>
 </div>
-

@@ -18,7 +18,7 @@
               <div class="ship-marker-container">
                 <div
                   class="ship-marker"
-                  [style.background-color]="playerColors[combatUnits.playerId]"
+                  [style.background-color]="combatUnits.playerId | playerColor"
                   (click)="onAddShipToCombatClicked(combatUnits.playerId)"
                 ></div>
               </div>
@@ -27,7 +27,7 @@
               <div class="troop-marker-container">
                 <div
                   class="troop-marker"
-                  [style.background-color]="playerColors[combatUnits.playerId]"
+                  [style.background-color]="combatUnits.playerId | playerColor"
                   (click)="onAddTroopToCombatClicked(combatUnits.playerId)"
                 ></div>
               </div>
@@ -43,7 +43,7 @@
             <div class="ship-marker-container">
               <div
                 class="ship-marker combat"
-                [style.background-color]="playerColors[combatUnits.playerId]"
+                [style.background-color]="combatUnits.playerId | playerColor"
                 (click)="onRemoveShipFromCombatClicked(combatUnits.playerId)"
                 (contextmenu)="onRemoveShipFromCombatClicked(combatUnits.playerId)"
               ></div>
@@ -53,7 +53,7 @@
             <div class="troop-marker-container">
               <div
                 class="troop-marker combat"
-                [style.background-color]="playerColors[combatUnits.playerId]"
+                [style.background-color]="combatUnits.playerId | playerColor"
                 (click)="onRemoveTroopFromCombatClicked(combatUnits.playerId)"
                 (contextmenu)="onRemoveTroopFromCombatClicked(combatUnits.playerId)"
               ></div>
@@ -75,7 +75,7 @@
             @if (playerScore.score === 0) {
               <div
                 class="score-marker"
-                [style.background-color]="playerColors[playerScore.playerId]"
+                [style.background-color]="playerScore.playerId | playerColor"
                 [style.top]="25 + i * 25 + 'px'"
               ></div>
             }
@@ -91,7 +91,7 @@
             <div class="score-container">
               @for (playerScore of combatScores; track trackPlayerScore(playerScore); let i = $index) {
                 @if (playerScore.score === scoreIndex + 1) {
-                  <div class="score-marker" [style.background-color]="playerColors[playerScore.playerId]"></div>
+                  <div class="score-marker" [style.background-color]="playerScore.playerId | playerColor"></div>
                 }
               }
             </div>
@@ -122,7 +122,7 @@
   <div class="absolute-scores">
     @for (combatScore of combatScores; track $index) {
       @if (combatScore.score > maxCombatScore) {
-        <div [style.color]="playerColors[combatScore.playerId]" [style.padding]="'6px'">
+        <div [style.color]="combatScore.playerId | playerColor" [style.padding]="'6px'">
           {{ combatScore.score }}
         </div>
       }

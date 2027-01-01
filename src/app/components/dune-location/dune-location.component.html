@@ -11,7 +11,7 @@
         [class.owned]="owner"
         [class.shielded]="isShielded"
         [class.active]="!readonly && isActiveForPlayerCount"
-        [style.color]="owner ? owner.color : location.color"
+        [style.color]="owner ? (owner.id | playerColor) : location.color"
         (click)="onOwnerIndicatorClicked()"
       >
         <dune-sand-surface shape="banner"></dune-sand-surface>

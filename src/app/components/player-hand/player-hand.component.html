@@ -3,7 +3,7 @@
     <div class="action-container left">
       @if (isHandViewSwitchable) {
         <div class="hand-view-switch">
-          <div class="shown-player-color" [style.background-color]="shownPlayer?.color"></div>
+          <div class="shown-player-color" [style.background-color]="shownPlayer?.id | playerColor"></div>
           <mat-slide-toggle
             class="hand-view-toggle"
             [checked]="handView === 'active'"

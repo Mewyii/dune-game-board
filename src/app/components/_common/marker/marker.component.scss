@@ -1,0 +1,37 @@
+:host {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.body {
+  fill: currentColor;
+}
+
+.details {
+  fill: none;
+  stroke: #2f2112;
+  stroke-opacity: 0.45;
+  stroke-width: 1px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.cockpit {
+  fill: #48413a;
+  fill-opacity: 0.75;
+}
+
+.outline {
+  fill: none;
+  stroke: #1a0e02;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}

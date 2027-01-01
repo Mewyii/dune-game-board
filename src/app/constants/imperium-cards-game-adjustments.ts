@@ -282,7 +282,6 @@ export const imperiumCardsGameAdjustments: ImperiumCardsGameAdjustments[] = [
                   data: {
                     title: `${game.translation.translateLS(gameState.playerLeader.name)}: ${unitsToRetreat} ${game.translation.translate('commonEffectCombatUnitChoice')} `,
                     playerId: player.id,
-                    playerColor: player.color,
                     troops: combatUnits.troopsInCombat,
                     dreadnoughts: combatUnits.shipsInCombat,
                     mode: 'select',

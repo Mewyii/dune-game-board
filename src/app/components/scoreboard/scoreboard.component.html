@@ -23,7 +23,7 @@
             @if (playerScore.amount === score.amount) {
               <div
                 class="score-marker"
-                [style.background-color]="playerColors[playerScore.playerId]"
+                [style.background-color]="playerScore.playerId | playerColor"
                 (click)="onIncreaseFactionScoreClicked(playerScore.playerId, playerScore.amount)"
                 (contextmenu)="onDecreaseFactionScoreClicked(playerScore.playerId, playerScore.amount)"
               ></div>

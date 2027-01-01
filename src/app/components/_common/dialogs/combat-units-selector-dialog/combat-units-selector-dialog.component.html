@@ -9,7 +9,7 @@
           }
           <div
             class="troop-marker"
-            [style.background-color]="data.playerColor"
+            [style.background-color]="data.playerId | playerColor"
             [class.selectable]="isSelectMode"
             [class.selected]="isSelected(it, 'troop')"
             [class.hovered]="hoveredUnitId === 'troop-' + it"
@@ -29,7 +29,7 @@
           }
           <div
             class="ship-marker"
-            [style.background-color]="data.playerColor"
+            [style.background-color]="data.playerId | playerColor"
             [class.selectable]="isSelectMode"
             [class.selected]="isSelected(id, 'dreadnought')"
             [class.hovered]="hoveredUnitId === 'dreadnought-' + id"

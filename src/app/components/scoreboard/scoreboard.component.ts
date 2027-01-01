@@ -41,8 +41,6 @@ export class ScoreboardComponent implements OnInit, OnDestroy {
   finaleTriggerMedium: number | undefined;
   finaleTriggerHigh: number | undefined;
 
-  playerColors: { [key: number]: string } = {};
-
   ngOnInit(): void {
     const playerScoresSub = this.playerScoreManager.playerScores$.subscribe((playerScores) => {
       this.playerVictoryPoints = playerScores.map((x) => ({
@@ -73,11 +71,7 @@ export class ScoreboardComponent implements OnInit, OnDestroy {
       }
     });
 
-    const playerColorsSub = this.playersService.playerColors$.subscribe((playerColors) => {
-      this.playerColors = playerColors;
-    });
-
-    this.subscriptions.push(playerScoresSub, gameContentSub, playerColorsSub);
+    this.subscriptions.push(playerScoresSub, gameContentSub);
   }
 
   ngOnDestroy(): void {

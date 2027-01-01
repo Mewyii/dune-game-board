@@ -31,11 +31,11 @@
       </div>
       <div class="player-detail-container">
         <div>{{ t.translate("gameSummaryDialogVictoryPointsGained") }}</div>
-        <div class="points-container" [style.color]="playerSummary.fontColor">
+        <div class="points-container" [style.color]="playerSummary.playerId | playerColor: 'fontColor'">
           @for (details of playerSummary.victoryPointsGained; track details) {
             <div
               class="point-marker font-text"
-              [style.backgroundColor]="playerSummary.playerColor"
+              [style.backgroundColor]="playerSummary.playerId | playerColor"
             >
               <div [matTooltip]="details.source">
                 {{ details.round }}{{ details.source?.substring(0, 1) }}
@@ -46,11 +46,11 @@
       </div>
       <div class="player-detail-container">
         <div>{{ t.translate("gameSummaryDialogVictoryPointsLost") }}</div>
-        <div class="points-container" [style.color]="playerSummary.fontColor">
+        <div class="points-container" [style.color]="playerSummary.playerId | playerColor: 'fontColor'">
           @for (details of playerSummary.victoryPointsLost; track details) {
             <div
               class="point-marker font-text"
-              [style.backgroundColor]="playerSummary.playerColor"
+              [style.backgroundColor]="playerSummary.playerId | playerColor"
             >
               <div [matTooltip]="details.source">
                 {{ details.round }}{{ details.source?.substring(0, 1) }}
@@ -61,11 +61,11 @@
       </div>
       <div class="player-detail-container">
         <div>{{ t.translate("gameSummaryDialogCombatsWon") }}</div>
-        <div class="points-container" [style.color]="playerSummary.fontColor">
+        <div class="points-container" [style.color]="playerSummary.playerId | playerColor: 'fontColor'">
           @for (roundNumber of playerSummary.combatsWon; track roundNumber) {
             <div
               class="point-marker"
-              [style.backgroundColor]="playerSummary.playerColor"
+              [style.backgroundColor]="playerSummary.playerId | playerColor"
             >
               <div>{{ roundNumber }}</div>
             </div>
@@ -74,14 +74,14 @@
       </div>
       <div class="player-detail-container">
         <div>{{ t.translate("gameSummaryDialogLocationControlsGained") }}</div>
-        <div class="points-container" [style.color]="playerSummary.fontColor">
+        <div class="points-container" [style.color]="playerSummary.playerId | playerColor: 'fontColor'">
           @for (
             roundNumber of playerSummary.locationControlsGained;
             track roundNumber
           ) {
             <div
               class="point-marker"
-              [style.backgroundColor]="playerSummary.playerColor"
+              [style.backgroundColor]="playerSummary.playerId | playerColor"
             >
               <div>{{ roundNumber }}</div>
             </div>
@@ -90,14 +90,14 @@
       </div>
       <div class="player-detail-container">
         <div>{{ t.translate("gameSummaryDialogLocationControlsLost") }}</div>
-        <div class="points-container" [style.color]="playerSummary.fontColor">
+        <div class="points-container" [style.color]="playerSummary.playerId | playerColor: 'fontColor'">
           @for (
             roundNumber of playerSummary.locationControlsLost;
             track roundNumber
           ) {
             <div
               class="point-marker"
-              [style.backgroundColor]="playerSummary.playerColor"
+              [style.backgroundColor]="playerSummary.playerId | playerColor"
             >
               <div>{{ roundNumber }}</div>
             </div>
@@ -106,42 +106,42 @@
       </div>
       <div class="player-detail-container">
         <div>{{ t.translate("gameSummaryDialogPlayedIntrigues") }}</div>
-        <div class="points-container" [style.color]="playerSummary.fontColor">
+        <div class="points-container" [style.color]="playerSummary.playerId | playerColor: 'fontColor'">
           @for (
             object of playerSummary.playedIntrigues | numberToArray;
             track object
           ) {
             <div
               class="point-marker"
-              [style.backgroundColor]="playerSummary.playerColor"
+              [style.backgroundColor]="playerSummary.playerId | playerColor"
             ></div>
           }
         </div>
       </div>
       <div class="player-detail-container">
         <div>{{ t.translate("gameSummaryDialogBoughtCards") }}</div>
-        <div class="points-container" [style.color]="playerSummary.fontColor">
+        <div class="points-container" [style.color]="playerSummary.playerId | playerColor: 'fontColor'">
           @for (
             object of playerSummary.boughtCards | numberToArray;
             track object
           ) {
             <div
               class="point-marker"
-              [style.backgroundColor]="playerSummary.playerColor"
+              [style.backgroundColor]="playerSummary.playerId | playerColor"
             ></div>
           }
         </div>
       </div>
       <div class="player-detail-container">
         <div>{{ t.translate("gameSummaryDialogTrashedCards") }}</div>
-        <div class="points-container" [style.color]="playerSummary.fontColor">
+        <div class="points-container" [style.color]="playerSummary.playerId | playerColor: 'fontColor'">
           @for (
             object of playerSummary.trashedCards | numberToArray;
             track object
           ) {
             <div
               class="point-marker"
-              [style.backgroundColor]="playerSummary.playerColor"
+              [style.backgroundColor]="playerSummary.playerId | playerColor"
             ></div>
           }
         </div>

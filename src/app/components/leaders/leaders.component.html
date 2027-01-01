@@ -12,7 +12,7 @@
         }
         <div class="leader-marker-container">
           @for (leaderMarker of activePlayerResources.leadermarker | numberToArray; track $index) {
-            <div class="leader-marker" [style.background-color]="activePlayer?.color"></div>
+            <div class="leader-marker" [style.background-color]="activePlayer?.id | playerColor"></div>
           }
         </div>
         @if (playerLeader.isLockedIn && isLeaderActive) {
@@ -77,7 +77,7 @@
                 (contextmenu)="onRemovePlayerAgentClicked(activePlayer.id)"
               >
                 <div class="agents-icon-container">
-                  <div class="agents-icon" [style.background-color]="activePlayer.color"></div>
+                  <div class="agents-icon" [style.background-color]="activePlayer.id | playerColor"></div>
                 </div>
                 <div class="resource-amount on-background">
                   <span>{{ activePlayerAvailableAgents?.length }}</span>

@@ -5,7 +5,6 @@ export interface Player {
   agents: number;
   turnNumber: number;
   turnState: PlayerTurnState;
-  color: string;
   hasMentat: boolean;
   hasCouncilSeat: boolean;
   cardsDrawnAtRoundStart: number;

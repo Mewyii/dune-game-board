@@ -107,6 +107,7 @@ import { DuneSymbolsPipe } from './pipes/dune-symbols';
 import { EffectTypePathPipe } from './pipes/effect-type-path';
 import { FactionTypePathPipe } from './pipes/faction-type-path';
 import { NumberToArrayPipe } from './pipes/number-to-array';
+import { PlayerColorPipe } from './pipes/player-color';
 import { SafeUrlPipe } from './pipes/safe-url';
 
 @NgModule({
@@ -138,6 +139,7 @@ import { SafeUrlPipe } from './pipes/safe-url';
     FactionTypePathPipe,
     ActionTypePathPipe,
     NumberToArrayPipe,
+    PlayerColorPipe,
     SafeUrlPipe,
     ImperiumRowCardComponent,
     TechTileComponent,

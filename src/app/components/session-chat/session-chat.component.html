@@ -5,9 +5,7 @@
         @for (message of messages; track message.id) {
           <div class="chat-message">
             <span class="chat-time">{{ message.sentAtMs | date: 'HH:mm' }}</span>
-            <span class="chat-author" [style.color]="playersService.getPlayerColor(message.playerId)">
-              {{ getAuthorName(message) }}:
-            </span>
+            <span class="chat-author" [style.color]="message.playerId | playerColor"> {{ getAuthorName(message) }}: </span>
             <span class="chat-text">{{ message.text }}</span>
           </div>
         }

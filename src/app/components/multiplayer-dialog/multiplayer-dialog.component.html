@@ -93,7 +93,7 @@
       <div class="section-heading font-medieval">{{ t.translate('multiplayerSlotsHeading') }}</div>
       @for (slot of lobbySlots; track slot.playerId) {
         <div class="slot">
-          <div class="slot-color" [style.background-color]="slot.color"></div>
+          <div class="slot-color" [style.background-color]="slot.playerId | playerColor"></div>
           <div class="slot-name">{{ getSlotTitle(slot) }}</div>
           <div class="slot-occupant">{{ getSlotOccupantText(slot) }}</div>
 

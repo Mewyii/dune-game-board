@@ -14,16 +14,6 @@ export class PlayersService {
 
   private playersSubject = new BehaviorSubject<Player[]>([]);
   players$ = this.playersSubject.asObservable();
-  playerColors$ = this.players$.pipe(
-    map((players) => {
-      const playerColors: { [key: number]: string } = {};
-      for (const player of players) {
-        playerColors[player.id] = player.color;
-      }
-      return playerColors;
-    }),
-    distinctUntilChanged(),
-  );
   playerIds$ = this.players$.pipe(
     map((players) => players.map((x) => x.id)),
     distinctUntilChanged(),
@@ -53,11 +43,6 @@ export class PlayersService {
     return cloneDeep(this.playersSubject.value.filter((x) => x.id !== playerId));
   }
 
-  getPlayerColor(playerId: number) {
-    const player = this.playersSubject.value.find((x) => x.id === playerId);
-    return player ? cloneDeep(player.color) : '';
-  }
-
   addPlayer() {
     const players = this.getPlayers();
 
@@ -66,7 +51,6 @@ export class PlayersService {
         id: players.length + 1,
         agents: 2,
         turnState: 'agent-placement',
-        color: this.createPlayerColor(players.length + 1),
         cardsDrawnAtRoundStart: 5,
         permanentPersuasion: 0,
         isAI: true,
@@ -216,21 +200,5 @@ export class PlayersService {
     }
 
     return false;
-  }
-
-  private createPlayerColor(id: number) {
-    if (id === 1) {
-      return 'rgb(255, 206, 92)';
-    } else if (id === 2) {
-      return 'rgb(107, 128, 139)';
-    } else if (id === 3) {
-      return 'rgb(59, 215, 93)';
-    } else if (id === 4) {
-      return 'rgb(120, 0, 0)';
-    } else if (id === 5) {
-      return 'rgb(68, 43, 255)';
-    } else {
-      return 'rgb(0, 230, 214)';
-    }
   }
 }

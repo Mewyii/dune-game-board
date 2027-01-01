@@ -33,6 +33,7 @@ export class DialogSettingsComponent implements OnDestroy {
   public gameContentName: string = '';
   public appMode: AppMode | undefined;
   public hasCustomGameContent = false;
+  public isColorblindModeActive = false;
 
   private subscriptions: Subscription[] = [];
 
@@ -52,6 +53,9 @@ export class DialogSettingsComponent implements OnDestroy {
       }),
       this.settingsService.gameContents$.subscribe((contents) => {
         this.hasCustomGameContent = contents.some((x) => x.name === 'custom');
+      }),
+      this.settingsService.isColorblindModeActive$.subscribe((isColorblindModeActive) => {
+        this.isColorblindModeActive = isColorblindModeActive;
       }),
     );
   }
@@ -80,6 +84,10 @@ export class DialogSettingsComponent implements OnDestroy {
 
   enableEvents(value: boolean) {
     this.settingsService.enableEvents(value);
+  }
+
+  setColorblindModeActive(isActive: boolean) {
+    this.settingsService.setColorblindModeActive(isActive);
   }
 
   setGameMode(mode: AppMode) {

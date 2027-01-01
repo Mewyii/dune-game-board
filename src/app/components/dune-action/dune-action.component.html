@@ -46,13 +46,7 @@
       </div>
     </div>
     @if (!disabled && isActiveForPlayerCount && mouseHover === true) {
-      <dune-highlighting
-        [width]="145"
-        [height]="115"
-        [left]="0"
-        [bottom]="6"
-        [direction]="'inwards'"
-      ></dune-highlighting>
+      <dune-highlighting [width]="145" [height]="115" [left]="0" [bottom]="6" [direction]="'inwards'"></dune-highlighting>
     }
     <div
       class="reward-area font-text"
@@ -121,7 +115,7 @@
   </div>
   @if (!disabled && playerOnField) {
     <div
-      [style.color]="playerOnField.color"
+      [style.color]="playerOnField.id | playerColor"
       class="player-marker"
       (contextmenu)="onPlayerMarkerRightClicked(playerOnField.id, actionField)"
     >
@@ -131,7 +125,7 @@
   @for (player of additionalPlayersOnField; track $index; let i = $index) {
     <div
       class="player-marker small"
-      [style.color]="player.color"
+      [style.color]="player.id | playerColor"
       [style.top]="40 + i * 35 + 'px'"
       (contextmenu)="onPlayerMarkerRightClicked(player.id, actionField)"
     >
@@ -147,8 +141,8 @@
   }
   @if (isHighCouncilField) {
     <div class="high-council-indicator-area">
-      @for (seatColor of highCouncilSeats; track $index) {
-        <div class="high-council-marker" [style.backgroundColor]="seatColor"></div>
+      @for (playerId of highCouncilSeatPlayerIds; track playerId) {
+        <div class="high-council-marker" [style.backgroundColor]="playerId | playerColor"></div>
       }
     </div>
   }
@@ -167,7 +161,7 @@
     <div class="field-marker-container">
       @for (fieldMarker of playerFieldMarkers; track $index) {
         @for (marker of fieldMarker.amount | numberToArray; track $index) {
-          <div class="field-marker" [style.background-color]="playerColors[fieldMarker.playerId]"></div>
+          <div class="field-marker" [style.background-color]="fieldMarker.playerId | playerColor"></div>
         }
       }
     </div>
