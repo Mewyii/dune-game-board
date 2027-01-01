@@ -29,11 +29,11 @@ It is hosted here: [https://dune-imperium.mewyi.eu/](https://dune-imperium.mewyi
 
 ## Tech stack
 
-| Part     | Technology                                                                  |
-| -------- | --------------------------------------------------------------------------- |
-| Frontend | Angular 22, Angular Material/CDK, RxJS 7, TypeScript 6, Lodash, tsParticles |
-| Backend  | PHP + MariaDB                                                               |
-| Tests    | Vitest with jsdom (via `ng test`)                                           |
+| Part     | Technology                                                              |
+| -------- | ----------------------------------------------------------------------- |
+| Frontend | Angular 22, Angular Material/CDK, RxJS, TypeScript, Lodash, tsParticles |
+| Backend  | PHP + MariaDB                                                           |
+| Tests    | Vitest with jsdom (via `ng test`)                                       |
 
 ## Getting started
 
