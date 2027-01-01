@@ -42,8 +42,8 @@ export const leaders: Leader[] = [
       de: 'Kwisatz Haderach',
     },
     signetDescription: {
-      en: 'You may look at the top card of your deck or the intrigue deck.<br>2 {resource:signet}: {resource:card-draw}{resource:troop}{resource:helper-or}4 {resource:signet}:  {resource:card-draw}{resource:agent-lift}',
-      de: 'Du kannst dir die oberste Karte deines Decks oder des Intrigenstapels ansehen.<br>2 {resource:signet}: {resource:card-draw}{resource:troop}{resource:helper-or}4 {resource:signet}:  {resource:card-draw}{resource:agent-lift}',
+      en: 'You may look at the top card of your deck or the intrigue deck.<br>If you have 2 {resource:signet}: {resource:card-draw}{resource:troop}<br>If you have 4 {resource:signet}, instead: {resource:card-draw}{resource:agent-lift}',
+      de: 'Du kannst dir die oberste Karte deines Decks oder des Intrigenstapels ansehen.<br>Hast du 2 {resource:signet}: {resource:card-draw}{resource:troop}<br>Hast du 4 {resource:signet}, stattdessen: {resource:card-draw}{resource:agent-lift}',
     },
     imageUrl: '/assets/images/leaders/paul_atreides.png',
     type: 'new',
@@ -93,7 +93,7 @@ export const leaders: Leader[] = [
       de: 'Vorgeboren',
     },
     passiveDescription: {
-      en: 'You can not trash your {resource:signet-ring}-cards. Every time you reveal or discard them: {resource:faction-influence-down-choice}',
+      en: 'You cannot trash your {resource:signet-ring}-cards. Every time you reveal or discard them: {resource:faction-influence-down-choice}',
       de: 'Du kannst deine {resource:signet-ring}-Karten nicht entsorgen. Jedes Mal, wenn du sie aufdeckst oder abwirfst: {resource:faction-influence-down-choice}',
     },
     signetName: {
@@ -153,22 +153,22 @@ export const leaders: Leader[] = [
   {
     name: {
       en: 'Duke Leto Atreides',
-      de: 'Herzog Leto Atreides ',
+      de: 'Herzog Leto Atreides',
     },
     house: {
       en: 'House Atreides',
       de: 'Haus Atreides',
     },
     passiveName: {
-      en: 'Fair leader',
+      en: 'Fair Leader',
       de: 'Gerechter Anführer',
     },
     passiveDescription: {
-      en: '<b>Reveal Phase</b>: For each location with one of your agents and {resource:signet}: {resource:persuasion;amount:1}<br><br>{faction:landsraad} board space costs are reduced by {resource:signet}.',
-      de: '<b>Aufdeckzug</b>: Für jeden Ort mit einem deiner Agenten und {resource:signet}: {resource:persuasion;amount:1}<br><br> Kosten für {faction:landsraad}-Felder sind um {resource:signet} reduziert.',
+      en: '<b>Reveal turn</b>: For each location with one of your agents and {resource:signet}: {resource:persuasion;amount:1}<br><br>{faction:landsraad} board space costs are reduced by {resource:signet}.',
+      de: '<b>Aufdeckzug</b>: Für jeden Ort mit einem deiner Agenten und {resource:signet}: {resource:persuasion;amount:1}<br><br>Kosten für {faction:landsraad}-Felder sind um {resource:signet} reduziert.',
     },
     signetName: {
-      en: 'Inspiring loyalty',
+      en: 'Inspiring Loyalty',
       de: 'Loyalität Inspirierend',
     },
     signetDescription: {
@@ -207,7 +207,7 @@ export const leaders: Leader[] = [
       de: 'Haus Harkonnen',
     },
     passiveName: {
-      en: 'Hidden poison',
+      en: 'Hidden Poison',
       de: 'Verstecktes Gift',
     },
     passiveDescription: {
@@ -215,7 +215,7 @@ export const leaders: Leader[] = [
       de: 'Du kannst während der Kampfphase beliebig oft: {resource:signet} {resource:helper-trade} {resource:sword}',
     },
     signetName: {
-      en: 'Ruthless ambition',
+      en: 'Ruthless Ambition',
       de: 'Rücksichtsloser Ehrgeiz',
     },
     signetDescription: {
@@ -271,7 +271,7 @@ export const leaders: Leader[] = [
       de: 'Unkontrollierte Aggression',
     },
     passiveDescription: {
-      en: '<b>Game start</b>: {resource:location-control} over Carthag<br><br><b>Round start:</b>: Discard a random card from your hand.',
+      en: '<b>Game start</b>: {resource:location-control} over <b>Carthag</b><br><br><b>Round start</b>: Discard a random card from your hand.',
       de: '<b>Spielbeginn</b>: {resource:location-control} über <b>Carthag</b><br><br><b>Rundenbeginn</b>: Wirf eine zufällige Karte aus deiner Hand ab.',
     },
     signetName: {
@@ -318,11 +318,11 @@ export const leaders: Leader[] = [
       de: 'Verschwörer',
     },
     passiveDescription: {
-      en: '<b>Round start</b>: You may trash one of the cards in your hand to get {resource:intrigue}{resource:intrigue}. Keep one of them, discard the other.',
+      en: '<b>Round start</b>: You may trash one of the cards in your hand to get {resource:intrigue}{resource:intrigue}. Keep one of them, trash the other.',
       de: '<b>Rundenbeginn</b>: Du kannst eine der Karten auf deiner Hand entsorgen, um {resource:intrigue}{resource:intrigue} zu erhalten. Behalte eine davon, entsorge die andere.',
     },
     signetName: {
-      en: 'Boundless greed',
+      en: 'Boundless Greed',
       de: 'Grenzenlose Gier',
     },
     signetDescription: {
@@ -434,7 +434,7 @@ export const leaders: Leader[] = [
       de: 'Die Wege der Fremen',
     },
     signetDescription: {
-      en: 'You may trash {resource:signet} during combat to get {resource:sword}{resource:sword}{resource:sword}{resource:sword}.',
+      en: 'During the combat phase, you can do as many times as you like: {resource:signet} {resource:helper-trade} {resource:sword}{resource:sword}{resource:sword}{resource:sword}',
       de: 'Du kannst während der Kampfphase beliebig oft: {resource:signet} {resource:helper-trade} {resource:sword}{resource:sword}{resource:sword}{resource:sword}',
     },
     imageUrl: '/assets/images/leaders/stilgar.png',
@@ -490,8 +490,8 @@ export const leaders: Leader[] = [
       de: 'Anführer der Fremen',
     },
     passiveDescription: {
-      en: "Don't put a marker on the {faction:fremen}-influence-track. Every time you would gain influence there: {resource:water}<br>You meet all {faction:fremen} influence requirements.",
-      de: 'Lege keinen Marker auf die {faction:fremen}-Einflussleiste. Immer wenn du dort Einfluss erhalten würdest: {resource:water}<br>Du erfüllst alle {faction:fremen} Einfluss-Bedingungen.',
+      en: "Don't put a marker on the {faction:fremen} influence track. Every time you would gain influence there: {resource:water}<br>You meet all {faction:fremen} influence requirements.",
+      de: 'Lege keinen Marker auf die {faction:fremen}-Einflussleiste. Immer wenn du dort Einfluss erhalten würdest: {resource:water}<br>Du erfüllst alle {faction:fremen}-Einflussbedingungen.',
     },
     signetName: {
       en: 'Planting the Paradise',
@@ -536,8 +536,8 @@ export const leaders: Leader[] = [
       de: 'Tochter des Imperators',
     },
     passiveDescription: {
-      en: "Don't put a marker on the {faction:emperor}-influence-track. Every time you would gain influence there: {resource:solari}<br>You meet all {faction:emperor} influence requirements.",
-      de: 'Lege keinen Marker auf die {faction:emperor}-Einflussleiste. Immer wenn du dort Einfluss erhalten würdest: {resource:solari}<br>Du erfüllst alle {faction:emperor} Einfluss-Bedingungen.',
+      en: "Don't put a marker on the {faction:emperor} influence track. Every time you would gain influence there: {resource:solari}<br>You meet all {faction:emperor} influence requirements.",
+      de: 'Lege keinen Marker auf die {faction:emperor}-Einflussleiste. Immer wenn du dort Einfluss erhalten würdest: {resource:solari}<br>Du erfüllst alle {faction:emperor}-Einflussbedingungen.',
     },
     signetName: {
       en: 'Chronicler',
@@ -576,15 +576,15 @@ export const leaders: Leader[] = [
       de: 'Lady Margot Fenring',
     },
     house: {
-      en: 'house fenring',
-      de: 'haus fenring',
+      en: 'House Fenring',
+      de: 'Haus Fenring',
     },
     passiveName: {
       en: 'Bene Gesserit Training',
-      de: 'Bene Gesserit Ausbildung',
+      de: 'Bene-Gesserit-Ausbildung',
     },
     passiveDescription: {
-      en: 'You may pass your 1. turn of each round. If you do: {resource:card-discard}{resource:helper-trade}{resource:card-draw}',
+      en: 'You may pass your first turn of each round. If you do: {resource:card-discard}{resource:helper-trade}{resource:card-draw}',
       de: 'Du kannst deinen 1. Zug jeder Runde passen. Tust du das: {resource:card-discard}{resource:helper-trade}{resource:card-draw}',
     },
     signetName: {
@@ -689,8 +689,8 @@ export const leaders: Leader[] = [
       de: 'Tessia Vernius',
     },
     house: {
-      en: 'house vernius',
-      de: 'haus vernius',
+      en: 'House Vernius',
+      de: 'Haus Vernius',
     },
     passiveName: {
       en: 'Ixian Diplomacy',
@@ -794,8 +794,8 @@ export const leaders: Leader[] = [
       de: 'Graf August Metulli',
     },
     house: {
-      en: 'house metulli',
-      de: 'haus metulli',
+      en: 'House Metulli',
+      de: 'Haus Metulli',
     },
     passiveName: {
       en: 'Isolationist',
@@ -811,7 +811,7 @@ export const leaders: Leader[] = [
     },
     signetDescription: {
       en: 'Choose a card from the imperium row. Activate its agent effect. You can activate connection effects for {resource:card-discard} each.',
-      de: 'Wähle eine Karte aus der Imperium-Reihe. Aktiviere ihren Agenten-Effekt. Du kannst Verbindungs-Effekte für jeweils {resource:card-discard} aktivieren. ',
+      de: 'Wähle eine Karte aus der Imperium-Reihe. Aktiviere ihren Agenten-Effekt. Du kannst Verbindungs-Effekte für jeweils {resource:card-discard} aktivieren.',
     },
     imageUrl: '/assets/images/leaders/august.png',
     type: 'new',
@@ -1053,8 +1053,8 @@ export const leaders: Leader[] = [
       de: 'Haus Thorvald',
     },
     passiveName: {
-      en: 'Spice-receptive',
-      de: 'Spice-Empfänglich',
+      en: 'Spice-Receptive',
+      de: 'Spice-empfänglich',
     },
     passiveDescription: {
       en: '',
@@ -1117,7 +1117,7 @@ export const leaders: Leader[] = [
       de: 'Haus Thorvald',
     },
     passiveName: {
-      en: 'Landsraad-support',
+      en: 'Landsraad Support',
       de: 'Landsraad-Unterstützung',
     },
     passiveDescription: {

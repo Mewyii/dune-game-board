@@ -105,6 +105,8 @@ export class TurnInfoService {
       techTilesBoughtThisTurn: [],
       fieldsVisitedThisTurn: [],
       boardSpaceMarkersPlacedThisTurn: [],
+      hasCopiedSignetRingEffectThisTurn: false,
+      leaderFunctionTimingsUsedThisTurn: [],
       aiStatus: 'ready',
       needsToPassTurn: false,
       canRetreatUnits: false,

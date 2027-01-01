@@ -378,7 +378,7 @@ export const intrigues: IntrigueCard[] = [
   },
   {
     name: {
-      en: 'Deceit',
+      en: 'Deception',
       de: 'Täuschung',
     },
     type: 'combined',
@@ -412,7 +412,7 @@ export const intrigues: IntrigueCard[] = [
   },
   {
     name: {
-      en: 'Deception',
+      en: 'Misdirection',
       de: 'Irreführung',
     },
     type: 'combined',
@@ -674,7 +674,7 @@ export const intrigues: IntrigueCard[] = [
   },
   {
     name: {
-      en: 'Facedancers',
+      en: 'Face Dancers',
       de: 'Gestaltwandler',
     },
     type: 'combined',
@@ -721,8 +721,8 @@ export const intrigues: IntrigueCard[] = [
   },
   {
     name: {
-      en: 'False-Flag',
-      de: 'False-Flag',
+      en: 'False Flag',
+      de: 'False Flag',
     },
     type: 'combined',
     amount: 2,
@@ -1353,7 +1353,7 @@ export const intrigues: IntrigueCard[] = [
   },
   {
     name: {
-      en: 'Plans in Plans',
+      en: 'Plans within Plans',
       de: 'Pläne in Plänen',
     },
     type: 'combined',
@@ -1408,7 +1408,7 @@ export const intrigues: IntrigueCard[] = [
   {
     name: {
       en: 'Compromise',
-      de: 'Kompromitierung',
+      de: 'Kompromittierung',
     },
     type: 'combined',
     amount: 2,

@@ -3,6 +3,7 @@ import { ActionField, ActiveFactionType, activeFactionTypes, DuneLocation, Effec
 import { IntrigueDeckCard } from 'src/app/types/intrigue';
 import { BoardSpacesService } from './board-spaces.service';
 import { CardsService, ImperiumDeckCard } from './cards.service';
+import { GameModifiersService } from './game-modifier.service';
 import { IntriguesService } from './intrigues.service';
 import { LocationsService } from './location-manager.service';
 import { PlayerAgentsService } from './player-agents.service';
@@ -21,6 +22,7 @@ export class ImmediateEffectOptionsService {
   private boardSpacesService = inject(BoardSpacesService);
   private cardsService = inject(CardsService);
   private intriguesService = inject(IntriguesService);
+  private gameModifiersService = inject(GameModifiersService);
 
   /** Effect types without known options are treated as resolvable. */
   hasImmediateEffectOptions(playerId: number, effectType: EffectType) {
@@ -87,6 +89,19 @@ export class ImmediateEffectOptionsService {
 
   getDiscardPileCards(playerId: number): ImperiumDeckCard[] {
     return this.cardsService.getPlayerDiscardPile(playerId)?.cards ?? [];
+  }
+
+  getTrashableHandCards(playerId: number): ImperiumDeckCard[] {
+    const playerHandCards = this.cardsService.getPlayerHand(playerId)?.cards ?? [];
+    return this.filterTrashableCards(playerId, playerHandCards);
+  }
+
+  getTrashableDiscardPileCards(playerId: number): ImperiumDeckCard[] {
+    return this.filterTrashableCards(playerId, this.getDiscardPileCards(playerId));
+  }
+
+  filterTrashableCards(playerId: number, cards: ImperiumDeckCard[]): ImperiumDeckCard[] {
+    return cards.filter((card) => !this.gameModifiersService.isPlayerCardTrashBlocked(playerId, card.id));
   }
 
   getTrashableIntrigues(playerId: number): IntrigueDeckCard[] {

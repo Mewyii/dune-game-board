@@ -19,11 +19,17 @@ import {
   TechTileSelectorData,
   TechTileSelectorDialogComponent,
 } from '../components/_common/dialogs/tech-tile-selector-dialog/tech-tile-selector-dialog.component';
+import { isSignetRingCard } from '../helpers/cards';
 import { getPlayerCombatStrength } from '../helpers/combat';
 import { isResourceType } from '../helpers/resources';
 import { playerCanPayCosts } from '../helpers/rewards';
 import { ImperiumDeckCard, ImperiumRowCard } from '../services/cards.service';
-import { FieldCostsModifier, FieldRewardsModifier, GameModifiers } from '../services/game-modifier.service';
+import {
+  CustomGameActionType,
+  FieldCostsModifier,
+  FieldRewardsModifier,
+  GameModifiers,
+} from '../services/game-modifier.service';
 import { TechTileDeckCard } from '../services/tech-tiles.service';
 import { LanguageString } from '../types/language';
 
@@ -43,6 +49,12 @@ export interface LeaderGameAdjustments {
     gameState: GameState,
     game: CardGameAdjustmentsGameInterface,
     discardedCard: ImperiumDeckCard,
+  ) => void;
+  customCardAcquiredFunction?: (
+    player: Player,
+    gameState: GameState,
+    game: CardGameAdjustmentsGameInterface,
+    acquiredCard: ImperiumDeckCard,
   ) => void;
   signetRingValue?: (player: Player, gameState: GameState, targetBoardSpace?: ActionField) => number;
   signetTokenOrFieldMarkerValue?: (player: Player, gameState: GameState, targetBoardSpace?: ActionField) => number;
@@ -94,23 +106,36 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
         game.addRewardToPlayer(player.id, { type: 'card-draw' });
         game.addRewardToPlayer(player.id, { type: 'troop' });
       }
-      game.addPlayerGameModifiers(player.id, {
-        customActions: [
-          {
-            id: 'paul-vision-intrigues',
-            action: 'vision-intrigues',
-            currentRoundOnly: true,
-            isLeaderAbility: true,
-          },
-          {
-            id: 'paul-vision-deck',
-            action: 'vision-deck',
-            currentRoundOnly: true,
-            isLeaderAbility: true,
-          },
-        ],
+
+      // The AI does not use the top card visions, so only humans choose one of them.
+      if (player.isAI) {
+        return;
+      }
+
+      const exclusiveID = crypto.randomUUID();
+      game.addPlayerCustomConversionChoice(player.id, {
+        effectCosts: [],
+        rewardDescription: paulDeckVisionDescription,
+        customEffectFunctionId: 'paul-vision-deck',
+        exclusiveChoiceOfMultipleEffectsId: exclusiveID,
+      });
+      game.addPlayerCustomConversionChoice(player.id, {
+        effectCosts: [],
+        rewardDescription: paulIntrigueVisionDescription,
+        customEffectFunctionId: 'paul-vision-intrigues',
+        exclusiveChoiceOfMultipleEffectsId: exclusiveID,
       });
     },
+    customEffectFunctions: [
+      {
+        id: 'paul-vision-deck',
+        function: (player, gameState, game) => addPaulVisionModifier(player, game, 'vision-deck'),
+      },
+      {
+        id: 'paul-vision-intrigues',
+        function: (player, gameState, game) => addPaulVisionModifier(player, game, 'vision-intrigues'),
+      },
+    ],
     signetRingValue: (player, gameState) => {
       let value = 0;
       const signetCount = gameState.playerResources.signet;
@@ -138,6 +163,17 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
     id: 'Alia Atreides',
     customTimedFunctions: [
       {
+        timing: 'timing-game-start',
+        function: (player, gameState, game) => {
+          const startingCards = [
+            ...gameState.playerDeckCards,
+            ...gameState.playerHandCards,
+            ...(gameState.playerDiscardPileCards ?? []),
+          ];
+          blockTrashOfAliaSignetRingCards(player, game, startingCards);
+        },
+      },
+      {
         timing: 'timing-reveal-turn',
         function: (player, gameState, game) => {
           const revealedSignetRingCardCount = gameState.playerHandCards.filter(isSignetRingCard).length;
@@ -156,6 +192,9 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
         game.addRewardToPlayer(player.id, { type: 'faction-influence-down-choice' });
       }
     },
+    customCardAcquiredFunction: (player, gameState, game, acquiredCard) => {
+      blockTrashOfAliaSignetRingCards(player, game, [acquiredCard]);
+    },
     signetRingValue: (player, gameState) => 5,
   },
   {
@@ -169,14 +208,16 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
       ],
     },
     customSignetFunction: (player, gameState, game) => {
-      if (player.isAI || !gameState.playerLeader) return;
+      if (player.isAI || !gameState.playerLeader) {
+        return;
+      }
 
       const locations = gameState.locations.filter((location) =>
         gameState.playerAgentsOnFields.some((agent) => location.actionField.title.en === agent.fieldId),
       );
       const greenBoardSpaces: DuneLocation[] = gameState.boardSpaces
         .filter((x) => x.actionType === 'landsraad' && x.costs)
-        .map((x) => ({ actionField: x, color: 'rgb(72, 89, 71)', position: { marginLeft: 0, marginTop: 0 } }));
+        .map((x) => ({ actionField: x, color: fallbackBoardSpaceColor, position: { marginLeft: 0, marginTop: 0 } }));
 
       const locationChoices = [...locations, ...greenBoardSpaces];
 
@@ -197,21 +238,7 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
 
       dialogRef.afterClosed().subscribe((location: DuneLocation) => {
         game.playSound('click-soft', { isLocalOnly: true });
-        game.changeFieldMarkerModifier(player.id, location.actionField.title.en, 1);
-        const fieldCosts = location.actionField.costs?.[0];
-        if (fieldCosts && isResourceType(fieldCosts.type)) {
-          game.addPlayerGameModifiers(player.id, {
-            fieldCost: [
-              {
-                id: 'leto-field-cost-modifier-' + location.actionField.title.en,
-                fieldId: location.actionField.title.en,
-                costType: fieldCosts.type,
-                amount: -1,
-                isLeaderAbility: true,
-              },
-            ],
-          });
-        }
+        placeLetoFieldMarker(player, game, location.actionField);
       });
     },
     customSignetAIFunction: (player: Player, gameState: GameState, game: CardGameAdjustmentsGameInterface) => {
@@ -219,14 +246,15 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
         .filter((location) =>
           gameState.playerAgentsOnFields.some((agent) => location.actionField.title.en === agent.fieldId),
         )
-        .map((x) => ({
-          id: x.actionField.title.en,
-          boardSpace: x.actionField,
-          weight: x.actionField.costs?.some((c) => c.type === 'spice') ? 2.25 : 1.25,
-        }));
+        .map((x) => ({ boardSpace: x.actionField, weight: letoLocationMarkerWeight }));
       const greenBoardSpaces = gameState.boardSpaces
         .filter((x) => x.actionType === 'landsraad' && x.costs)
-        .map((x) => ({ id: x.title.en, boardSpace: x, weight: x.costs ? 0.5 : 1.5 }));
+        .map((x) => ({
+          boardSpace: x,
+          weight: x.costs?.some((cost) => cost.type === 'spice')
+            ? letoSpiceCostReductionWeight
+            : letoOtherCostReductionWeight,
+        }));
 
       const locationChoices = [...locations, ...greenBoardSpaces];
 
@@ -239,21 +267,7 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
       const chosen =
         locationChoices.find((choice) => (roll -= choice.weight) < 0) ?? locationChoices[locationChoices.length - 1];
 
-      game.changeFieldMarkerModifier(player.id, chosen.id, 1);
-      const fieldCosts = chosen.boardSpace.costs?.[0];
-      if (fieldCosts && isResourceType(fieldCosts.type)) {
-        game.addPlayerGameModifiers(player.id, {
-          fieldCost: [
-            {
-              id: 'leto-field-cost-modifier-' + chosen.id,
-              fieldId: chosen.id,
-              costType: fieldCosts.type,
-              amount: -1,
-              isLeaderAbility: true,
-            },
-          ],
-        });
-      }
+      placeLetoFieldMarker(player, game, chosen.boardSpace);
     },
     signetRingValue: (player, gameState, targetBoardSpace) => {
       return 1.75;
@@ -372,6 +386,7 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
     customTimedActivatedFunctions: [
       {
         timing: 'timing-combat',
+        isRepeatable: true,
         function: (player: Player, gameState: GameState, game: CardGameAdjustmentsGameInterface) => {
           if (gameState.playerResources.signet < 1) {
             return;
@@ -399,7 +414,7 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
                   },
                 ],
               },
-              exlusiveChoiceOfMultipleEffectsId: exclusiveID,
+              exclusiveChoiceOfMultipleEffectsId: exclusiveID,
             });
           }
         },
@@ -454,7 +469,9 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
   {
     id: 'Count Glossu Rabban',
     customSignetFunction: (player, gameState, game) => {
-      if (player.isAI || !gameState.playerLeader) return;
+      if (player.isAI || !gameState.playerLeader) {
+        return;
+      }
 
       const playerLocations = gameState.locations.filter((location) =>
         gameState.playerLocations.some((pl) => pl.locationId === location.actionField.title.en),
@@ -509,13 +526,20 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
       {
         timing: 'timing-round-start',
         function: (player: Player, gameState: GameState, game: CardGameAdjustmentsGameInterface) => {
-          const randomCard = gameState.playerHandCards[Math.floor(Math.random() * gameState.playerHandCards.length)];
+          const handCards = gameState.playerHandCards;
+          if (handCards.length < 1) {
+            return;
+          }
+
+          const randomCard = handCards[Math.floor(Math.random() * handCards.length)];
           game.discardPlayerHandCard(player.id, randomCard);
         },
       },
     ],
     signetRingValue: (player, gameState) => {
-      return gameState.playerLocations.length * 2;
+      const maxRewardedLocations = 2;
+      const valuePerRewardedLocation = 2;
+      return Math.min(gameState.playerLocations.length, maxRewardedLocations) * valuePerRewardedLocation;
     },
   },
   {
@@ -524,7 +548,9 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
       {
         timing: 'timing-round-start',
         function: (player: Player, gameState: GameState, game: CardGameAdjustmentsGameInterface) => {
-          if (gameState.playerHandCards.length < 1 || !gameState.playerLeader) return;
+          if (gameState.playerHandCards.length < 1 || !gameState.playerLeader) {
+            return;
+          }
 
           const dialogRef = game.dialog.open(ImperiumCardsPreviewDialogComponent, {
             data: {
@@ -571,8 +597,11 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
       {
         timing: 'timing-game-start',
         function: (player, gameState, game) => {
-          const spiceBoardSpaces = gameState.boardSpaces.filter((x) => x.actionType === 'spice' && x.costs);
-          const townBoardSpaces = gameState.boardSpaces.filter((x) => x.actionType === 'town' && x.costs);
+          const boardSpacesWithWaterCosts = gameState.boardSpaces.filter((x) =>
+            x.costs?.some((cost) => cost.type === 'water'),
+          );
+          const spiceBoardSpaces = boardSpacesWithWaterCosts.filter((x) => x.actionType === 'spice');
+          const townBoardSpaces = boardSpacesWithWaterCosts.filter((x) => x.actionType === 'town');
 
           const chaniCostModifiers: FieldCostsModifier[] = [
             { id: 'chani-spice-field-costs', actionType: 'spice', costType: 'water', amount: -1, isLeaderAbility: true },
@@ -607,6 +636,7 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
     customTimedActivatedFunctions: [
       {
         timing: 'timing-reveal-turn',
+        isRepeatable: true,
         function: (player: Player, gameState: GameState, game: CardGameAdjustmentsGameInterface) => {
           if (gameState.playerResources.signet < 1 || !gameState.playerLeader) {
             return;
@@ -683,39 +713,28 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
             gameState.playerTurnInfos?.factionRecruitment,
           );
 
-          const reducedFremenCards: (ImperiumDeckCard & { originalPersuasionCosts?: number })[] = allCards.map((x) => {
-            if (x.faction !== 'fremen') {
-              return x;
-            } else {
-              return {
-                ...x,
-                persuasionCosts: x.persuasionCosts
-                  ? x.persuasionCosts >= availableSignetTokens
-                    ? x.persuasionCosts - availableSignetTokens
-                    : 0
-                  : 0,
-                originalPersuasionCosts: x.persuasionCosts ?? 0,
-              };
-            }
-          });
+          const reducedFremenCards = allCards
+            .filter((x) => x.faction === 'fremen' && x.persuasionCosts)
+            .map((x) => {
+              const originalPersuasionCosts = x.persuasionCosts ?? 0;
+              const usedSignetTokens = Math.min(originalPersuasionCosts, availableSignetTokens);
+              return { ...x, persuasionCosts: originalPersuasionCosts - usedSignetTokens, usedSignetTokens };
+            });
 
           const cardToBuy = game.ai.getImperiumCardToBuy(availablePersuasion, reducedFremenCards, player, gameState, []);
-          if (cardToBuy?.faction === 'fremen' && cardToBuy.originalPersuasionCosts) {
-            let source: 'always-buyable' | 'deck' | 'row' = 'always-buyable';
-            if (imperiumRowCards.some((x) => x.id === cardToBuy.id)) {
-              source = 'row';
-            } else if (recruitableCards.some((x) => x.id === cardToBuy.id)) {
-              source = 'deck';
-            }
-
-            const usedSignetTokens =
-              cardToBuy.originalPersuasionCosts < availableSignetTokens
-                ? cardToBuy.originalPersuasionCosts
-                : availableSignetTokens;
-
-            game.acquireImperiumCard(player.id, cardToBuy, source);
-            game.payCostForPlayer(player.id, { type: 'signet', amount: usedSignetTokens });
+          if (!cardToBuy) {
+            return;
           }
+
+          let source: 'always-buyable' | 'deck' | 'row' = 'always-buyable';
+          if (imperiumRowCards.some((x) => x.id === cardToBuy.id)) {
+            source = 'row';
+          } else if (recruitableCards.some((x) => x.id === cardToBuy.id)) {
+            source = 'deck';
+          }
+
+          game.acquireImperiumCard(player.id, cardToBuy, source);
+          game.payCostForPlayer(player.id, { type: 'signet', amount: cardToBuy.usedSignetTokens });
         },
       },
     ],
@@ -726,6 +745,7 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
     customTimedActivatedFunctions: [
       {
         timing: 'timing-combat',
+        isRepeatable: true,
         function: (player: Player, gameState: GameState, game: CardGameAdjustmentsGameInterface) => {
           if (gameState.playerResources.signet < 1) {
             return;
@@ -754,11 +774,11 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
                 effectRewards: [
                   {
                     type: 'sword',
-                    amount: i * 4,
+                    amount: i * swordsPerStilgarSignetToken,
                   },
                 ],
               },
-              exlusiveChoiceOfMultipleEffectsId: exclusiveID,
+              exclusiveChoiceOfMultipleEffectsId: exclusiveID,
             });
           }
         },
@@ -778,7 +798,7 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
           }
 
           const playerCombatIntrigues = gameState.playerCombatIntrigues;
-          const maxAdditionalScoreTroughSignets = gameState.playerResources.signet * 4;
+          const maxAdditionalScoreTroughSignets = gameState.playerResources.signet * swordsPerStilgarSignetToken;
 
           const sortedEnemyCombatScores = gameState.enemyCombatUnits
             .map((x) => getPlayerCombatStrength(x, gameState))
@@ -798,13 +818,14 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
               (x) => playerCombatScore + maxAdditionalCombatScore > x,
             )!;
 
+            const neededSwords = targetEnemyCombatScore - playerCombatScore + 1;
             const signetsToBePlayed = Math.min(
-              targetEnemyCombatScore - playerCombatScore + 1,
-              maxAdditionalScoreTroughSignets,
+              Math.ceil(neededSwords / swordsPerStilgarSignetToken),
+              gameState.playerResources.signet,
             );
 
             game.payCostForPlayer(player.id, { type: 'signet', amount: signetsToBePlayed });
-            game.addRewardToPlayer(player.id, { type: 'sword', amount: signetsToBePlayed * 4 });
+            game.addRewardToPlayer(player.id, { type: 'sword', amount: signetsToBePlayed * swordsPerStilgarSignetToken });
           }
         },
       },
@@ -821,7 +842,7 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
     gameModifiers: {
       fieldFactionAccess: [
         {
-          id: 'liet-fremen',
+          id: 'stilgar-sietch-tabr',
           fieldId: 'Sietch Tabr',
         },
       ],
@@ -849,7 +870,9 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
       ],
     },
     customSignetFunction: (player, gameState, game) => {
-      if (player.isAI) return;
+      if (player.isAI) {
+        return;
+      }
 
       const exclusiveID = crypto.randomUUID();
       let hasOptions = false;
@@ -877,7 +900,7 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
               },
             ],
           },
-          exlusiveChoiceOfMultipleEffectsId: exclusiveID,
+          exclusiveChoiceOfMultipleEffectsId: exclusiveID,
         });
       }
       if (gameState.playerResources.signet > 2) {
@@ -901,7 +924,7 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
               },
             ],
           },
-          exlusiveChoiceOfMultipleEffectsId: exclusiveID,
+          exclusiveChoiceOfMultipleEffectsId: exclusiveID,
         });
       }
       if (hasOptions) {
@@ -919,7 +942,7 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
               },
             ],
           },
-          exlusiveChoiceOfMultipleEffectsId: exclusiveID,
+          exclusiveChoiceOfMultipleEffectsId: exclusiveID,
         });
       } else {
         game.addRewardToPlayer(player.id, { type: 'signet' });
@@ -967,7 +990,9 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
       ],
     },
     customSignetFunction: (player, gameState, game) => {
-      if (player.isAI) return;
+      if (player.isAI) {
+        return;
+      }
 
       const possibleNewMarkerLocations: DuneLocation[] = gameState.boardSpaces
         .filter((boardSpace) => gameState.playerAgentsOnFields.some((agent) => agent.fieldId === boardSpace.title.en))
@@ -1078,17 +1103,15 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
       },
     ],
     customSignetFunction: (player: Player, gameState: GameState, game: CardGameAdjustmentsGameInterface) => {
-      if (player.isAI || !gameState.playerLeader) return;
-
-      const { allCards, imperiumRowCards, recruitableCards, alwaysBuyableCards } = game.getAllBuyableCards(
-        gameState.playerTurnInfos?.factionRecruitment,
-      );
+      if (player.isAI || !gameState.playerLeader) {
+        return;
+      }
 
       const dialogRef = game.dialog.open(ImperiumCardsPreviewDialogComponent, {
         data: {
           title: `${game.translation.translateLS(gameState.playerLeader.name)}: ${game.translation.translate('commonEffectCardAcquire')}`,
           playerId: player.id,
-          imperiumCards: [...imperiumRowCards, ...recruitableCards],
+          imperiumCards: gameState.imperiumRowCards,
           mode: 'select',
           colorScheme: 'positive',
         } as ImperiumCardSelectorData,
@@ -1096,18 +1119,7 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
       });
 
       dialogRef.afterClosed().subscribe((pickedCard: ImperiumDeckCard) => {
-        game.addPlayerImperiumRowModifier(player.id, {
-          cardId: pickedCard.id,
-          persuasionAmount: -1,
-          isLeaderAbility: true,
-        });
-        const enemyPlayers = gameState.enemyPlayers;
-        for (const player of enemyPlayers) {
-          game.addPlayerImperiumRowModifier(player.id, {
-            cardId: pickedCard.id,
-            persuasionAmount: 1,
-          });
-        }
+        placeMargotSignetOnCard(player, gameState, game, pickedCard.id);
       });
     },
     customSignetAIFunction: (player: Player, gameState: GameState, game: CardGameAdjustmentsGameInterface) => {
@@ -1129,18 +1141,7 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
         }
       }
       if (targetCard) {
-        game.addPlayerImperiumRowModifier(player.id, {
-          cardId: targetCard.id,
-          persuasionAmount: -1,
-          isLeaderAbility: true,
-        });
-        const enemyPlayers = gameState.enemyPlayers;
-        for (const player of enemyPlayers) {
-          game.addPlayerImperiumRowModifier(player.id, {
-            cardId: targetCard.id,
-            persuasionAmount: 1,
-          });
-        }
+        placeMargotSignetOnCard(player, gameState, game, targetCard.id);
       }
     },
     signetRingValue: (player, gameState) => 2.5,
@@ -1333,12 +1334,17 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
         return;
       }
 
+      const hasNotCopiedSignetRingAlready = !gameState.playerTurnInfos?.hasCopiedSignetRingEffectThisTurn;
+
       let chosenImperiumRowCard: ImperiumRowCard | undefined;
       let cardEffect: StructuredEffect[] = [];
       let bestEffectValue = 0;
       for (const card of imperiumRowCards) {
         if (card.structuredAgentEffects) {
-          const agentEffects = convertConnectionEffectsToDiscardTrades(card.structuredAgentEffects);
+          const copyableEffects = hasNotCopiedSignetRingAlready
+            ? card.structuredAgentEffects
+            : card.structuredAgentEffects.filter((effect) => !hasSignetRingReward(effect));
+          const agentEffects = convertConnectionEffectsToDiscardTrades(copyableEffects);
           const effectEvaluation = game.ai.getStructuredEffectUsefulnesAndCosts(agentEffects, player, gameState);
           if (
             effectEvaluation.usefullness > bestEffectValue &&
@@ -1351,9 +1357,14 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
         }
       }
 
-      if (chosenImperiumRowCard && chosenImperiumRowCard.structuredAgentEffects) {
-        game.resolveStructuredEffects(cardEffect, player, gameState);
+      if (!chosenImperiumRowCard) {
+        return;
       }
+
+      if (cardEffect.some((effect) => hasSignetRingReward(effect))) {
+        game.updatePlayerTurnInfo(player.id, { hasCopiedSignetRingEffectThisTurn: true });
+      }
+      game.resolveStructuredEffects(cardEffect, player, gameState);
     },
     signetRingValue: (player, gameState) => {
       const imperiumRowCardsWithAgentEffects = gameState.imperiumRowCards.filter((x) => x.structuredAgentEffects);
@@ -1470,7 +1481,7 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
                 },
               ],
             },
-            exlusiveChoiceOfMultipleEffectsId: exclusiveID,
+            exclusiveChoiceOfMultipleEffectsId: exclusiveID,
           });
 
           if (playerSignets > 1) {
@@ -1489,7 +1500,7 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
                   },
                 ],
               },
-              exlusiveChoiceOfMultipleEffectsId: exclusiveID,
+              exclusiveChoiceOfMultipleEffectsId: exclusiveID,
             });
           }
         },
@@ -1514,21 +1525,18 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
       fieldCost: [{ id: 'dara-landsraad-costs', actionType: 'landsraad', costType: 'solari', amount: 2 }],
     },
     customSignetFunction: (player: Player, gameState: GameState, game: CardGameAdjustmentsGameInterface) => {
-      const rewardAmount = gameState.playerAgentsOnFields.filter((pa) =>
-        gameState.enemyAgentsOnFields.some((ea) => ea.fieldId === pa.fieldId),
+      const rewardAmount = gameState.playerAgentsOnFields.filter((playerAgent) =>
+        gameState.enemyAgentsOnFields.some((enemyAgent) => enemyAgent.fieldId === playerAgent.fieldId),
       ).length;
 
       game.addRewardToPlayer(player.id, { type: 'spice', amount: rewardAmount });
     },
     signetRingValue: (player, gameState, targetBoardSpace) => {
       const playerAgentsOnFields = addPlayerAgentToFields(gameState, player, targetBoardSpace);
-      return (
-        1 +
-        2.0 *
-          gameState.enemyAgentsOnFields.filter((enemy) =>
-            playerAgentsOnFields.some((player) => player.fieldId === enemy.fieldId),
-          ).length
-      );
+      const sharedFieldEnemyAgentCount = gameState.enemyAgentsOnFields.filter((enemyAgent) =>
+        playerAgentsOnFields.some((playerAgent) => playerAgent.fieldId === enemyAgent.fieldId),
+      ).length;
+      return 1 + 2.0 * sharedFieldEnemyAgentCount;
     },
   },
   {
@@ -1616,7 +1624,7 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
                 },
               ],
             },
-            exlusiveChoiceOfMultipleEffectsId: exclusiveID,
+            exclusiveChoiceOfMultipleEffectsId: exclusiveID,
           });
 
           game.addPlayerConversionChoice(player.id, {
@@ -1639,7 +1647,7 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
                 },
               ],
             },
-            exlusiveChoiceOfMultipleEffectsId: exclusiveID,
+            exclusiveChoiceOfMultipleEffectsId: exclusiveID,
           });
 
           game.addPlayerConversionChoice(player.id, {
@@ -1661,7 +1669,7 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
                 },
               ],
             },
-            exlusiveChoiceOfMultipleEffectsId: exclusiveID,
+            exclusiveChoiceOfMultipleEffectsId: exclusiveID,
           });
         },
       },
@@ -1671,18 +1679,84 @@ export const leadersGameAdjustments: LeaderGameAdjustments[] = [
 ];
 
 const solariPerRhomburSignetToken = 2;
+const swordsPerStilgarSignetToken = 4;
 const fallbackBoardSpaceColor = 'rgb(72, 89, 71)';
 const feydSignetConversionRewardDescription: LanguageString = {
   en: 'Select a card from the imperium row. Activate its agent effect. Then trash it.',
   de: 'Wähle eine Karte aus der Imperium-Reihe. Aktiviere ihren Agenten-Effekt. Entsorge sie anschließend.',
 };
 
+const letoLocationMarkerWeight = 1.25;
+const letoSpiceCostReductionWeight = 1.5;
+const letoOtherCostReductionWeight = 0.5;
+
 const paulMaxUsefulSignets = 4;
+const paulDeckVisionDescription: LanguageString = {
+  en: 'Look at the top card of your deck.',
+  de: 'Sieh dir die oberste Karte deines Decks an.',
+};
+const paulIntrigueVisionDescription: LanguageString = {
+  en: 'Look at the top card of the intrigue deck.',
+  de: 'Sieh dir die oberste Karte des Intrigenstapels an.',
+};
 // The AI keeps one leader health to be able to heal Paul after combat.
 const paulMinLeaderHealthToKeep = 1;
 
-function isSignetRingCard(card: ImperiumDeckCard) {
-  return card.agentEffects?.some((effect) => effect.type === 'signet-ring') ?? false;
+// Markers on locations grant persuasion at the reveal turn, markers on landsraad board spaces reduce their costs.
+function placeLetoFieldMarker(player: Player, game: CardGameAdjustmentsGameInterface, boardSpace: ActionField) {
+  const boardSpaceId = boardSpace.title.en;
+  game.changeFieldMarkerModifier(player.id, boardSpaceId, 1);
+
+  const fieldCosts = boardSpace.costs?.[0];
+  if (boardSpace.actionType !== 'landsraad' || !fieldCosts || !isResourceType(fieldCosts.type)) {
+    return;
+  }
+
+  game.addPlayerGameModifiers(player.id, {
+    fieldCost: [
+      {
+        id: 'leto-field-cost-modifier-' + boardSpaceId,
+        fieldId: boardSpaceId,
+        costType: fieldCosts.type,
+        amount: -1,
+        isLeaderAbility: true,
+      },
+    ],
+  });
+}
+
+function blockTrashOfAliaSignetRingCards(player: Player, game: CardGameAdjustmentsGameInterface, cards: ImperiumDeckCard[]) {
+  const signetRingCards = cards.filter(isSignetRingCard);
+  if (signetRingCards.length < 1) {
+    return;
+  }
+
+  game.addPlayerGameModifiers(player.id, {
+    cardTrashBlock: signetRingCards.map((card) => ({
+      id: 'alia-card-trash-block-' + card.id,
+      cardId: card.id,
+      isLeaderAbility: true,
+    })),
+  });
+}
+
+// Margot's signet makes the card cheaper for her and more expensive for every opponent.
+function placeMargotSignetOnCard(
+  player: Player,
+  gameState: GameState,
+  game: CardGameAdjustmentsGameInterface,
+  cardId: string,
+) {
+  game.addPlayerImperiumRowModifier(player.id, { cardId, persuasionAmount: -1, isLeaderAbility: true });
+  for (const enemy of gameState.enemyPlayers) {
+    game.addPlayerImperiumRowModifier(enemy.id, { cardId, persuasionAmount: 1 });
+  }
+}
+
+function addPaulVisionModifier(player: Player, game: CardGameAdjustmentsGameInterface, action: CustomGameActionType) {
+  game.addPlayerGameModifiers(player.id, {
+    customActions: [{ id: 'paul-' + action, action, currentRoundOnly: true, isLeaderAbility: true }],
+  });
 }
 
 function isPaulSignetBoardSpace(boardSpace: ActionField) {
@@ -1767,6 +1841,16 @@ function tradeRhomburSignetTokenForSwords(player: Player, gameState: GameState, 
     player,
     gameState,
   );
+}
+
+function hasSignetRingReward(effect: StructuredEffect): boolean {
+  if (effect.type === 'reward') {
+    return effect.effectRewards.some((reward) => reward.type === 'signet-ring');
+  }
+  if ('effectConversionRewards' in effect) {
+    return hasSignetRingReward(effect.effectConversionRewards);
+  }
+  return hasSignetRingReward(effect.effectLeft) || hasSignetRingReward(effect.effectRight);
 }
 
 function convertConnectionEffectsToDiscardTrades(effects: StructuredEffect[]): StructuredEffect[] {

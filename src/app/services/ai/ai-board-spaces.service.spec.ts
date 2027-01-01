@@ -3,7 +3,7 @@ import { ActionField } from 'src/app/types';
 import { GameState } from 'src/app/types/ai';
 import { Player } from 'src/app/types/player';
 import { BoardSpacesService } from '../board-spaces.service';
-import { LocationsService } from '../location-manager.service';
+import { LocationsService, OwnedLocation } from '../location-manager.service';
 import { PlayerResourcesService, Resources } from '../player-resources.service';
 import { SettingsService } from '../settings.service';
 import { AIPlayersService } from './ai-players.service';
@@ -16,13 +16,18 @@ const enemyPlayerId = 2;
 describe('AIBoardSpacesService', () => {
   let service: AIBoardSpacesService;
   let enemyResources: Resources;
+  let boardSpaces: ActionField[];
 
   beforeEach(() => {
     enemyResources = createResources({ spice: 5 });
+    boardSpaces = [];
     TestBed.configureTestingModule({
       providers: [
         { provide: SettingsService, useValue: {} },
-        { provide: BoardSpacesService, useValue: {} },
+        {
+          provide: BoardSpacesService,
+          useValue: { getBoardSpace: (fieldId: string) => boardSpaces.find((x) => x.title.en === fieldId) },
+        },
         { provide: LocationsService, useValue: {} },
         { provide: AIEffectEvaluationService, useValue: {} },
         { provide: AIPlayersService, useValue: {} },
@@ -47,7 +52,39 @@ describe('AIBoardSpacesService', () => {
 
     expect(blockedFieldIds).toEqual(['spice-market']);
   });
+
+  it('shields the imperial fief before cheaper locations', () => {
+    boardSpaces = [createBoardSpace('Arrakeen', [{ type: 'water', amount: 2 }]), createBoardSpace('Imperial Basin', [])];
+    const gameState = createGameState({
+      playerLocations: [createOwnedLocation('Arrakeen', false), createOwnedLocation('Imperial Basin', false)],
+      imperialFiefLocationId: 'Arrakeen',
+    });
+
+    expect(service.getLocationToShield(createPlayer(aiPlayerId), gameState)).toBe('Arrakeen');
+  });
+
+  it('shields the cheapest unshielded location when the imperial fief is already shielded', () => {
+    boardSpaces = [
+      createBoardSpace('Arrakeen', []),
+      createBoardSpace('Imperial Basin', []),
+      createBoardSpace('Carthag', [{ type: 'water', amount: 1 }]),
+    ];
+    const gameState = createGameState({
+      playerLocations: [
+        createOwnedLocation('Arrakeen', true),
+        createOwnedLocation('Imperial Basin', true),
+        createOwnedLocation('Carthag', false),
+      ],
+      imperialFiefLocationId: 'Arrakeen',
+    });
+
+    expect(service.getLocationToShield(createPlayer(aiPlayerId), gameState)).toBe('Carthag');
+  });
 });
+
+function createOwnedLocation(locationId: string, isShielded: boolean): OwnedLocation {
+  return { locationId, playerId: aiPlayerId, isShielded } as OwnedLocation;
+}
 
 function createBoardSpace(fieldId: string, costs: ActionField['costs']): ActionField {
   return { title: { en: fieldId, de: fieldId }, actionType: 'spice', rewards: [], costs, pathToImage: '' };
@@ -61,9 +98,12 @@ function createPlayer(playerId: number): Player {
   return { id: playerId } as Player;
 }
 
-function createGameState(overrides: Partial<Pick<GameState, 'boardSpaces' | 'playerResources'>>): GameState {
+function createGameState(
+  overrides: Partial<Pick<GameState, 'boardSpaces' | 'playerResources' | 'playerLocations' | 'imperialFiefLocationId'>>,
+): GameState {
   return {
     agentsOnFields: [],
+    playerLocations: [],
     enemyPlayers: [createPlayer(enemyPlayerId)],
     boardSpaces: [],
     playerResources: createResources({}),

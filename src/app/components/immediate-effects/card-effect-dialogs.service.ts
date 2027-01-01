@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { CardsService, ImperiumDeckCard } from 'src/app/services/cards.service';
+import { ImperiumDeckCard } from 'src/app/services/cards.service';
 import { GameManager } from 'src/app/services/game-manager.service';
 import { ImmediateEffectOptionsService } from 'src/app/services/immediate-effect-options.service';
 import { IntrigueDeckCard } from 'src/app/types/intrigue';
@@ -19,7 +19,6 @@ import { ImmediateEffectDialog, ImmediateEffectDialogRequest } from './immediate
 })
 export class CardEffectDialogsService {
   private gameManager = inject(GameManager);
-  private cardsService = inject(CardsService);
   private immediateEffectOptionsService = inject(ImmediateEffectOptionsService);
 
   createCardEffectDialog(request: ImmediateEffectDialogRequest): ImmediateEffectDialog | undefined {
@@ -61,8 +60,8 @@ export class CardEffectDialogsService {
 
   private createCardTrashDialog(request: ImmediateEffectDialogRequest) {
     const playerId = request.effect.playerId;
-    const playerHandCards = this.cardsService.getPlayerHand(playerId)?.cards ?? [];
-    const discardPileCards = this.cardsService.getPlayerDiscardPile(playerId)?.cards ?? [];
+    const playerHandCards = this.immediateEffectOptionsService.getTrashableHandCards(playerId);
+    const discardPileCards = this.immediateEffectOptionsService.getTrashableDiscardPileCards(playerId);
 
     return this.createImperiumCardsDialog(request, [...playerHandCards, ...discardPileCards], 'positive', (card) => {
       const isHandCard = playerHandCards.some((handCard) => handCard.id === card.id);
@@ -72,7 +71,7 @@ export class CardEffectDialogsService {
 
   private createCardTrashFromHandDialog(request: ImmediateEffectDialogRequest) {
     const playerId = request.effect.playerId;
-    const playerHandCards = this.cardsService.getPlayerHand(playerId)?.cards ?? [];
+    const playerHandCards = this.immediateEffectOptionsService.getTrashableHandCards(playerId);
 
     return this.createImperiumCardsDialog(request, playerHandCards, 'positive', (card) =>
       this.gameManager.trashImperiumCard(playerId, card, 'hand'),
@@ -81,7 +80,7 @@ export class CardEffectDialogsService {
 
   private createCardTrashInPlayDialog(request: ImmediateEffectDialogRequest) {
     const playerId = request.effect.playerId;
-    const discardPileCards = this.cardsService.getPlayerDiscardPile(playerId)?.cards ?? [];
+    const discardPileCards = this.immediateEffectOptionsService.getTrashableDiscardPileCards(playerId);
 
     return this.createImperiumCardsDialog(request, discardPileCards, 'positive', (card) =>
       this.gameManager.trashImperiumCard(playerId, card, 'discard-pile'),

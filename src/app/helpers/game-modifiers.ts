@@ -325,6 +325,8 @@ const gameModifierKeyRecord: Record<keyof GameModifiers, true> = {
   fieldBlock: true,
   combat: true,
   locationTakeoverTroopCosts: true,
+  enemyTroopTrashProtection: true,
+  cardTrashBlock: true,
 };
 const gameModifierKeys = Object.keys(gameModifierKeyRecord) as (keyof GameModifiers)[];
 

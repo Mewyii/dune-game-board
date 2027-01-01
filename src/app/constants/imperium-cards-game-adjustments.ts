@@ -1,5 +1,6 @@
-import { shuffle } from 'lodash';
+import { shuffle, uniq } from 'lodash';
 import { CustomEffectFunctionWithGameElement, GameState } from 'src/app/types/ai';
+import { ActionType } from 'src/app/types/location';
 import { Player } from 'src/app/types/player';
 import {
   CombatUnitsSelectorData,
@@ -21,7 +22,7 @@ export interface ImperiumCardsGameAdjustments {
 
 export const imperiumCardsGameAdjustments: ImperiumCardsGameAdjustments[] = [
   {
-    id: 'Plans over generations',
+    id: 'Plans Spanning Generations',
     aiRevealEvaluation: (player, gameState) => (getPlayerCombatStrength(gameState.playerCombatUnits, gameState) > 0 ? 0 : 5),
     customRevealFunction: (player, gameState, game) => {
       if (gameState.playerCombatUnits.troopsInCombat < 1 && gameState.playerCombatUnits.shipsInCombat < 1) {
@@ -41,37 +42,21 @@ export const imperiumCardsGameAdjustments: ImperiumCardsGameAdjustments[] = [
   },
   {
     id: 'Seduction',
-    aiAgentEvaluation: (player, gameState) => {
-      const result = 0;
-      const greenBoardSpaces = gameState.boardSpaces.filter((field) => field.actionType === 'landsraad');
-      const affectedPlayerIds: number[] = [];
-      let playerCount = 0;
-      for (const boardSpace of greenBoardSpaces) {
-        const enemyAgent = gameState.enemyAgentsOnFields.find((agent) => agent.fieldId === boardSpace.title.en);
-        if (enemyAgent && !affectedPlayerIds.some((playerId) => playerId === enemyAgent.playerId)) {
-          affectedPlayerIds.push(enemyAgent.playerId);
-          playerCount++;
-        }
-      }
-      return result + playerCount * 2;
-    },
+    aiAgentEvaluation: (player, gameState) => 2 * getEnemyIdsWithAgentsOnBoardSpaceType(gameState, 'landsraad').length,
     customAgentFunction: (player, gameState, game) => {
-      const greenFieldIds = gameState.boardSpaces.filter((x) => x.actionType === 'landsraad').map((x) => x.title.en);
-      const enemiesOnGreenFields = gameState.enemyAgentsOnFields.filter((x) => greenFieldIds.includes(x.fieldId));
-      for (const enemyOnGreenField of enemiesOnGreenFields) {
-        const enemyPlayer = gameState.enemyPlayers.find((x) => x.id === enemyOnGreenField.playerId);
-        if (enemyPlayer) {
-          game.payCostForPlayer(enemyOnGreenField.playerId, { type: 'card-trash-from-hand' });
-          game.resolveRewardChoices();
-        }
+      for (const enemyId of getEnemyIdsWithAgentsOnBoardSpaceType(gameState, 'landsraad')) {
+        game.payCostForPlayer(enemyId, { type: 'card-trash-from-hand' });
       }
+      game.resolveRewardChoices();
     },
   },
   {
     id: 'Sayyadinah',
-    aiAgentEvaluation: (player, gameState) =>
-      (gameState.imperiumDeckCards.some((x) => x.name.en === 'Water of Life') ? 6 : 0) +
-      1 * gameState.playerFactionFriendships.filter((x) => x === 'bene' || x === 'fremen').length,
+    aiAgentEvaluation: (player, gameState) => {
+      const hasRequiredFriendship = gameState.playerFactionFriendships.some((x) => x === 'bene' || x === 'fremen');
+      const isWaterOfLifeInDeck = gameState.imperiumDeckCards.some((x) => x.name.en === 'Water of Life');
+      return hasRequiredFriendship && isWaterOfLifeInDeck ? 6 : 0;
+    },
     customAgentFunction: (player, gameState, game) => {
       if (!gameState.playerFactionFriendships.some((x) => x === 'bene' || x === 'fremen')) {
         return;
@@ -89,82 +74,50 @@ export const imperiumCardsGameAdjustments: ImperiumCardsGameAdjustments[] = [
   {
     id: 'Water of Life',
     aiAgentEvaluation: (player, gameState) =>
-      (gameState.imperiumDeckCards.some((x) => x.name.en === 'Water of Life') ? 6 : 0) +
-      1 * gameState.playerFactionFriendships.filter((x) => x === 'bene' || x === 'fremen').length,
+      gameState.playerFactionAlliances.some((x) => x === 'bene' || x === 'fremen') ? 10 : 0,
     customAgentFunction: (player, gameState, game, gameElement) => {
       if (!gameState.playerFactionAlliances.some((x) => x === 'bene' || x === 'fremen')) {
         return;
       }
 
-      if (gameElement.type === 'imperium-card') {
-        game.addRewardToPlayer(player.id, { type: 'victory-point' });
-        game.trashImperiumCard(player.id, gameElement.object, 'hand');
-      }
+      game.addRewardToPlayer(player.id, { type: 'trash-self' }, { gameElement });
+      game.addRewardToPlayer(player.id, { type: 'victory-point' });
     },
   },
   {
     id: 'Provoked Hostilities',
-    aiAgentEvaluation: (player, gameState) => 3,
+    aiAgentEvaluation: (player, gameState) => 2 * getEnemyIdsWithAgentsOnBoardSpaceType(gameState, 'town').length,
     customAgentFunction: (player, gameState, game) => {
-      const townFieldIds = gameState.boardSpaces.filter((x) => x.actionType === 'town').map((x) => x.title.en);
-      const enemiesOnTownFields = gameState.enemyAgentsOnFields.filter((x) => townFieldIds.includes(x.fieldId));
-      for (const enemyOnTownField of enemiesOnTownFields) {
-        const enemyPlayer = gameState.enemyPlayers.find((x) => x.id === enemyOnTownField.playerId);
-        const enemyDiscardPile = gameState.enemyDiscardPiles.find((x) => x.playerId === enemyOnTownField.playerId);
-        if (enemyPlayer && enemyDiscardPile && enemyDiscardPile.cards.length > 1) {
-          game.payCostForPlayer(enemyOnTownField.playerId, { type: 'card-trash-in-play' });
-          game.resolveRewardChoices();
+      for (const enemyId of getEnemyIdsWithAgentsOnBoardSpaceType(gameState, 'town')) {
+        const enemyDiscardPile = gameState.enemyDiscardPiles.find((x) => x.playerId === enemyId);
+        if (enemyDiscardPile && enemyDiscardPile.cards.length > 1) {
+          game.payCostForPlayer(enemyId, { type: 'card-trash-in-play' });
         }
       }
+      game.resolveRewardChoices();
     },
-    aiRevealEvaluation: (player, gameState) =>
-      0 + 1.5 * gameState.enemyCombatUnits.filter((x) => getPlayerCombatStrength(x, gameState)).length,
+    aiRevealEvaluation: (player, gameState) => 1.5 * gameState.enemyCombatUnits.filter((x) => x.troopsInCombat > 0).length,
     customRevealFunction: (player, gameState, game) => {
-      for (const enemy of gameState.enemyCombatUnits) {
-        if (enemy.troopsInCombat > 0) {
-          game.removePlayerTroopsFromCombat(enemy.playerId, 1);
-        }
-      }
+      game.removeTroopsOfEachEnemyFromCombat(player.id, 1);
     },
   },
   {
     id: 'Betrayal',
-    aiRevealEvaluation: (player, gameState) => 0 + 4 * gameState.enemyCombatUnits.filter((x) => x.troopsInCombat > 2).length,
+    aiRevealEvaluation: (player, gameState) => {
+      const maxTroopsLostPerEnemy = 3;
+      const enemyTroopsLost = gameState.enemyCombatUnits.reduce(
+        (sum, enemy) => sum + Math.min(enemy.troopsInCombat, maxTroopsLostPerEnemy),
+        0,
+      );
+      return 1.25 * enemyTroopsLost;
+    },
     customRevealFunction: (player, gameState, game) => {
-      for (const enemy of gameState.enemyCombatUnits) {
-        if (enemy.troopsInCombat > 0) {
-          game.retreatPlayerTroopsFromCombat(enemy.playerId, 3);
-        }
-      }
-    },
-  },
-  {
-    id: 'Destruction of the spice harvest',
-    aiAgentEvaluation: (player, gameState) => {
-      const result = 0;
-      const boardSpaces = gameState.boardSpaces.filter((field) => field.actionType === 'spice');
-      const affectedPlayerIds: number[] = [];
-      let playerCount = 0;
-      for (const boardSpace of boardSpaces) {
-        const enemyAgent = gameState.enemyAgentsOnFields.find((agent) => agent.fieldId === boardSpace.title.en);
-        if (enemyAgent && !affectedPlayerIds.some((playerId) => playerId === enemyAgent.playerId)) {
-          affectedPlayerIds.push(enemyAgent.playerId);
-          playerCount++;
-        }
-      }
-      return result + playerCount * 2.5;
-    },
-    customAgentFunction: (player, gameState, game) => {
-      const spiceFieldIds = gameState.boardSpaces.filter((x) => x.actionType === 'spice').map((x) => x.title.en);
-      const enemiesOnSpiceFields = gameState.enemyAgentsOnFields.filter((x) => spiceFieldIds.includes(x.fieldId));
-      for (const enemyOnSpiceField of enemiesOnSpiceFields) {
-        game.payCostForPlayer(enemyOnSpiceField.playerId, { type: 'spice', amount: 2 });
-      }
+      game.removeTroopsOfEachEnemyFromCombat(player.id, 3);
     },
   },
   {
     id: 'Thufir Hawat, Mentat',
-    aiAgentEvaluation: (player, gameState) => 0.5 + 1 * gameState.playerAgentsOnFields.length,
+    aiAgentEvaluation: (player, gameState) => 0.5 + 0.5 * gameState.enemyAgentsOnFields.length,
     customAgentFunction: (player, gameState, game) => {
       const currentField = gameState.playerAgentPlacedOnFieldThisTurn;
       if (currentField) {
@@ -178,11 +131,17 @@ export const imperiumCardsGameAdjustments: ImperiumCardsGameAdjustments[] = [
   },
   {
     id: 'Turncoats',
-    aiAgentEvaluation: (player, gameState) =>
-      -1 + 2 * gameState.enemyIntrigueCounts.filter((x) => x.intrigueCount > 0).length,
+    aiAgentEvaluation: (player, gameState) => {
+      const enemyIdsOnTownFields = getEnemyIdsWithAgentsOnBoardSpaceType(gameState, 'town');
+      const enemiesWithIntrigues = gameState.enemyIntrigueCounts.filter(
+        (x) => x.intrigueCount > 0 && enemyIdsOnTownFields.includes(x.playerId),
+      );
+      return -1 + 2 * enemiesWithIntrigues.length;
+    },
     customAgentFunction: (player, gameState, game) => {
+      const enemyIdsOnTownFields = getEnemyIdsWithAgentsOnBoardSpaceType(gameState, 'town');
       for (const enemyIntrigues of gameState.enemyIntrigues) {
-        if (enemyIntrigues.intrigues.length > 0) {
+        if (enemyIdsOnTownFields.includes(enemyIntrigues.playerId) && enemyIntrigues.intrigues.length > 0) {
           const randomIntrigue = shuffle(enemyIntrigues.intrigues)[0];
           game.trashPlayerIntrigue(enemyIntrigues.playerId, randomIntrigue.id, false);
           game.addPlayerIntrigue(player.id, randomIntrigue);
@@ -192,16 +151,9 @@ export const imperiumCardsGameAdjustments: ImperiumCardsGameAdjustments[] = [
   },
   {
     id: 'Guild Banker',
-    aiAgentEvaluation: (player, gameState) => 0 + 1.25 * (gameState.playerScore.guild < 4 ? gameState.playerScore.guild : 4),
+    aiAgentEvaluation: (player, gameState) => 1.25 * getGuildBankerSolariAmount(gameState.playerScore.guild),
     customAgentFunction: (player, gameState, game) => {
-      const guildInfluence = gameState.playerScore.guild;
-      if (guildInfluence < 2) {
-        game.addRewardToPlayer(player.id, { type: 'solari', amount: 2 });
-      } else if (guildInfluence < 4) {
-        game.addRewardToPlayer(player.id, { type: 'solari', amount: 3 });
-      } else {
-        game.addRewardToPlayer(player.id, { type: 'solari', amount: 4 });
-      }
+      game.addRewardToPlayer(player.id, { type: 'solari', amount: getGuildBankerSolariAmount(gameState.playerScore.guild) });
     },
   },
   {
@@ -242,13 +194,11 @@ export const imperiumCardsGameAdjustments: ImperiumCardsGameAdjustments[] = [
     },
   },
   {
-    id: 'Instilling Fear',
+    id: 'Fear of the Unknown',
     aiAgentEvaluation: (player, gameState) => {
       let value = 0.5;
-      const spiceFieldIds = gameState.boardSpaces.filter((x) => x.actionType === 'spice').map((x) => x.title.en);
-      const enemiesOnSpiceFields = gameState.enemyAgentsOnFields.filter((x) => spiceFieldIds.includes(x.fieldId));
-      for (const enemyOnSpiceField of enemiesOnSpiceFields) {
-        const combatUnits = gameState.enemyCombatUnits.find((x) => x.playerId === enemyOnSpiceField.playerId);
+      for (const enemyId of getEnemyIdsWithAgentsOnBoardSpaceType(gameState, 'spice')) {
+        const combatUnits = gameState.enemyCombatUnits.find((x) => x.playerId === enemyId);
         if (combatUnits && getPlayerCombatStrength(combatUnits, gameState) > 0) {
           value += 2;
         }
@@ -256,14 +206,14 @@ export const imperiumCardsGameAdjustments: ImperiumCardsGameAdjustments[] = [
       return value;
     },
     customAgentFunction: (player, gameState, game) => {
-      if (!gameState.playerLeader) return;
+      if (!gameState.playerLeader) {
+        return;
+      }
 
-      const spiceFieldIds = gameState.boardSpaces.filter((x) => x.actionType === 'spice').map((x) => x.title.en);
-      const enemiesOnSpiceFields = gameState.enemyAgentsOnFields.filter((x) => spiceFieldIds.includes(x.fieldId));
-      for (const enemyOnSpiceField of enemiesOnSpiceFields) {
-        const enemyPlayer = gameState.enemyPlayers.find((x) => x.id === enemyOnSpiceField.playerId);
+      for (const enemyId of getEnemyIdsWithAgentsOnBoardSpaceType(gameState, 'spice')) {
+        const enemyPlayer = gameState.enemyPlayers.find((x) => x.id === enemyId);
         if (enemyPlayer) {
-          const combatUnits = gameState.enemyCombatUnits.find((x) => x.playerId === enemyOnSpiceField.playerId);
+          const combatUnits = gameState.enemyCombatUnits.find((x) => x.playerId === enemyId);
           if (combatUnits && (combatUnits.troopsInCombat > 0 || combatUnits.shipsInCombat > 0)) {
             const unitsInCombat = combatUnits.troopsInCombat + combatUnits.shipsInCombat;
             let unitsToRetreat = unitsInCombat < 2 ? unitsInCombat : 2;
@@ -281,7 +231,7 @@ export const imperiumCardsGameAdjustments: ImperiumCardsGameAdjustments[] = [
                 >(CombatUnitsSelectorDialogComponent, {
                   data: {
                     title: `${game.translation.translateLS(gameState.playerLeader.name)}: ${unitsToRetreat} ${game.translation.translate('commonEffectCombatUnitChoice')} `,
-                    playerId: player.id,
+                    playerId: enemyPlayer.id,
                     troops: combatUnits.troopsInCombat,
                     dreadnoughts: combatUnits.shipsInCombat,
                     mode: 'select',
@@ -345,7 +295,7 @@ export const imperiumCardsGameAdjustments: ImperiumCardsGameAdjustments[] = [
     },
   },
   {
-    id: 'Landsraad leadership',
+    id: 'Landsraad Leadership',
     aiRevealEvaluation(player, gameState) {
       if (gameState.playerScore.emperor > 2) {
         return 0;
@@ -353,15 +303,19 @@ export const imperiumCardsGameAdjustments: ImperiumCardsGameAdjustments[] = [
       return 0.5 + (player.hasCouncilSeat ? 4 : 0) + 0.2 * gameState.playerResources.persuasion;
     },
     customRevealFunction: (player, gameState, game, gameElement) => {
-      const playerTroopsInGarrison = gameState.playerCombatUnits.troopsInGarrison;
-      if (playerTroopsInGarrison > 7) {
+      const requiredPersuasion = 15;
+      if (
+        player.hasCouncilSeat &&
+        gameState.playerResources.persuasion >= requiredPersuasion &&
+        gameState.playerScore.emperor < 3
+      ) {
         game.addRewardToPlayer(player.id, { type: 'trash-self' }, { gameElement });
-        game.addRewardToPlayer(player.id, { type: 'victory-point' });
+        game.addRewardToPlayer(player.id, { type: 'victory-point', amount: 2 });
       }
     },
   },
   {
-    id: 'Against the old order',
+    id: 'Against the Old Order',
     aiRevealEvaluation(player, gameState) {
       if (gameState.playerScore.emperor > 1 || gameState.playerScore.guild > 1 || gameState.playerScore.bene > 1) {
         return 0;
@@ -376,7 +330,7 @@ export const imperiumCardsGameAdjustments: ImperiumCardsGameAdjustments[] = [
         gameState.playerScore.bene < 2
       ) {
         game.addRewardToPlayer(player.id, { type: 'trash-self' }, { gameElement });
-        game.addRewardToPlayer(player.id, { type: 'victory-point' });
+        game.addRewardToPlayer(player.id, { type: 'victory-point', amount: 2 });
       }
     },
   },
@@ -393,7 +347,7 @@ export const imperiumCardsGameAdjustments: ImperiumCardsGameAdjustments[] = [
     },
   },
   {
-    id: 'Comprehending the connections',
+    id: 'Understanding the Connections',
     aiRevealEvaluation(player, gameState) {
       if (
         gameState.playerScore.emperor > 1 &&
@@ -425,7 +379,7 @@ export const imperiumCardsGameAdjustments: ImperiumCardsGameAdjustments[] = [
     },
   },
   {
-    id: 'Control over the religion',
+    id: 'Control over the Religion',
     aiRevealEvaluation(player, gameState) {
       const townLocations = gameState.boardSpaces.filter((x) => x.actionType === 'town');
       const playerTownLocations = gameState.playerLocations.filter((pl) =>
@@ -463,7 +417,7 @@ export const imperiumCardsGameAdjustments: ImperiumCardsGameAdjustments[] = [
     },
   },
   {
-    id: 'Desert power',
+    id: 'Desert Power',
     aiRevealEvaluation(player, gameState) {
       return (
         0.5 +
@@ -480,7 +434,7 @@ export const imperiumCardsGameAdjustments: ImperiumCardsGameAdjustments[] = [
     },
   },
   {
-    id: 'Trade blockade',
+    id: 'Trade Blockade',
     aiRevealEvaluation(player, gameState) {
       return (
         0.5 +
@@ -491,10 +445,28 @@ export const imperiumCardsGameAdjustments: ImperiumCardsGameAdjustments[] = [
       );
     },
     customRevealFunction: (player, gameState, game, gameElement) => {
-      if (gameState.playerCombatUnits.shipsInGarrison > 0 && gameState.playerScore.guild > 3) {
+      if (gameState.playerCombatUnits.shipsInGarrison > 1 && gameState.playerScore.guild > 3) {
         game.addRewardToPlayer(player.id, { type: 'trash-self' }, { gameElement });
         game.addRewardToPlayer(player.id, { type: 'victory-point' });
       }
     },
   },
 ];
+
+function getEnemyIdsWithAgentsOnBoardSpaceType(gameState: GameState, actionType: ActionType) {
+  const boardSpaceIds = gameState.boardSpaces.filter((x) => x.actionType === actionType).map((x) => x.title.en);
+  const enemyIds = gameState.enemyAgentsOnFields
+    .filter((agent) => boardSpaceIds.includes(agent.fieldId))
+    .map((agent) => agent.playerId);
+  return uniq(enemyIds);
+}
+
+function getGuildBankerSolariAmount(guildInfluence: number) {
+  if (guildInfluence < 2) {
+    return 2;
+  }
+  if (guildInfluence < 4) {
+    return 3;
+  }
+  return 4;
+}

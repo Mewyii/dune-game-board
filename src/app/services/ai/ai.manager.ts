@@ -27,6 +27,7 @@ import { EffectsService } from '../game-effects.service';
 import { GameElement } from '../game-manager.service';
 import { GameModifiersService, TechTileModifier } from '../game-modifier.service';
 import { GameStateService } from '../game-state.service';
+import { ImmediateEffectOptionsService } from '../immediate-effect-options.service';
 import { IntriguesService } from '../intrigues.service';
 import { LeadersService } from '../leaders.service';
 import { LoggingService } from '../log.service';
@@ -73,6 +74,7 @@ export class AIManager {
   private aiPlayersService = inject(AIPlayersService);
   private effectEvaluationService = inject(AIEffectEvaluationService);
   private fieldEvaluationService = inject(AIFieldEvaluationService);
+  private immediateEffectOptionsService = inject(ImmediateEffectOptionsService);
 
   getCardAndFieldToPlay(playerHandCards: ImperiumDeckCard[], player: Player, gameState: GameState) {
     const aiPlayer = this.aiPlayersService.aiPlayers.find((x) => x.playerId === player.id);
@@ -227,12 +229,12 @@ export class AIManager {
 
       this.loggingService.logPlayerBoughtCard(playerId, this.t.translateLS(cardToBuy.name));
 
-      return true;
+      return cardToBuy;
     }
-    return false;
+    return undefined;
   }
 
-  aiTrashCardInPlay(playerId: number) {
+  aiTrashCardFromHandOrDiscardPile(playerId: number) {
     const cards: ImperiumDeckCard[] = [];
     const playerHandCards = this.cardsService.getPlayerHand(playerId)?.cards;
     if (playerHandCards) {
@@ -255,7 +257,8 @@ export class AIManager {
 
     const gameState = this.getGameState(player);
 
-    const cardToTrash = this.aiCardsService.getCardToTrash(cards, player, gameState);
+    const trashableCards = this.immediateEffectOptionsService.filterTrashableCards(playerId, cards);
+    const cardToTrash = this.aiCardsService.getCardToTrash(trashableCards, player, gameState);
     if (cardToTrash) {
       this.audioManager.playSound('trash-card');
       this.cardsService.trashDiscardedPlayerCard(playerId, cardToTrash);
@@ -295,7 +298,8 @@ export class AIManager {
     const playerHandCards = this.cardsService.getPlayerHand(playerId)?.cards;
     if (playerHandCards) {
       const activeCards = this.cardsService.playedPlayerCards;
-      const trashableCards = playerHandCards.filter((x) => !activeCards.some((y) => x.id === y.cardId));
+      const inactiveHandCards = playerHandCards.filter((x) => !activeCards.some((y) => x.id === y.cardId));
+      const trashableCards = this.immediateEffectOptionsService.filterTrashableCards(playerId, inactiveHandCards);
 
       const player = this.playersService.getPlayer(playerId);
       if (!player) {
@@ -321,7 +325,8 @@ export class AIManager {
       }
 
       const gameState = this.getGameState(player);
-      const cardToTrash = this.aiCardsService.getCardToTrash(playerDiscardPileCards, player, gameState);
+      const trashableCards = this.immediateEffectOptionsService.filterTrashableCards(playerId, playerDiscardPileCards);
+      const cardToTrash = this.aiCardsService.getCardToTrash(trashableCards, player, gameState);
       if (cardToTrash) {
         this.cardsService.trashDiscardedPlayerCard(playerId, cardToTrash);
 

@@ -58,6 +58,7 @@ import { delay } from '../helpers/common';
 import {
   getDeployableUnitsOfTypeAmount,
   getRetreatableUnitsOfTypeAmount,
+  isLeaderFunctionUsedThisTurn,
   playerCanEnterCombat,
 } from '../helpers/turn-infos';
 import { AIBoardSpacesService } from './ai/ai-board-spaces.service';
@@ -723,7 +724,7 @@ export class GameManager {
               type: 'helper-trade',
               effectCosts: conversionEffect.effectCosts,
               effectConversionRewards: conversionEffect.effectConversionRewards,
-              exlusiveChoiceOfMultipleEffectsId: exclusiveID,
+              exclusiveChoiceOfMultipleEffectsId: exclusiveID,
             });
           }
         }
@@ -1321,6 +1322,18 @@ export class GameManager {
     this.resolveRewardChoices();
   }
 
+  // Runs for wounded leaders too, because leader ability modifiers are only suppressed while wounded.
+  private resolveLeaderCardAcquiredEffects(playerId: number, acquiredCard: ImperiumDeckCard) {
+    const player = this.playersService.getPlayer(playerId);
+    const playerLeader = this.leadersService.getPlayerLeader(playerId);
+    const customCardAcquiredFunction = playerLeader?.leader.customCardAcquiredFunction;
+    if (!player || !customCardAcquiredFunction) {
+      return;
+    }
+
+    customCardAcquiredFunction(player, this.getGameState(player), this.getUsableGameCommands(), acquiredCard);
+  }
+
   private async resolveTechTileEffects(playerId: number, timing: EffectTimingType) {
     const player = this.playersService.getPlayer(playerId);
     if (!player) {
@@ -1516,7 +1529,7 @@ export class GameManager {
         this.playerRewardChoicesService.removePlayerConversionChoice(
           player.id,
           conversionChoice.id,
-          conversionChoice.choice.exlusiveChoiceOfMultipleEffectsId,
+          conversionChoice.choice.exclusiveChoiceOfMultipleEffectsId,
         );
       }
     }
@@ -1536,7 +1549,7 @@ export class GameManager {
         this.playerRewardChoicesService.removePlayerEitherOrChoice(
           player.id,
           eitherOrChoice.id,
-          eitherOrChoice.choice.exlusiveChoiceOfMultipleEffectsId,
+          eitherOrChoice.choice.exclusiveChoiceOfMultipleEffectsId,
         );
       }
     }
@@ -1627,15 +1640,15 @@ export class GameManager {
         }
       } else if (choiceType === 'card-trash') {
         for (let i = 0; i < choiceAmount; i++) {
-          this.aiManager.aiTrashCardInPlay(player.id);
+          this.aiManager.aiTrashCardFromHandOrDiscardPile(player.id);
         }
       } else if (choiceType === 'card-trash-in-play') {
         for (let i = 0; i < choiceAmount; i++) {
-          this.aiManager.aiTrashCardFromHand(player.id);
+          this.aiManager.aiTrashCardFromDiscardPile(player.id);
         }
       } else if (choiceType === 'card-trash-from-hand') {
         for (let i = 0; i < choiceAmount; i++) {
-          this.aiManager.aiTrashCardFromDiscardPile(player.id);
+          this.aiManager.aiTrashCardFromHand(player.id);
         }
       } else if (choiceType === 'tech-tile-trash') {
         const techTile = this.aiManager.getTechTileToTrash(player.id);
@@ -1926,6 +1939,7 @@ export class GameManager {
       }
 
       this.turnInfoService.updatePlayerTurnInfo(playerId, { cardsBoughtThisTurn: [card] });
+      this.resolveLeaderCardAcquiredEffects(playerId, card);
 
       this.loggingService.logPlayerBoughtCard(playerId, this.t.translateLS(card.name));
 
@@ -1960,6 +1974,10 @@ export class GameManager {
   trashImperiumCard(playerId: number, card: ImperiumDeckCard, source: 'hand' | 'discard-pile') {
     const player = this.playersService.getPlayer(playerId);
     if (!player) {
+      return;
+    }
+    if (this.gameModifiersService.isPlayerCardTrashBlocked(playerId, card.id)) {
+      this.notificationService.showWarning(this.t.translate('playerboardWarningCardCannotBeTrashed'));
       return;
     }
     const hasFocus = this.playersResourcesService.getPlayerResourceAmount(playerId, 'focus') > 0;
@@ -2093,17 +2111,27 @@ export class GameManager {
         (y) => leader.name.en === y.id && y.customTimedActivatedFunctions,
       )?.customTimedActivatedFunctions;
       if (activeFunctions && activeFunctions.length > 0) {
-        for (const activeFunction of activeFunctions) {
-          if (
+        const playerTurnInfos = this.turnInfoService.getPlayerTurnInfos(player.id);
+        const usableFunctions = activeFunctions.filter(
+          (activeFunction) =>
+            !isLeaderFunctionUsedThisTurn(activeFunction, playerTurnInfos) &&
             isEffectTimingFullfilled(activeFunction.timing, player, {
               currentRound: this.roundService.currentRound,
               currentRoundPhase: this.roundService.currentRoundPhase,
               playerAgentsOnFields: this.playerAgentsService.getPlayerAgentsOnFields(player.id),
-              playerTurnInfos: this.turnInfoService.getPlayerTurnInfos(player.id),
-            })
-          ) {
-            activeFunction.function(player, this.getGameState(player), this.getUsableGameCommands());
-          }
+              playerTurnInfos,
+            }),
+        );
+
+        const usedOncePerTurnTimings = usableFunctions.filter((x) => !x.isRepeatable).map((x) => x.timing);
+        if (usedOncePerTurnTimings.length > 0) {
+          this.turnInfoService.updatePlayerTurnInfo(player.id, {
+            leaderFunctionTimingsUsedThisTurn: usedOncePerTurnTimings,
+          });
+        }
+
+        for (const usableFunction of usableFunctions) {
+          usableFunction.function(player, this.getGameState(player), this.getUsableGameCommands());
         }
       }
     }
@@ -2144,7 +2172,15 @@ export class GameManager {
       retreatPlayerTroopsFromCombat: (playerId, amount) =>
         this.combatManager.retreatPlayerTroopsFromCombat(playerId, amount),
       retreatPlayerShipsFromCombat: (playerId, amount) => this.combatManager.retreatPlayerShipsFromCombat(playerId, amount),
-      removePlayerTroopsFromCombat: (playerId, amount) => this.combatManager.retreatPlayerTroopsFromCombat(playerId, amount),
+      removeTroopsOfEachEnemyFromCombat: (playerId, amount) => {
+        for (const enemy of this.combatManager.getEnemyCombatUnits(playerId)) {
+          const isEnemyInCombat = enemy.troopsInCombat > 0;
+          const isEnemyProtected = this.gameModifiersService.isPlayerProtectedFromEnemyTroopTrash(enemy.playerId);
+          if (isEnemyInCombat && !isEnemyProtected) {
+            this.combatManager.removePlayerTroopsFromCombat(enemy.playerId, amount);
+          }
+        }
+      },
       addPlayerIntrigue: (playerId, intrigue) => this.intriguesService.addPlayerIntrigue(playerId, intrigue),
       trashPlayerIntrigue: (playerId, intrigueId, addToDiscardPile?) =>
         this.intriguesService.trashPlayerIntrigue(playerId, intrigueId, addToDiscardPile),
@@ -2167,6 +2203,8 @@ export class GameManager {
             techTiles,
           ),
       },
+      resolveImperiumCardRevealEffects: (player, card) =>
+        this.resolveImperiumCardEffects(card, player, 'timing-reveal-turn'),
       trashImperiumCard: (playerId, card, source) => this.trashImperiumCard(playerId, card, source),
       removeCardFromImperiumRow: (playerId, card) => this.removeCardFromImperiumRow(playerId, card),
       updatePlayerTurnInfo: (playerId, turnInfo) => this.turnInfoService.updatePlayerTurnInfo(playerId, turnInfo),
@@ -2367,8 +2405,9 @@ export class GameManager {
         for (let i = 0; i < maxCardsBoughtPerTurn; i++) {
           const playerPersuasionAvailable = this.playersResourcesService.getPlayerResourceAmount(playerId, 'persuasion');
 
-          const cardBought = this.aiManager.aiBuyImperiumCard(playerId, playerPersuasionAvailable);
-          if (cardBought) {
+          const boughtCard = this.aiManager.aiBuyImperiumCard(playerId, playerPersuasionAvailable);
+          if (boughtCard) {
+            this.resolveLeaderCardAcquiredEffects(playerId, boughtCard);
             this.aiResolveRewardChoices(player);
           } else {
             break;
@@ -2377,7 +2416,7 @@ export class GameManager {
 
         const playerFocusTokens = this.playersResourcesService.getPlayerResourceAmount(playerId, 'focus');
         for (let i = 0; i < playerFocusTokens; i++) {
-          const success = this.aiManager.aiTrashCardInPlay(playerId);
+          const success = this.aiManager.aiTrashCardFromHandOrDiscardPile(playerId);
           if (success) {
             this.playersResourcesService.removeResourceFromPlayer(playerId, 'focus', 1);
           } else {

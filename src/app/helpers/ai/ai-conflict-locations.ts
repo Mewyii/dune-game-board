@@ -58,8 +58,8 @@ export function getConflictLocationPickValue(locationId: string, gameState: Conf
 export function getExpectedImperialFiefBonusVictoryPoints(
   gameState: Pick<GameState, 'isFinale' | 'currentRound' | 'gameSettings'>,
 ) {
-  const startingHoldChance = 0.25;
-  const holdChanceIncreasePerRound = 0.075;
+  const startingHoldChance = 0.35;
+  const holdChanceIncreasePerRound = 0.05;
   const holdChance = gameState.isFinale
     ? 1
     : Math.min(1, startingHoldChance + holdChanceIncreasePerRound * (gameState.currentRound - 1));

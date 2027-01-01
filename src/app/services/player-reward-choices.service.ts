@@ -321,18 +321,18 @@ export class PlayerRewardChoicesService {
   }
 
   /** Removes a structured or custom conversion choice, including all conversion choices sharing its exclusive choice id. */
-  removePlayerConversionChoice(playerId: number, id: string, exlusiveChoiceOfMultipleEffectsId?: string) {
+  removePlayerConversionChoice(playerId: number, id: string, exclusiveChoiceOfMultipleEffectsId?: string) {
     const playerRewardChoices = this.playersRewardChoices;
 
     const index = playerRewardChoices.findIndex((x) => x.playerId === playerId);
 
     if (index > -1) {
       const isConversionChoiceToRemove = (
-        conversionChoice: PlayerRewardChoice<{ exlusiveChoiceOfMultipleEffectsId?: string }>,
+        conversionChoice: PlayerRewardChoice<{ exclusiveChoiceOfMultipleEffectsId?: string }>,
       ) =>
         conversionChoice.id === id ||
-        (!!exlusiveChoiceOfMultipleEffectsId &&
-          conversionChoice.choice.exlusiveChoiceOfMultipleEffectsId === exlusiveChoiceOfMultipleEffectsId);
+        (!!exclusiveChoiceOfMultipleEffectsId &&
+          conversionChoice.choice.exclusiveChoiceOfMultipleEffectsId === exclusiveChoiceOfMultipleEffectsId);
 
       playerRewardChoices[index].conversionEffectChoices = playerRewardChoices[index].conversionEffectChoices.filter(
         (x) => !isConversionChoiceToRemove(x),
@@ -345,7 +345,7 @@ export class PlayerRewardChoicesService {
     }
   }
 
-  removePlayerEitherOrChoice(playerId: number, id: string, exlusiveChoiceOfMultipleEffectsId?: string) {
+  removePlayerEitherOrChoice(playerId: number, id: string, exclusiveChoiceOfMultipleEffectsId?: string) {
     const playerRewardChoices = this.playersRewardChoices;
 
     const index = playerRewardChoices.findIndex((x) => x.playerId === playerId);
@@ -354,8 +354,8 @@ export class PlayerRewardChoicesService {
       playerRewardChoices[index].eitherOrEffectChoices = playerRewardChoices[index].eitherOrEffectChoices.filter(
         (x) =>
           x.id !== id &&
-          (exlusiveChoiceOfMultipleEffectsId
-            ? x.choice.exlusiveChoiceOfMultipleEffectsId !== exlusiveChoiceOfMultipleEffectsId
+          (exclusiveChoiceOfMultipleEffectsId
+            ? x.choice.exclusiveChoiceOfMultipleEffectsId !== exclusiveChoiceOfMultipleEffectsId
             : true),
       );
       this.playersRewardChoicesSubject.next(playerRewardChoices);

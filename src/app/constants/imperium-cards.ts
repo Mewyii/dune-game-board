@@ -120,7 +120,7 @@ export const imperiumCards: ImperiumCard[] = [
   },
   {
     name: {
-      en: 'Landsraad leadership',
+      en: 'Landsraad Leadership',
       de: 'Landsraad-Führerschaft',
     },
     buyEffects: [],
@@ -152,7 +152,7 @@ export const imperiumCards: ImperiumCard[] = [
   },
   {
     name: {
-      en: 'Against the old order',
+      en: 'Against the Old Order',
       de: 'Gegen die alte Ordnung',
     },
     buyEffects: [],
@@ -185,7 +185,7 @@ export const imperiumCards: ImperiumCard[] = [
   {
     name: {
       en: 'Machine Pact with Ix',
-      de: 'Maschinenpakt mit IX',
+      de: 'Maschinenpakt mit Ix',
     },
     buyEffects: [],
     agentEffects: [],
@@ -216,7 +216,7 @@ export const imperiumCards: ImperiumCard[] = [
   },
   {
     name: {
-      en: 'Comprehending the connections',
+      en: 'Understanding the Connections',
       de: 'Verstehen der Zusammenhänge',
     },
     buyEffects: [],
@@ -236,7 +236,7 @@ export const imperiumCards: ImperiumCard[] = [
       fontSize: 'medium',
     },
     customRevealEffect: {
-      en: 'If you have <b>2</b> influence at every influence track: {resource:trash-self} {resource:victory-point}',
+      en: 'If you have <b>2</b> influence on every influence track: {resource:trash-self} {resource:victory-point}',
       de: 'Wenn du <b>2</b> Einfluss bei allen Einflussleisten hast: {resource:trash-self} {resource:victory-point}',
       fontSize: 'small',
     },
@@ -288,7 +288,7 @@ export const imperiumCards: ImperiumCard[] = [
   },
   {
     name: {
-      en: 'Covert Pact with House Wayku',
+      en: 'Secret Alliance with House Wayku',
       de: 'Geheimes Bündnis mit Haus Wayku',
     },
     buyEffects: [],
@@ -406,7 +406,7 @@ export const imperiumCards: ImperiumCard[] = [
   },
   {
     name: {
-      en: 'House Maros Trade Accord',
+      en: 'Trade Accord with House Maros',
       de: 'Handelsvertrag mit Haus Maros',
     },
     buyEffects: [],
@@ -890,7 +890,7 @@ export const imperiumCards: ImperiumCard[] = [
   },
   {
     name: {
-      en: 'House Novebruns Resource Accord',
+      en: 'Resource Accord with House Novebruns',
       de: 'Rohstoffabkommen mit Haus Novebruns',
     },
     buyEffects: [],
@@ -1108,6 +1108,9 @@ export const imperiumCards: ImperiumCard[] = [
       {
         type: 'multiplier-troops-in-conflict',
       },
+      {
+        type: 'sword',
+      },
     ],
     revealEffects: [
       {
@@ -1122,8 +1125,8 @@ export const imperiumCards: ImperiumCard[] = [
   },
   {
     name: {
-      en: 'Piter De Vries, Twisted Mentat',
-      de: 'Piter De Vries, Verderbter Mentat',
+      en: 'Piter de Vries, Twisted Mentat',
+      de: 'Piter de Vries, Verderbter Mentat',
     },
     persuasionCosts: 8,
     fieldAccess: ['bene', 'emperor', 'guild', 'landsraad'],
@@ -1187,7 +1190,7 @@ export const imperiumCards: ImperiumCard[] = [
     agentEffectSize: 'medium',
     rarity: 'rare',
     customAgentEffect: {
-      en: 'Remove enemy agents from this board space. They are no longer available for this round.',
+      en: 'Remove enemy {resource:agent} from this board space. They are no longer available for the rest of this round.',
       de: 'Entferne gegnerische {resource:agent} von diesem Feld. Sie sind für diese Runde nicht mehr verfügbar.',
       fontSize: 'small',
     },
@@ -1272,7 +1275,7 @@ export const imperiumCards: ImperiumCard[] = [
   },
   {
     name: {
-      en: 'Usage of the voice',
+      en: 'Use of the Voice',
       de: 'Einsatz der Stimme',
     },
     faction: 'bene',
@@ -1316,6 +1319,7 @@ export const imperiumCards: ImperiumCard[] = [
     fieldAccess: ['landsraad', 'town'],
     imageUrl: '/assets/images/action-backgrounds/bene_gesserit_19.png',
     cardAmount: 2,
+    rarity: 'normal',
     canInfiltrate: false,
     agentEffectSize: 'medium',
     customAgentEffect: {
@@ -1407,7 +1411,7 @@ export const imperiumCards: ImperiumCard[] = [
   },
   {
     name: {
-      en: 'Adaption',
+      en: 'Adaptation',
       de: 'Adaption',
     },
     faction: 'bene',
@@ -1460,7 +1464,7 @@ export const imperiumCards: ImperiumCard[] = [
   },
   {
     name: {
-      en: 'Control over the religion',
+      en: 'Control over the Religion',
       de: 'Kontrolle über die Religion',
     },
     buyEffects: [],
@@ -1544,7 +1548,7 @@ export const imperiumCards: ImperiumCard[] = [
   },
   {
     name: {
-      en: 'Prana Bindu Training',
+      en: 'Prana Bindu Mind Training',
       de: 'Prana Bindu Geistesausbildung',
     },
     faction: 'bene',
@@ -1552,6 +1556,7 @@ export const imperiumCards: ImperiumCard[] = [
     fieldAccess: ['bene', 'town'],
     imageUrl: '/assets/images/action-backgrounds/bene_gesserit_4.png',
     cardAmount: 2,
+    rarity: 'normal',
     canInfiltrate: false,
     agentEffectSize: 'medium',
     revealEffectSize: 'large',
@@ -1584,7 +1589,7 @@ export const imperiumCards: ImperiumCard[] = [
   },
   {
     name: {
-      en: 'Prana Bindu combat training',
+      en: 'Prana Bindu Combat Training',
       de: 'Prana Bindu Kampfausbildung',
     },
     faction: 'bene',
@@ -1592,6 +1597,7 @@ export const imperiumCards: ImperiumCard[] = [
     fieldAccess: ['bene'],
     imageUrl: '/assets/images/action-backgrounds/combat.png',
     cardAmount: 2,
+    rarity: 'normal',
     canInfiltrate: false,
     agentEffectSize: 'medium',
     customAgentEffect: {
@@ -1638,7 +1644,7 @@ export const imperiumCards: ImperiumCard[] = [
   },
   {
     name: {
-      en: 'Whispers of prophecies',
+      en: 'Whispers of Prophecy',
       de: 'Geflüster von Prophezeiungen',
     },
     faction: 'bene',
@@ -1692,7 +1698,7 @@ export const imperiumCards: ImperiumCard[] = [
   },
   {
     name: {
-      en: 'Plans over generations',
+      en: 'Plans Spanning Generations',
       de: 'Pläne über Generationen',
     },
     faction: 'bene',
@@ -1700,6 +1706,7 @@ export const imperiumCards: ImperiumCard[] = [
     fieldAccess: ['emperor', 'landsraad'],
     imageUrl: '/assets/images/action-backgrounds/bene_gesserit_15.png',
     cardAmount: 1,
+    rarity: 'normal',
     canInfiltrate: false,
     agentEffectSize: 'small',
     customAgentEffect: {
@@ -1730,7 +1737,7 @@ export const imperiumCards: ImperiumCard[] = [
   {
     name: {
       en: 'Spreading the Faith',
-      de: 'Den Glauben Verbreiten',
+      de: 'Den Glauben verbreiten',
     },
     faction: 'bene',
     persuasionCosts: 4,
@@ -1823,7 +1830,7 @@ export const imperiumCards: ImperiumCard[] = [
   },
   {
     name: {
-      en: 'Weaving the threads',
+      en: 'Weaving the Threads',
       de: 'Spinnen der Fäden',
     },
     faction: 'bene',
@@ -1986,7 +1993,7 @@ export const imperiumCards: ImperiumCard[] = [
     agentEffectSize: 'large',
     rarity: 'normal',
     customAgentEffect: {
-      en: 'Each opponent on {faction:landsraad} board spaces trashes one of his cards in his hand.',
+      en: 'Each opponent on {faction:landsraad} board spaces trashes a card from their hand.',
       de: 'Jeder Gegner auf {faction:landsraad}-Feldern entsorgt eine Karte aus seiner Hand.',
       fontSize: 'small',
     },
@@ -2064,7 +2071,7 @@ export const imperiumCards: ImperiumCard[] = [
   },
   {
     name: {
-      en: 'Instrumentalization of faith',
+      en: 'Instrumentalization of Faith',
       de: 'Instrumentalisierung des Glaubens',
     },
     faction: 'bene',
@@ -2072,6 +2079,7 @@ export const imperiumCards: ImperiumCard[] = [
     fieldAccess: ['bene', 'town'],
     imageUrl: '/assets/images/action-backgrounds/speech.png',
     cardAmount: 2,
+    rarity: 'normal',
     canInfiltrate: false,
     agentEffectSize: 'medium',
     revealEffectSize: 'large',
@@ -2120,6 +2128,7 @@ export const imperiumCards: ImperiumCard[] = [
     fieldAccess: ['landsraad'],
     imageUrl: '/assets/images/action-backgrounds/bene_gesserit_11.png',
     cardAmount: 2,
+    rarity: 'normal',
     canInfiltrate: false,
     agentEffectSize: 'large',
     customAgentEffect: {
@@ -2226,6 +2235,7 @@ export const imperiumCards: ImperiumCard[] = [
     fieldAccess: ['bene', 'spice', 'town'],
     imageUrl: '/assets/images/action-backgrounds/bene_gesserit_10.png',
     cardAmount: 1,
+    rarity: 'normal',
     canInfiltrate: false,
     agentEffectSize: 'small',
     customAgentEffect: {
@@ -2276,6 +2286,7 @@ export const imperiumCards: ImperiumCard[] = [
     fieldAccess: ['bene', 'town'],
     imageUrl: '/assets/images/action-backgrounds/bene_gesserit_17.png',
     cardAmount: 1,
+    rarity: 'normal',
     canInfiltrate: false,
     agentEffectSize: 'small',
     customAgentEffect: {
@@ -2540,7 +2551,7 @@ export const imperiumCards: ImperiumCard[] = [
   },
   {
     name: {
-      en: 'Contemplating the moves',
+      en: 'Contemplating the Moves',
       de: 'Abwägen der Schritte',
     },
     faction: 'emperor',
@@ -2548,6 +2559,7 @@ export const imperiumCards: ImperiumCard[] = [
     fieldAccess: ['emperor', 'landsraad'],
     imageUrl: '/assets/images/action-backgrounds/emperor.png',
     cardAmount: 2,
+    rarity: 'normal',
     canInfiltrate: false,
     agentEffectSize: 'small',
     customAgentEffect: {
@@ -2650,6 +2662,7 @@ export const imperiumCards: ImperiumCard[] = [
     fieldAccess: ['spice'],
     imageUrl: '/assets/images/action-backgrounds/assault_trooper_2.png',
     cardAmount: 2,
+    rarity: 'normal',
     canInfiltrate: false,
     agentEffectSize: 'large',
     customAgentEffect: {
@@ -3174,6 +3187,7 @@ export const imperiumCards: ImperiumCard[] = [
     fieldAccess: ['emperor', 'guild'],
     imageUrl: '/assets/images/action-backgrounds/sardaukar_5.png',
     cardAmount: 2,
+    rarity: 'normal',
     canInfiltrate: false,
     agentEffectSize: 'medium',
     customAgentEffect: {
@@ -3270,7 +3284,7 @@ export const imperiumCards: ImperiumCard[] = [
   },
   {
     name: {
-      en: 'Scouring the desert',
+      en: 'Scouring the Desert',
       de: 'Durchkämmen der Wüste',
     },
     faction: 'emperor',
@@ -3340,7 +3354,7 @@ export const imperiumCards: ImperiumCard[] = [
     agentEffectSize: 'medium',
     rarity: 'normal',
     customAgentEffect: {
-      en: 'Receive a random {resource:intrigue} from each opponent on {faction:town} fields.',
+      en: 'Receive a random {resource:intrigue} from each opponent on {faction:town} board spaces.',
       de: 'Erhalte eine zufällige {resource:intrigue} von jedem Gegner auf {faction:town}-Feldern.',
       fontSize: 'small',
     },
@@ -3717,7 +3731,7 @@ export const imperiumCards: ImperiumCard[] = [
   },
   {
     name: {
-      en: 'Sardaukar training',
+      en: 'Sardaukar Training',
       de: 'Sardaukar Ausbildung',
     },
     faction: 'emperor',
@@ -3725,6 +3739,7 @@ export const imperiumCards: ImperiumCard[] = [
     fieldAccess: ['emperor'],
     imageUrl: '/assets/images/action-backgrounds/sardaukar_9.png',
     cardAmount: 1,
+    rarity: 'normal',
     canInfiltrate: false,
     agentEffectSize: 'medium',
     customAgentEffect: {
@@ -3783,7 +3798,7 @@ export const imperiumCards: ImperiumCard[] = [
     agentEffectSize: 'small',
     rarity: 'normal',
     customAgentEffect: {
-      en: 'Each opponent on {faction:town} board spaces trashes one of his cards in play.',
+      en: 'Each opponent on {faction:town} board spaces trashes one of their cards in play.',
       de: 'Jeder Gegner auf {faction:town}-Feldern entsorgt eine seiner Karten im Spiel.',
       fontSize: 'small',
     },
@@ -3907,6 +3922,7 @@ export const imperiumCards: ImperiumCard[] = [
     fieldAccess: ['emperor', 'guild', 'bene', 'landsraad', 'town'],
     imageUrl: '/assets/images/action-backgrounds/sardaukar_3.png',
     cardAmount: 2,
+    rarity: 'normal',
     canInfiltrate: false,
     agentEffectSize: 'large',
     customAgentEffect: {
@@ -3953,6 +3969,7 @@ export const imperiumCards: ImperiumCard[] = [
     fieldAccess: ['bene', 'emperor', 'guild', 'landsraad'],
     imageUrl: '/assets/images/action-backgrounds/imperial_court_member.png',
     cardAmount: 1,
+    rarity: 'normal',
     canInfiltrate: false,
     agentEffectSize: 'large',
     customAgentEffect: {
@@ -4054,6 +4071,7 @@ export const imperiumCards: ImperiumCard[] = [
     fieldAccess: ['bene', 'emperor', 'guild', 'landsraad'],
     imageUrl: '/assets/images/action-backgrounds/imperial_bashar.png',
     cardAmount: 1,
+    rarity: 'normal',
     canInfiltrate: false,
     agentEffectSize: 'large',
     customAgentEffect: {
@@ -4673,7 +4691,7 @@ export const imperiumCards: ImperiumCard[] = [
   },
   {
     name: {
-      en: 'Desert power',
+      en: 'Desert Power',
       de: 'Wüstenmacht',
     },
     buyEffects: [],
@@ -4766,7 +4784,7 @@ export const imperiumCards: ImperiumCard[] = [
   },
   {
     name: {
-      en: 'Jamis, Guide of the way',
+      en: 'Jamis, Guide of the Way',
       de: 'Jamis, Bereiter des Weges',
     },
     faction: 'fremen',
@@ -4829,6 +4847,7 @@ export const imperiumCards: ImperiumCard[] = [
     fieldAccess: ['spice'],
     imageUrl: '/assets/images/action-backgrounds/worm_rider_2.png',
     cardAmount: 2,
+    rarity: 'normal',
     canInfiltrate: false,
     agentEffectSize: 'medium',
     revealEffectSize: 'large',
@@ -4913,7 +4932,7 @@ export const imperiumCards: ImperiumCard[] = [
   },
   {
     name: {
-      en: 'Shishakli, Fedaykin Commando',
+      en: 'Shishakli, Fedaykin',
       de: 'Shishakli, Fedaykin',
     },
     faction: 'fremen',
@@ -4987,6 +5006,7 @@ export const imperiumCards: ImperiumCard[] = [
     fieldAccess: ['spice', 'town'],
     imageUrl: '/assets/images/action-backgrounds/stillsuits_2.png',
     cardAmount: 1,
+    rarity: 'normal',
     canInfiltrate: false,
     agentEffectSize: 'medium',
     customAgentEffect: {
@@ -5086,7 +5106,7 @@ export const imperiumCards: ImperiumCard[] = [
     revealEffectSize: 'medium',
     buyEffects: [],
     customAgentEffect: {
-      en: '{faction:bene} or {faction:fremen} 2 Influence: Get the card "Water of Life" from the imperium deck.',
+      en: '{faction:bene} or {faction:fremen} 2 Influence: Take the card "Water of Life" from the imperium deck.',
       de: '{faction:bene} oder {faction:fremen} 2 Einfluss: Erhalte die Karte "Wasser des Lebens" aus dem Imperium-Stapel.',
       fontSize: 'small',
     },
@@ -5117,7 +5137,7 @@ export const imperiumCards: ImperiumCard[] = [
   },
   {
     name: {
-      en: 'Instilling Fear',
+      en: 'Fear of the Unknown',
       de: 'Furcht vor dem Unbekannten',
     },
     faction: 'fremen',
@@ -5228,7 +5248,7 @@ export const imperiumCards: ImperiumCard[] = [
   },
   {
     name: {
-      en: 'Religious zeal',
+      en: 'Religious Zeal',
       de: 'Religiöser Eifer',
     },
     faction: 'fremen',
@@ -5742,7 +5762,7 @@ export const imperiumCards: ImperiumCard[] = [
   {
     name: {
       en: 'Ramallo, Reverend Mother',
-      de: 'Ramallo, Ehrwürdige Mutter ',
+      de: 'Ramallo, Ehrwürdige Mutter',
     },
     faction: 'fremen',
     persuasionCosts: 6,
@@ -5930,7 +5950,7 @@ export const imperiumCards: ImperiumCard[] = [
   },
   {
     name: {
-      en: 'Destruction of the spice harvest',
+      en: 'Destruction of the Spice Harvest',
       de: 'Vernichtung der Spice-Ernte',
     },
     faction: 'fremen',
@@ -6049,6 +6069,7 @@ export const imperiumCards: ImperiumCard[] = [
     fieldAccess: ['fremen'],
     imageUrl: '/assets/images/action-backgrounds/water_of_life.png',
     cardAmount: 1,
+    rarity: 'normal',
     canInfiltrate: false,
     agentEffectSize: 'large',
     customAgentEffect: {
@@ -6085,7 +6106,7 @@ export const imperiumCards: ImperiumCard[] = [
   {
     name: {
       en: 'The Voice from the Outer World',
-      de: 'Stimme der Aussenwelt',
+      de: 'Stimme der Außenwelt',
     },
     faction: 'fremen',
     persuasionCosts: 9,
@@ -6232,7 +6253,7 @@ export const imperiumCards: ImperiumCard[] = [
   },
   {
     name: {
-      en: 'Smuggler escort',
+      en: 'Smuggler Escort',
       de: 'Schmuggler-Geleitschutz',
     },
     faction: 'guild',
@@ -6477,7 +6498,7 @@ export const imperiumCards: ImperiumCard[] = [
   },
   {
     name: {
-      en: 'Trade blockade',
+      en: 'Trade Blockade',
       de: 'Handelsblockade',
     },
     buyEffects: [],
@@ -6835,7 +6856,7 @@ export const imperiumCards: ImperiumCard[] = [
   },
   {
     name: {
-      en: 'Privilege',
+      en: 'Favoritism',
       de: 'Bevorzugung',
     },
     faction: 'guild',

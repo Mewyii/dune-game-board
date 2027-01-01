@@ -120,6 +120,7 @@ export const deLocale: Locale = {
   playerboardWarningNoAgentsLeft: 'Du hast keine Agenten mehr übrig',
   playerboardWarningFieldIsBlocked: 'Dieses Feld ist blockiert',
   playerboardWarningNotEnoughResources: 'Du hast zu wenig Resourcen ',
+  playerboardWarningCardCannotBeTrashed: 'Du kannst diese Karte nicht entsorgen',
   playerboardWarningCardNeededToPlaceAgent: 'Spiele eine Karte um einen Agenten zu platzieren',
   playerboardWarningCardNeedsToHaveFieldAccess: 'Du kannst mit dieser Karte keinen Agenten auf diesem Feld platzieren',
   playerboardWarningBoardSpaceAlreadyOccupied: 'Dieses Feld ist bereits besetzt',

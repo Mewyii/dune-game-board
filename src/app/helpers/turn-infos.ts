@@ -1,3 +1,4 @@
+import { TimedFunction } from 'src/app/types/ai';
 import { CombatUnitType } from 'src/app/types/combat-unit';
 import { TurnInfo } from 'src/app/types/turn-info';
 
@@ -24,6 +25,13 @@ export function getDeployableUnitsOfTypeAmount(turnInfo: TurnInfo, unitType: Com
     return turnInfo.deployableTroops - turnInfo.deployedTroops + turnInfo.insertableOrRetreatableTroops;
   }
   return turnInfo.deployableDreadnoughts - turnInfo.deployedDreadnoughts + turnInfo.insertableOrRetreatableDreadnoughts;
+}
+
+export function isLeaderFunctionUsedThisTurn(timedFunction: TimedFunction, turnInfo?: TurnInfo) {
+  if (timedFunction.isRepeatable || !turnInfo) {
+    return false;
+  }
+  return turnInfo.leaderFunctionTimingsUsedThisTurn.includes(timedFunction.timing);
 }
 
 export function getRetreatableUnitsOfTypeAmount(turnInfo: TurnInfo, unitType: CombatUnitType) {

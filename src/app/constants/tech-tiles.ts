@@ -107,7 +107,7 @@ export const techTiles: TechTileCard[] = [
   },
   {
     name: {
-      en: 'Spice transport modules',
+      en: 'Spice Transport Modules',
       de: 'Spice-Transportmodule',
     },
     costs: 2,
@@ -140,7 +140,7 @@ export const techTiles: TechTileCard[] = [
   },
   {
     name: {
-      en: 'Spy modules',
+      en: 'Spy Modules',
       de: 'Spionagemodule',
     },
     costs: 2,
@@ -312,8 +312,8 @@ export const techTiles: TechTileCard[] = [
   },
   {
     name: {
-      en: 'Smuggler outposts',
-      de: 'Schmuggler-Aussenposten',
+      en: 'Smuggler Outposts',
+      de: 'Schmuggler-Außenposten',
     },
     faction: 'guild',
     costs: 3,
@@ -434,7 +434,7 @@ export const techTiles: TechTileCard[] = [
   {
     name: {
       en: 'Maula Pistol Works',
-      de: 'Maula-Pistolen Werk',
+      de: 'Maula-Pistolenwerk',
     },
     costs: 3,
     imageUrl: '/assets/images/action-backgrounds/arrakeen_6.png',
@@ -631,14 +631,14 @@ export const techTiles: TechTileCard[] = [
     ],
     effects: [],
     customEffect: {
-      en: '<b>Round start:</b> <br>{resource:tech-tile-flip} {resource:spice}{resource:helper-trade}Remove all units from <br>your garrison for this round. You <br>can use them as if they were in it.',
-      de: '<b>Rundenbeginn:</b> <br>{resource:tech-tile-flip} {resource:spice}{resource:helper-trade}Entferne alle Einheiten<br> für diese Runde aus deiner <br>Garnison. Du kannst sie einsetzen als wären sie darin.',
+      en: '<b>Round start:</b> <br>{resource:tech-tile-flip} {resource:spice}{resource:helper-trade}Your troops are protected from enemy {resource:troop-trash} effects this round.',
+      de: '<b>Rundenbeginn:</b> <br>{resource:tech-tile-flip} {resource:spice}{resource:helper-trade}Deine Truppen sind in dieser Runde vor gegnerischen {resource:troop-trash}-Effekten geschützt.',
       fontSize: 'small',
     },
   },
   {
     name: {
-      en: 'Ornithoper Squadron',
+      en: 'Ornithopter Squadron',
       de: 'Ornithopterstaffel',
     },
     costs: 4,
@@ -705,7 +705,7 @@ export const techTiles: TechTileCard[] = [
   {
     name: {
       en: 'Enhanced Sandcrawler Engines',
-      de: 'Verbesserte Sandcrawler',
+      de: 'Verbesserte Sandcrawler-Triebwerke',
     },
     costs: 4,
     imageUrl: '/assets/images/action-backgrounds/tech.png',
@@ -868,7 +868,7 @@ export const techTiles: TechTileCard[] = [
   {
     name: {
       en: 'Upgraded Carryall Suspensors',
-      de: 'Verbesserte Carryalls',
+      de: 'Verbesserte Carryall-Suspensoren',
     },
     costs: 5,
     imageUrl: '/assets/images/action-backgrounds/carryall.png',
@@ -979,7 +979,7 @@ export const techTiles: TechTileCard[] = [
   {
     name: {
       en: 'Ornithopter Hangar',
-      de: 'Ornithopter Hangar',
+      de: 'Ornithopter-Hangar',
     },
     costs: 6,
     imageUrl: '/assets/images/action-backgrounds/port_2.png',
@@ -1085,7 +1085,7 @@ export const techTiles: TechTileCard[] = [
   },
   {
     name: {
-      en: 'Upgraded Ornithoper Engines',
+      en: 'Upgraded Ornithopter Engines',
       de: 'Verbesserte Ornithopertriebwerke',
     },
     costs: 6,
@@ -1237,7 +1237,7 @@ export const techTiles: TechTileCard[] = [
   {
     name: {
       en: 'Spice Refineries',
-      de: 'Spice Raffinerien',
+      de: 'Spice-Raffinerien',
     },
     costs: 8,
     imageUrl: '/assets/images/action-backgrounds/spice_port.png',
@@ -1368,7 +1368,7 @@ export const techTiles: TechTileCard[] = [
   {
     name: {
       en: 'Deployment Ship',
-      de: 'Einsatzsschiff',
+      de: 'Einsatzschiff',
     },
     costs: 9,
     imageUrl: '/assets/images/action-backgrounds/landing_ship_2.png',
@@ -1497,8 +1497,8 @@ export const techTiles: TechTileCard[] = [
   },
   {
     name: {
-      en: 'Lighter',
-      de: 'Leichter',
+      en: 'Dreadnought',
+      de: 'Schlachtschiff',
     },
     costs: 10,
     imageUrl: '/assets/images/action-backgrounds/spaceship.png',

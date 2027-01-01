@@ -6,6 +6,7 @@ import { House } from 'src/app/constants/minor-houses';
 import { leadersGameAdjustments } from 'src/app/constants/leaders-game-adjustments';
 import { techTilesGameAdjustments } from 'src/app/constants/tech-tiles-game-adjustments';
 import { isEffectTimingFullfilled } from 'src/app/helpers/rewards';
+import { isLeaderFunctionUsedThisTurn } from 'src/app/helpers/turn-infos';
 import { AIManager } from 'src/app/services/ai/ai.manager';
 import { AudioManager } from 'src/app/services/audio-manager.service';
 import { CombatManager, PlayerCombatUnits } from 'src/app/services/combat-manager.service';
@@ -179,7 +180,10 @@ export class LeadersComponent implements OnInit, OnDestroy {
 
     const turnInfosSub = this.turnInfoService.turnInfos$.subscribe(() => {
       const newTurnInfos = this.turnInfoService.getPlayerTurnInfos(this.activePlayerId);
-      if (this.turnInfos?.agentPlacedOnFieldId !== newTurnInfos?.agentPlacedOnFieldId) {
+      const hasAgentPlacementChanged = this.turnInfos?.agentPlacedOnFieldId !== newTurnInfos?.agentPlacedOnFieldId;
+      const haveUsedLeaderFunctionsChanged =
+        this.turnInfos?.leaderFunctionTimingsUsedThisTurn.length !== newTurnInfos?.leaderFunctionTimingsUsedThisTurn.length;
+      if (hasAgentPlacementChanged || haveUsedLeaderFunctionsChanged) {
         this.turnInfos = newTurnInfos;
         this.playerLeader = this.getLeaderWithMetadata(
           this.leadersService.playerLeaders.find((x) => x.playerId === this.activePlayerId),
@@ -561,8 +565,10 @@ export class LeadersComponent implements OnInit, OnDestroy {
     )?.customTimedActivatedFunctions;
 
     if (activeFunctions) {
-      hasActiveFunction = activeFunctions?.some((x) =>
-        isEffectTimingFullfilled(x.timing, this.activePlayer!, this.getPartialGameState()),
+      hasActiveFunction = activeFunctions.some(
+        (x) =>
+          !isLeaderFunctionUsedThisTurn(x, this.turnInfos) &&
+          isEffectTimingFullfilled(x.timing, this.activePlayer!, this.getPartialGameState()),
       );
     }
 

@@ -34,6 +34,7 @@ export interface CustomEffectFunctionWithId {
 export interface TimedFunction {
   timing: EffectTimingType;
   function: CustomEffectFunction;
+  isRepeatable?: boolean;
 }
 
 export interface TimedFunctionWithGameElement {

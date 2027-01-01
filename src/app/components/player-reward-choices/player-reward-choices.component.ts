@@ -139,7 +139,7 @@ export class PlayerRewardChoicesComponent implements OnInit, OnDestroy {
       this.playerRewardChoicesService.removePlayerEitherOrChoice(
         this.activePlayerId,
         effect.id,
-        effect.choice.exlusiveChoiceOfMultipleEffectsId,
+        effect.choice.exclusiveChoiceOfMultipleEffectsId,
       );
     }
   }
@@ -150,7 +150,7 @@ export class PlayerRewardChoicesComponent implements OnInit, OnDestroy {
       this.playerRewardChoicesService.removePlayerEitherOrChoice(
         this.activePlayerId,
         effect.id,
-        effect.choice.exlusiveChoiceOfMultipleEffectsId,
+        effect.choice.exclusiveChoiceOfMultipleEffectsId,
       );
     }
   }
@@ -161,7 +161,7 @@ export class PlayerRewardChoicesComponent implements OnInit, OnDestroy {
       this.playerRewardChoicesService.removePlayerConversionChoice(
         this.activePlayerId,
         effect.id,
-        effect.choice.exlusiveChoiceOfMultipleEffectsId,
+        effect.choice.exclusiveChoiceOfMultipleEffectsId,
       );
     }
   }
@@ -176,7 +176,7 @@ export class PlayerRewardChoicesComponent implements OnInit, OnDestroy {
       this.playerRewardChoicesService.removePlayerConversionChoice(
         this.activePlayerId,
         conversion.id,
-        conversion.choice.exlusiveChoiceOfMultipleEffectsId,
+        conversion.choice.exclusiveChoiceOfMultipleEffectsId,
       );
     }
   }

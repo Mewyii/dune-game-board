@@ -1,3 +1,4 @@
+import { clamp, sum } from 'lodash';
 import { DuneLocation } from 'src/app/types';
 import {
   CardGameAdjustmentsGameInterface,
@@ -16,6 +17,7 @@ import {
 } from '../components/_common/dialogs/imperium-cards-preview-dialog/imperium-cards-preview-dialog.component';
 import { getFlattenedEffectRewardArray } from '../helpers/rewards';
 import { ImperiumDeckCard } from '../services/cards.service';
+import { GameElement } from '../services/game-manager.service';
 import { GameModifiers } from '../services/game-modifier.service';
 
 export interface TechTileGameAdjustments {
@@ -199,151 +201,33 @@ export const techTilesGameAdjustments: TechTileGameAdjustments[] = [
     customTimedActivatedFunction: {
       timing: 'timing-reveal-turn',
       function: (player, gameState, game, gameElement) => {
-        const { allCards, imperiumRowCards, recruitableCards } = game.getAllBuyableCards(
-          gameState.playerTurnInfos?.factionRecruitment,
+        selectDiscountedImperiumCard({ player, gameState, game, persuasionDiscount: 1 }, (card, source) =>
+          acquireCardAndResolveRevealEffects(player, game, gameElement, card, source),
         );
-
-        const reducedCards = allCards.map((x) => {
-          return {
-            ...x,
-            persuasionCosts: x.persuasionCosts ? x.persuasionCosts - 1 : undefined,
-          };
-        });
-
-        const availablePersuasion = gameState.playerResources.persuasion;
-
-        const buyableUniqueCards = reducedCards.filter(
-          (card, index, self) =>
-            (!card.persuasionCosts || card.persuasionCosts <= availablePersuasion) &&
-            index === self.findIndex((c) => c.name.en === card.name.en),
-        );
-
-        if (buyableUniqueCards.length < 1 || !gameState.playerLeader) {
-          return;
-        }
-
-        const dialogRef = game.dialog.open(ImperiumCardsPreviewDialogComponent, {
-          data: {
-            title: `${game.translation.translateLS(gameState.playerLeader.name)}: ${game.translation.translate('commonEffectCardAcquire')}`,
-            playerId: player.id,
-            imperiumCards: buyableUniqueCards,
-            mode: 'select',
-            colorScheme: 'positive',
-          } as ImperiumCardSelectorData,
-          disableClose: true,
-        });
-
-        dialogRef.afterClosed().subscribe((pickedCard: ImperiumDeckCard) => {
-          let source: 'always-buyable' | 'deck' | 'row' = 'always-buyable';
-          if (imperiumRowCards.some((x) => x.id === pickedCard.id)) {
-            source = 'row';
-          } else if (recruitableCards.some((x) => x.id === pickedCard.id)) {
-            source = 'deck';
-          }
-
-          game.acquireImperiumCard(player.id, pickedCard, source);
-          if (pickedCard.structuredRevealEffects) {
-            game.resolveStructuredEffects(pickedCard.structuredRevealEffects, player, gameState);
-          } else if (pickedCard.customRevealEffect) {
-            // TODO
-          }
-
-          game.payCostForPlayer(player.id, { type: 'tech-tile-flip' }, { gameElement });
-        });
       },
     },
     customTimedAIFunction: {
       timing: 'timing-reveal-turn',
       function: (player, gameState, game, gameElement) => {
-        const { allCards, imperiumRowCards, recruitableCards } = game.getAllBuyableCards(
-          gameState.playerTurnInfos?.factionRecruitment,
+        selectDiscountedImperiumCardForAI({ player, gameState, game, persuasionDiscount: 1 }, (card, source) =>
+          acquireCardAndResolveRevealEffects(player, game, gameElement, card, source),
         );
-
-        const reducedCards = allCards.map((x) => {
-          return {
-            ...x,
-            persuasionCosts: x.persuasionCosts ? x.persuasionCosts - 1 : undefined,
-          };
-        });
-
-        const availablePersuasion = gameState.playerResources.persuasion;
-        const cardToBuy = game.ai.getImperiumCardToBuy(availablePersuasion, reducedCards, player, gameState, []);
-        if (cardToBuy) {
-          let source: 'always-buyable' | 'deck' | 'row' = 'always-buyable';
-          if (imperiumRowCards.some((x) => x.id === cardToBuy.id)) {
-            source = 'row';
-          } else if (recruitableCards.some((x) => x.id === cardToBuy.id)) {
-            source = 'deck';
-          }
-
-          game.acquireImperiumCard(player.id, cardToBuy, source);
-          if (cardToBuy.structuredRevealEffects) {
-            game.resolveStructuredEffects(cardToBuy.structuredRevealEffects, player, gameState);
-          } else if (cardToBuy.customRevealEffect) {
-            // TODO
-          }
-
-          game.payCostForPlayer(player.id, { type: 'tech-tile-flip' }, { gameElement });
-        }
       },
     },
   },
   {
     id: 'Recruitment Hub',
     aiEvaluation: (player, gameState) =>
-      18 - 1.33 * (gameState.currentRound - 1) + 0.5 * gameState.playerHandCardsRewards.solari,
+      clampAIEvaluation(18 - 1.33 * (gameState.currentRound - 1) + 0.5 * gameState.playerHandCardsRewards.solari),
     customTimedActivatedFunction: {
       timing: 'timing-reveal-turn',
       function: (player, gameState, game, gameElement) => {
         if (gameState.playerResources.solari < 1) {
           return;
         }
-        const availablePersuasion = gameState.playerResources.persuasion;
-        const { allCards, imperiumRowCards, recruitableCards } = game.getAllBuyableCards(
-          gameState.playerTurnInfos?.factionRecruitment,
+        selectDiscountedImperiumCard({ player, gameState, game, persuasionDiscount: 2 }, (card, source) =>
+          acquireCardOnTopOfDeck(player, game, gameElement, card, source),
         );
-
-        const reducedCards = allCards.map((x) => {
-          return {
-            ...x,
-            persuasionCosts: x.persuasionCosts ? (x.persuasionCosts > 2 ? x.persuasionCosts - 2 : 0) : undefined,
-          };
-        });
-
-        const buyableUniqueCards = reducedCards.filter(
-          (card, index, self) =>
-            (!card.persuasionCosts || card.persuasionCosts <= availablePersuasion) &&
-            index === self.findIndex((c) => c.name.en === card.name.en),
-        );
-
-        if (buyableUniqueCards.length < 1 || !gameState.playerLeader) {
-          return;
-        }
-
-        const dialogRef = game.dialog.open(ImperiumCardsPreviewDialogComponent, {
-          data: {
-            title: `${game.translation.translateLS(gameState.playerLeader.name)}: ${game.translation.translate('commonEffectCardAcquire')}`,
-            playerId: player.id,
-            imperiumCards: buyableUniqueCards,
-            mode: 'select',
-            colorScheme: 'positive',
-          } as ImperiumCardSelectorData,
-          disableClose: true,
-        });
-
-        dialogRef.afterClosed().subscribe((pickedCard: ImperiumDeckCard) => {
-          let source: 'always-buyable' | 'deck' | 'row' = 'always-buyable';
-          if (imperiumRowCards.some((x) => x.id === pickedCard.id)) {
-            source = 'row';
-          } else if (recruitableCards.some((x) => x.id === pickedCard.id)) {
-            source = 'deck';
-          }
-
-          game.acquireImperiumCard(player.id, pickedCard, source, { acquireLocation: 'above-deck' });
-
-          game.payCostForPlayer(player.id, { type: 'tech-tile-flip' }, { gameElement });
-          game.payCostForPlayer(player.id, { type: 'solari' }, { gameElement });
-        });
       },
     },
     customTimedAIFunction: {
@@ -352,38 +236,15 @@ export const techTilesGameAdjustments: TechTileGameAdjustments[] = [
         if (gameState.playerResources.solari < 1) {
           return;
         }
-        const availablePersuasion = gameState.playerResources.persuasion;
-        const { allCards, imperiumRowCards, recruitableCards } = game.getAllBuyableCards(
-          gameState.playerTurnInfos?.factionRecruitment,
+        selectDiscountedImperiumCardForAI({ player, gameState, game, persuasionDiscount: 2 }, (card, source) =>
+          acquireCardOnTopOfDeck(player, game, gameElement, card, source),
         );
-
-        const reducedCards = allCards.map((x) => {
-          return {
-            ...x,
-            persuasionCosts: x.persuasionCosts ? (x.persuasionCosts > 2 ? x.persuasionCosts - 2 : 0) : undefined,
-          };
-        });
-
-        const cardToBuy = game.ai.getImperiumCardToBuy(availablePersuasion, reducedCards, player, gameState, []);
-        if (cardToBuy) {
-          let source: 'always-buyable' | 'deck' | 'row' = 'always-buyable';
-          if (imperiumRowCards.some((x) => x.id === cardToBuy.id)) {
-            source = 'row';
-          } else if (recruitableCards.some((x) => x.id === cardToBuy.id)) {
-            source = 'deck';
-          }
-
-          game.acquireImperiumCard(player.id, cardToBuy, source, { acquireLocation: 'above-deck' });
-
-          game.payCostForPlayer(player.id, { type: 'tech-tile-flip' }, { gameElement });
-          game.payCostForPlayer(player.id, { type: 'solari' }, { gameElement });
-        }
       },
     },
   },
   {
     id: 'Controlled Spice Explosions',
-    aiEvaluation: (player, gameState) => 6 - 1 * gameState.playerHandCardsRewards.spice,
+    aiEvaluation: (player, gameState) => clampAIEvaluation(6 - 1 * gameState.playerHandCardsRewards.spice),
     customTimedActivatedFunction: {
       timing: 'timing-reveal-turn',
       function: (player, gameState, game, gameElement) => {
@@ -447,13 +308,13 @@ export const techTilesGameAdjustments: TechTileGameAdjustments[] = [
     customTimedActivatedFunction: {
       timing: 'timing-turn-start',
       function: (player, gameState, game, gameElement) => {
-        if (!gameState.playerLeader) {
-          return;
-        }
-
         const boardSpaces = gameState.boardSpaces.filter((boardSpace) =>
           gameState.enemyAgentsOnFields.some((agent) => boardSpace.title.en === agent.fieldId),
         );
+
+        if (boardSpaces.length < 1 || !gameState.playerLeader) {
+          return;
+        }
 
         const dialogRef = game.dialog.open(BoardSpaceSelectorDialogComponent, {
           data: {
@@ -511,8 +372,15 @@ export const techTilesGameAdjustments: TechTileGameAdjustments[] = [
           gameState.agentsOnFields.some((agent) => boardSpace.title.en === agent.fieldId),
         );
         if (hasSpiceSpacesWithPlayerAgents) {
-          game.addRewardToPlayer(player.id, { type: 'persuasion', amount: 1 }, { gameElement });
-          game.addRewardToPlayer(player.id, { type: 'focus' }, { gameElement });
+          game.resolveStructuredEffect(
+            {
+              type: 'helper-or',
+              effectLeft: { type: 'reward', effectRewards: [{ type: 'persuasion', amount: 1 }] },
+              effectRight: { type: 'reward', effectRewards: [{ type: 'focus' }] },
+            },
+            player,
+            gameState,
+          );
         }
       },
     },
@@ -532,7 +400,7 @@ export const techTilesGameAdjustments: TechTileGameAdjustments[] = [
           type: 'helper-trade',
           effectCosts: { type: 'reward', effectRewards: [{ type: 'tech-tile-flip' }] },
           effectConversionRewards: { type: 'reward', effectRewards: [{ type: 'water' }] },
-          exlusiveChoiceOfMultipleEffectsId: exclusiveID,
+          exclusiveChoiceOfMultipleEffectsId: exclusiveID,
           element: gameElement,
         });
         game.addPlayerCustomConversionChoice(player.id, {
@@ -541,7 +409,7 @@ export const techTilesGameAdjustments: TechTileGameAdjustments[] = [
             en: 'Each opponent loses one troop in the conflict.',
             de: 'Jeder Gegner verliert einen Trupp im Konflikt.',
           },
-          exlusiveChoiceOfMultipleEffectsId: exclusiveID,
+          exclusiveChoiceOfMultipleEffectsId: exclusiveID,
           element: gameElement,
           customEffectFunctionId: 'stone-burner-troop-loss',
         });
@@ -551,7 +419,7 @@ export const techTilesGameAdjustments: TechTileGameAdjustments[] = [
       {
         id: 'stone-burner-troop-loss',
         function: (player, gameState, game) => {
-          removeOneTroopOfEachOpponentFromCombat(gameState, game);
+          game.removeTroopsOfEachEnemyFromCombat(player.id, 1);
         },
       },
     ],
@@ -567,7 +435,7 @@ export const techTilesGameAdjustments: TechTileGameAdjustments[] = [
         const isTroopLossMoreUseful = enemiesWithTroopsInCombat > 1 || (enemiesWithTroopsInCombat > 0 && isPlayerInCombat);
 
         if (isTroopLossMoreUseful) {
-          removeOneTroopOfEachOpponentFromCombat(gameState, game);
+          game.removeTroopsOfEachEnemyFromCombat(player.id, 1);
         } else {
           game.addRewardToPlayer(player.id, { type: 'water' }, { gameElement });
         }
@@ -575,12 +443,170 @@ export const techTilesGameAdjustments: TechTileGameAdjustments[] = [
       },
     },
   },
+  {
+    id: 'Satellite Control',
+    aiEvaluation: (player, gameState) => 4,
+    customTimedActivatedFunction: {
+      timing: 'timing-round-start',
+      function: (player, gameState, game, gameElement) => {
+        if (gameState.playerResources.spice < 1) {
+          return;
+        }
+
+        activateSatelliteControlProtection(player, game, gameElement);
+      },
+    },
+    customTimedAIFunction: {
+      timing: 'timing-round-start',
+      function: (player, gameState, game, gameElement) => {
+        const troopAmount = gameState.playerCombatUnits.troopsInGarrison;
+        const spiceAmount = gameState.playerResources.spice;
+        if (spiceAmount < 1 || troopAmount < 1) {
+          return;
+        }
+
+        const troopWeight = 0.04;
+        const spiceWeight = 0.03;
+        const enemyIntrigueWeight = 0.03;
+        const roundWeight = 0.04;
+        const enemyIntrigueAmount = sum(gameState.enemyIntrigueCounts.map((x) => x.intrigueCount));
+        const usageProbability =
+          troopWeight * troopAmount +
+          spiceWeight * spiceAmount +
+          enemyIntrigueWeight * enemyIntrigueAmount +
+          roundWeight * (gameState.currentRound - 1);
+
+        if (Math.random() >= usageProbability) {
+          return;
+        }
+
+        activateSatelliteControlProtection(player, game, gameElement);
+      },
+    },
+  },
 ];
 
-function removeOneTroopOfEachOpponentFromCombat(gameState: GameState, game: CardGameAdjustmentsGameInterface) {
-  for (const enemy of gameState.enemyCombatUnits) {
-    if (enemy.troopsInCombat > 0) {
-      game.removePlayerTroopsFromCombat(enemy.playerId, 1);
-    }
+type ImperiumCardSource = 'always-buyable' | 'deck' | 'row';
+
+interface DiscountedCardSelection {
+  player: Player;
+  gameState: GameState;
+  game: CardGameAdjustmentsGameInterface;
+  persuasionDiscount: number;
+}
+
+type CardSelectedCallback = (card: ImperiumDeckCard, source: ImperiumCardSource) => void;
+
+function clampAIEvaluation(evaluation: number) {
+  const minEvaluation = 0;
+  const maxEvaluation = 20;
+  return clamp(evaluation, minEvaluation, maxEvaluation);
+}
+
+function activateSatelliteControlProtection(
+  player: Player,
+  game: CardGameAdjustmentsGameInterface,
+  gameElement: GameElement,
+) {
+  game.payCostForPlayer(player.id, { type: 'tech-tile-flip' }, { gameElement });
+  game.payCostForPlayer(player.id, { type: 'spice' }, { gameElement });
+  game.addPlayerGameModifiers(player.id, {
+    enemyTroopTrashProtection: [{ id: 'satellite-control-protection', currentRoundOnly: true }],
+  });
+}
+
+function selectDiscountedImperiumCard(selection: DiscountedCardSelection, onCardSelected: CardSelectedCallback) {
+  const { player, gameState, game } = selection;
+  if (!gameState.playerLeader) {
+    return;
   }
+
+  const { discountedCards, imperiumRowCards, recruitableCards } = getDiscountedBuyableCards(selection);
+  const availablePersuasion = gameState.playerResources.persuasion;
+  const affordableUniqueCards = discountedCards.filter(
+    (card, index, self) =>
+      (!card.persuasionCosts || card.persuasionCosts <= availablePersuasion) &&
+      index === self.findIndex((otherCard) => otherCard.name.en === card.name.en),
+  );
+
+  if (affordableUniqueCards.length < 1) {
+    return;
+  }
+
+  const dialogRef = game.dialog.open(ImperiumCardsPreviewDialogComponent, {
+    data: {
+      title: `${game.translation.translateLS(gameState.playerLeader.name)}: ${game.translation.translate('commonEffectCardAcquire')}`,
+      playerId: player.id,
+      imperiumCards: affordableUniqueCards,
+      mode: 'select',
+      colorScheme: 'positive',
+    } as ImperiumCardSelectorData,
+    disableClose: true,
+  });
+
+  dialogRef.afterClosed().subscribe((pickedCard: ImperiumDeckCard) => {
+    onCardSelected(pickedCard, getImperiumCardSource(pickedCard, imperiumRowCards, recruitableCards));
+  });
+}
+
+function selectDiscountedImperiumCardForAI(selection: DiscountedCardSelection, onCardSelected: CardSelectedCallback) {
+  const { player, gameState, game } = selection;
+  const { discountedCards, imperiumRowCards, recruitableCards } = getDiscountedBuyableCards(selection);
+  const availablePersuasion = gameState.playerResources.persuasion;
+
+  const cardToBuy = game.ai.getImperiumCardToBuy(availablePersuasion, discountedCards, player, gameState, []);
+  if (cardToBuy) {
+    onCardSelected(cardToBuy, getImperiumCardSource(cardToBuy, imperiumRowCards, recruitableCards));
+  }
+}
+
+function getDiscountedBuyableCards({ gameState, game, persuasionDiscount }: DiscountedCardSelection) {
+  const { allCards, imperiumRowCards, recruitableCards } = game.getAllBuyableCards(
+    gameState.playerTurnInfos?.factionRecruitment,
+  );
+
+  const discountedCards = allCards.map((card) => ({
+    ...card,
+    persuasionCosts: card.persuasionCosts ? Math.max(0, card.persuasionCosts - persuasionDiscount) : undefined,
+  }));
+
+  return { discountedCards, imperiumRowCards, recruitableCards };
+}
+
+function getImperiumCardSource(
+  card: ImperiumDeckCard,
+  imperiumRowCards: ImperiumDeckCard[],
+  recruitableCards: ImperiumDeckCard[],
+): ImperiumCardSource {
+  if (imperiumRowCards.some((x) => x.id === card.id)) {
+    return 'row';
+  }
+  if (recruitableCards.some((x) => x.id === card.id)) {
+    return 'deck';
+  }
+  return 'always-buyable';
+}
+
+function acquireCardAndResolveRevealEffects(
+  player: Player,
+  game: CardGameAdjustmentsGameInterface,
+  gameElement: GameElement,
+  card: ImperiumDeckCard,
+  source: ImperiumCardSource,
+) {
+  game.acquireImperiumCard(player.id, card, source);
+  game.resolveImperiumCardRevealEffects(player, card);
+  game.payCostForPlayer(player.id, { type: 'tech-tile-flip' }, { gameElement });
+}
+
+function acquireCardOnTopOfDeck(
+  player: Player,
+  game: CardGameAdjustmentsGameInterface,
+  gameElement: GameElement,
+  card: ImperiumDeckCard,
+  source: ImperiumCardSource,
+) {
+  game.acquireImperiumCard(player.id, card, source, { acquireLocation: 'above-deck' });
+  game.payCostForPlayer(player.id, { type: 'tech-tile-flip' }, { gameElement });
+  game.payCostForPlayer(player.id, { type: 'solari' }, { gameElement });
 }

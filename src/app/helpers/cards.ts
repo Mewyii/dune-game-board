@@ -24,6 +24,10 @@ export function isImperiumDeckCard(card: ImperiumCard | ImperiumDeckCard): card 
   return 'id' in card;
 }
 
+export function isSignetRingCard(card: ImperiumDeckCard) {
+  return card.agentEffects?.some((effect) => effect.type === 'signet-ring') ?? false;
+}
+
 export function hasCustomAgentEffect<T extends ImperiumCard | ImperiumDeckCard>(
   card: T,
 ): card is T & HasCustomAgentEffect<T> {

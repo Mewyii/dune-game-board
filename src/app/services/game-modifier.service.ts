@@ -94,6 +94,10 @@ export interface FieldBlockModifier extends GameModifier {
   actionType?: ActionType;
 }
 
+export interface CardTrashBlockModifier extends GameModifier {
+  cardId: string;
+}
+
 export interface CombatModifier extends GameModifier {
   combatMaxDeployableUnits?: number;
 }
@@ -111,6 +115,8 @@ export interface GameModifiers {
   fieldBlock?: FieldBlockModifier[];
   combat?: CombatModifier;
   locationTakeoverTroopCosts?: LocationTakeoverTroopCostsModifier[];
+  enemyTroopTrashProtection?: GameModifier[];
+  cardTrashBlock?: CardTrashBlockModifier[];
 }
 
 export interface PlayerGameModifiers extends GameModifiers {
@@ -330,6 +336,16 @@ export class GameModifiersService {
     return !!this.playerGameModifiers
       .find((x) => x.playerId === playerId)
       ?.customActions?.some((x) => x.action === actionType);
+  }
+
+  isPlayerProtectedFromEnemyTroopTrash(playerId: number) {
+    const protectionModifiers = this.getPlayerGameModifier(playerId, 'enemyTroopTrashProtection');
+    return !!protectionModifiers && protectionModifiers.length > 0;
+  }
+
+  isPlayerCardTrashBlocked(playerId: number, cardId: string) {
+    const cardTrashBlockModifiers = this.getPlayerGameModifier(playerId, 'cardTrashBlock');
+    return !!cardTrashBlockModifiers?.some((modifier) => modifier.cardId === cardId);
   }
 
   // Leader abilities stay stored while the leader is wounded, so healing restores them automatically.

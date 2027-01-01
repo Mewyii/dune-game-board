@@ -118,6 +118,7 @@ export const enLocale = {
   playerboardWarningNoAgentsLeft: 'You have no agents left to place',
   playerboardWarningFieldIsBlocked: 'This field is blocked',
   playerboardWarningNotEnoughResources: "You don't have enough resources",
+  playerboardWarningCardCannotBeTrashed: 'You cannot trash this card',
   playerboardWarningCardNeededToPlaceAgent: 'Play a card to place an agent',
   playerboardWarningCardNeedsToHaveFieldAccess: 'You cannot place an agent on this board space with this card',
   playerboardWarningBoardSpaceAlreadyOccupied: 'This board space is already occupied',

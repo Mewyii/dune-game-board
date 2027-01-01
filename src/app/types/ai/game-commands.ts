@@ -28,6 +28,7 @@ export interface CardGameAdjustmentsGameInterface {
     alwaysBuyableCards: ImperiumDeckCard[];
     allCards: ImperiumDeckCard[];
   };
+  resolveImperiumCardRevealEffects: (player: Player, card: ImperiumDeckCard) => void;
   trashImperiumCard: (playerId: number, card: ImperiumDeckCard, source: 'hand' | 'discard-pile') => void;
   discardPlayerHandCard: (playerId: number, card: ImperiumDeckCard) => void;
   returnDiscardedPlayerCardToHand: (playerId: number, card: ImperiumDeckCard) => void;
@@ -92,7 +93,7 @@ export interface CardGameAdjustmentsGameInterface {
   removePlayerShipsFromCombat: (playerId: number, amount: number) => void;
   retreatPlayerTroopsFromCombat: (playerId: number, troopAmount: number) => void;
   retreatPlayerShipsFromCombat: (playerId: number, troopAmount: number) => void;
-  removePlayerTroopsFromCombat: (playerId: number, troopAmount: number) => void;
+  removeTroopsOfEachEnemyFromCombat: (playerId: number, troopAmount: number) => void;
   getPlayableCombatIntrigues: (
     player: Player,
     gameState: GameState,

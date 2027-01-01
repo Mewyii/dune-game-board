@@ -1,5 +1,5 @@
 import { TurnInfo } from 'src/app/types/turn-info';
-import { getDeployableUnitsOfTypeAmount, getRetreatableUnitsOfTypeAmount } from './turn-infos';
+import { getDeployableUnitsOfTypeAmount, getRetreatableUnitsOfTypeAmount, isLeaderFunctionUsedThisTurn } from './turn-infos';
 
 describe('insert-or-retreat turn infos', () => {
   it('counts insert-or-retreat rewards as deployable and retreatable', () => {
@@ -22,6 +22,24 @@ describe('insert-or-retreat turn infos', () => {
     });
 
     expect(getDeployableUnitsOfTypeAmount(turnInfo, 'dreadnought')).toBe(0);
+  });
+});
+
+describe('leader function usage per turn', () => {
+  const doNothing = () => undefined;
+
+  it('blocks a leader function whose timing was already used this turn', () => {
+    const turnInfo = createTurnInfo({ leaderFunctionTimingsUsedThisTurn: ['timing-round-start'] });
+
+    expect(isLeaderFunctionUsedThisTurn({ timing: 'timing-round-start', function: doNothing }, turnInfo)).toBe(true);
+  });
+
+  it('keeps repeatable leader functions usable', () => {
+    const turnInfo = createTurnInfo({ leaderFunctionTimingsUsedThisTurn: ['timing-combat'] });
+
+    expect(
+      isLeaderFunctionUsedThisTurn({ timing: 'timing-combat', function: doNothing, isRepeatable: true }, turnInfo),
+    ).toBe(false);
   });
 });
 
@@ -54,6 +72,8 @@ function createTurnInfo(overrides: Partial<TurnInfo>): TurnInfo {
     techTilesBoughtThisTurn: [],
     fieldsVisitedThisTurn: [],
     boardSpaceMarkersPlacedThisTurn: [],
+    hasCopiedSignetRingEffectThisTurn: false,
+    leaderFunctionTimingsUsedThisTurn: [],
     aiStatus: 'ready',
     needsToPassTurn: false,
     canRetreatUnits: false,

@@ -102,15 +102,21 @@ export class AIBoardSpacesService {
   }
 
   getLocationToShield(player: Player, gameState: GameState) {
-    const playerLocations = gameState.playerLocations;
-    if (playerLocations.length < 1 || playerLocations.every((x) => x.isShielded)) {
+    const unshieldedLocations = gameState.playerLocations.filter((x) => !x.isShielded);
+    if (unshieldedLocations.length < 1) {
       return undefined;
     }
 
+    // The imperial fief grants additional victory points, so it is the most valuable location to protect.
+    const isImperialFiefUnshielded = unshieldedLocations.some((x) => x.locationId === gameState.imperialFiefLocationId);
+    if (isImperialFiefUnshielded) {
+      return gameState.imperialFiefLocationId;
+    }
+
     let bestLocationId: string | undefined;
-    // Always protect locations with lowest cost because they are most vulnerable
+    // Otherwise protect locations with lowest cost because they are most vulnerable
     let lowestLocationCosts = 0;
-    for (const location of playerLocations) {
+    for (const location of unshieldedLocations) {
       const boardSpace = this.boardSpacesService.getBoardSpace(location.locationId);
       if (boardSpace) {
         if (bestLocationId) {

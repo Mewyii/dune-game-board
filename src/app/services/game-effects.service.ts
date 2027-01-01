@@ -290,7 +290,10 @@ export class EffectsService {
       this.combatManager.addPlayerTroopsToGarrison(playerId, rewardAmount);
       this.turnInfoService.updatePlayerTurnInfo(playerId, { troopsGained: rewardAmount });
     } else if (rewardType === 'troop-trash') {
-      this.combatManager.removePlayerTroopsFromGarrison(playerId, rewardAmount);
+      // Troop-trash only ends up as a reward through enemy effects, own troop losses are always paid as costs.
+      if (!this.gameModifiersService.isPlayerProtectedFromEnemyTroopTrash(playerId)) {
+        this.combatManager.removePlayerTroopsFromGarrison(playerId, rewardAmount);
+      }
     } else if (rewardType === 'dreadnought') {
       this.audioManager.playSound('dreadnought');
       this.combatManager.addPlayerShipsToGarrison(playerId, 1);

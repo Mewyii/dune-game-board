@@ -18,6 +18,7 @@ import {
   playerHasUncontestedAlliance,
 } from 'src/app/helpers/ai';
 import { getPlayerCombatStrength, getPlayerdreadnoughtCount } from 'src/app/helpers/combat';
+import { sum } from 'src/app/helpers/common';
 import { getModifiedLocationTakeoverTroopCosts, getTechTileCostModifier } from 'src/app/helpers/game-modifiers';
 import { getRewardArrayAIInfos } from 'src/app/helpers/rewards';
 import { TechTileDeckCard } from 'src/app/services/tech-tiles.service';
@@ -36,8 +37,9 @@ export function getRewardEffectEvaluation(
     case 'water':
       return (
         3.2 +
-        0.02 * gameState.playerTechTilesConversionCosts.water +
-        0.01 * gameState.playerIntriguesConversionCosts.water -
+        0.025 * sum(gameState.accumulatedSpiceOnBoardSpaces.map((x) => x.amount)) +
+        0.025 * gameState.playerTechTilesConversionCosts.water +
+        0.015 * gameState.playerIntriguesConversionCosts.water -
         (player.hasMentat ? 0.05 : 0) -
         (player.hasCouncilSeat ? 0.05 : 0) -
         0.025 * getPlayerdreadnoughtCount(gameState.playerCombatUnits) -
@@ -48,8 +50,8 @@ export function getRewardEffectEvaluation(
     case 'spice':
       return (
         2.4 +
-        0.015 * gameState.playerTechTilesConversionCosts.spice +
-        0.0075 * gameState.playerIntriguesConversionCosts.spice -
+        0.02 * gameState.playerTechTilesConversionCosts.spice +
+        0.01 * gameState.playerIntriguesConversionCosts.spice -
         (player.hasMentat ? 0.1 : 0) -
         (player.hasCouncilSeat ? 0.1 : 0) -
         0.05 * getPlayerdreadnoughtCount(gameState.playerCombatUnits) -
@@ -86,7 +88,7 @@ export function getRewardEffectEvaluation(
     case 'dreadnought':
       const maxDreadnoughts = game.settings.maxPlayerDreadnoughtCount;
       return getPlayerdreadnoughtCount(gameState.playerCombatUnits) < maxDreadnoughts
-        ? 14 + 0.2 * (gameState.currentRound - 1)
+        ? 10 + 0.25 * (gameState.currentRound - 1)
         : 0;
     case 'card-draw':
       return (
@@ -422,9 +424,9 @@ export function getRewardEffectEvaluationForTurnState(
       const playerDreadnoughtCount = getPlayerdreadnoughtCount(gameState.playerCombatUnits);
 
       return playerDreadnoughtCount < maxDreadnoughts
-        ? (combatField ? 1.25 : 1.0) * value +
-            0.1 * gameState.playerCombatUnits.troopsInGarrison -
-            1 * playerDreadnoughtCount
+        ? (combatField ? 1.5 : 1.0) * value +
+            0.15 * gameState.playerCombatUnits.troopsInGarrison -
+            0.5 * playerDreadnoughtCount
         : 0;
     case 'card-draw':
       if (player.turnState === 'reveal') {

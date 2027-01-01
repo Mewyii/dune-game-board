@@ -1,7 +1,7 @@
 import { ImperiumDeckCard } from '../services/cards.service';
 import { GameElement } from '../services/game-manager.service';
 import { CombatUnitType } from './combat-unit';
-import { EffectReward, StructuredChoiceEffect, StructuredConversionEffect } from './effect';
+import { EffectReward, EffectTimingType, StructuredChoiceEffect, StructuredConversionEffect } from './effect';
 import { ActiveFactionType } from './faction';
 import { IntrigueDeckCard } from './intrigue';
 import { LanguageString } from './language';
@@ -9,12 +9,12 @@ import { ActionField } from './location';
 import { TechTileCard } from './tech-tile';
 
 export interface StructuredChoiceEffectWithGameElement extends StructuredChoiceEffect {
-  exlusiveChoiceOfMultipleEffectsId?: string;
+  exclusiveChoiceOfMultipleEffectsId?: string;
   element?: GameElement;
 }
 
 export interface StructuredConversionEffectWithGameElement extends StructuredConversionEffect {
-  exlusiveChoiceOfMultipleEffectsId?: string;
+  exclusiveChoiceOfMultipleEffectsId?: string;
   element?: GameElement;
 }
 
@@ -22,7 +22,7 @@ export interface CustomConversionChoice {
   effectCosts: EffectReward[];
   rewardDescription: LanguageString;
   customEffectFunctionId: string;
-  exlusiveChoiceOfMultipleEffectsId?: string;
+  exclusiveChoiceOfMultipleEffectsId?: string;
   element?: GameElement;
 }
 
@@ -55,6 +55,8 @@ export interface TurnInfo {
   techTilesBoughtThisTurn: TechTileCard[];
   fieldsVisitedThisTurn: ActionField[];
   boardSpaceMarkersPlacedThisTurn: string[];
+  hasCopiedSignetRingEffectThisTurn: boolean;
+  leaderFunctionTimingsUsedThisTurn: EffectTimingType[];
   aiStatus: 'ready' | 'working' | 'done';
   needsToPassTurn: boolean;
   resolvingRewardChoices: boolean;
