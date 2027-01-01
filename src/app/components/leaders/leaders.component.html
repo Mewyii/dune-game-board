@@ -79,7 +79,11 @@
                 <div class="agents-icon-container">
                   <div class="agents-icon" [style.background-color]="activePlayer.id | playerColor"></div>
                 </div>
-                <div class="resource-amount on-background">
+                <div
+                  class="resource-amount on-background"
+                  [valueChangeHighlight]="activePlayerAvailableAgents?.length"
+                  [valueChangeHighlightContext]="activePlayerId"
+                >
                   <span>{{ activePlayerAvailableAgents?.length }}</span>
                 </div>
               </div>
@@ -164,7 +168,11 @@
                   (contextmenu)="onRemoveResourceClicked(activePlayer, 'signet')"
                 >
                   <img class="resource intrigue" [src]="'signet' | effectTypePath" />
-                  <div class="resource-amount on-background">
+                  <div
+                    class="resource-amount on-background"
+                    [valueChangeHighlight]="activePlayerResources.signet"
+                    [valueChangeHighlightContext]="activePlayerId"
+                  >
                     <span>{{ activePlayerResources.signet }}</span>
                   </div>
                 </div>
@@ -178,7 +186,11 @@
                   (contextmenu)="onRemoveResourceClicked(activePlayer, 'solari')"
                 >
                   <img [class]="'resource solari'" [src]="'solari' | effectTypePath" />
-                  <div class="resource-amount on-background">
+                  <div
+                    class="resource-amount on-background"
+                    [valueChangeHighlight]="activePlayerResources.solari"
+                    [valueChangeHighlightContext]="activePlayerId"
+                  >
                     <span>{{ activePlayerResources.solari }}</span>
                   </div>
                 </div>
@@ -190,7 +202,11 @@
                   (contextmenu)="onRemoveResourceClicked(activePlayer, 'spice')"
                 >
                   <img [class]="'resource spice'" [src]="'spice' | effectTypePath" />
-                  <div class="resource-amount on-background">
+                  <div
+                    class="resource-amount on-background"
+                    [valueChangeHighlight]="activePlayerResources.spice"
+                    [valueChangeHighlightContext]="activePlayerId"
+                  >
                     <span>{{ activePlayerResources.spice }}</span>
                   </div>
                 </div>
@@ -202,7 +218,11 @@
                   (contextmenu)="onRemoveResourceClicked(activePlayer, 'water')"
                 >
                   <img [class]="'resource water'" [src]="'water' | effectTypePath" />
-                  <div class="resource-amount on-background">
+                  <div
+                    class="resource-amount on-background"
+                    [valueChangeHighlight]="activePlayerResources.water"
+                    [valueChangeHighlightContext]="activePlayerId"
+                  >
                     <span>{{ activePlayerResources.water }}</span>
                   </div>
                 </div>
@@ -216,7 +236,11 @@
                   (contextmenu)="onRemoveResourceClicked(activePlayer, 'focus')"
                 >
                   <img class="resource focus dark" [src]="'focus' | effectTypePath" />
-                  <div class="resource-amount on-background">
+                  <div
+                    class="resource-amount on-background"
+                    [valueChangeHighlight]="activePlayerResources.focus"
+                    [valueChangeHighlightContext]="activePlayerId"
+                  >
                     <span>{{ activePlayerResources.focus }}</span>
                   </div>
                 </div>
@@ -228,7 +252,11 @@
                   (contextmenu)="onRemoveResourceClicked(activePlayer, 'leader-health')"
                 >
                   <img class="resource heal dark" [src]="'leader-health' | effectTypePath" />
-                  <div class="resource-amount on-background">
+                  <div
+                    class="resource-amount on-background"
+                    [valueChangeHighlight]="activePlayerResources['leader-health']"
+                    [valueChangeHighlightContext]="activePlayerId"
+                  >
                     <span>{{ activePlayerResources['leader-health'] }}</span>
                   </div>
                 </div>
@@ -244,7 +272,11 @@
                   (contextmenu)="onRemoveTroopFromGarrisonClicked(activePlayer)"
                 >
                   <img class="resource" [src]="'troop' | effectTypePath" />
-                  <div class="resource-amount on-background">
+                  <div
+                    class="resource-amount on-background"
+                    [valueChangeHighlight]="activePlayerCombatUnits?.troopsInGarrison"
+                    [valueChangeHighlightContext]="activePlayerId"
+                  >
                     <span>{{ activePlayerCombatUnits?.troopsInGarrison }}</span>
                   </div>
                 </div>
@@ -256,7 +288,13 @@
                   (contextmenu)="onRemoveShipFromGarrisonClicked(activePlayer)"
                 >
                   <img class="resource" [src]="'dreadnought' | effectTypePath" />
-                  <div class="resource-amount on-background">
+                  <div
+                    class="resource-amount on-background"
+                    [valueChangeHighlight]="
+                      (activePlayerCombatUnits?.shipsInGarrison ?? 0) + (activePlayerCombatUnits?.shipsInTimeout ?? 0)
+                    "
+                    [valueChangeHighlightContext]="activePlayerId"
+                  >
                     <span>{{
                       (activePlayerCombatUnits?.shipsInGarrison ?? 0) + (activePlayerCombatUnits?.shipsInTimeout ?? 0)
                     }}</span>
@@ -290,7 +328,11 @@
                   (contextmenu)="onRemovePersuasionGainedThisRoundClicked(activePlayer)"
                 >
                   <img class="resource" [src]="'persuasion' | effectTypePath" />
-                  <div class="resource-amount on-background">
+                  <div
+                    class="resource-amount on-background"
+                    [valueChangeHighlight]="activePlayerResources.persuasion"
+                    [valueChangeHighlightContext]="activePlayerId"
+                  >
                     <span>{{ activePlayerResources.persuasion }}</span>
                   </div>
                 </div>
@@ -302,7 +344,11 @@
                   (contextmenu)="onRemoveAdditionalCombatPowerFromPlayer(activePlayer.id)"
                   stopPropagationClick
                 >
-                  <div class="resource-amount on-background">
+                  <div
+                    class="resource-amount on-background"
+                    [valueChangeHighlight]="activePlayerCombatUnits?.additionalCombatPower"
+                    [valueChangeHighlightContext]="activePlayerId"
+                  >
                     <span>{{ activePlayerCombatUnits?.additionalCombatPower }}</span>
                   </div>
                 </div>

@@ -35,25 +35,25 @@
   <div class="cards-area">
     <div class="resource-display">
       <img class="resource" [src]="'assets/images/reward-markers/marker_card_pile_hand.png'" />
-      <div class="resource-amount">
+      <div class="resource-amount" [valueChangeHighlight]="playerHandCards" [valueChangeHighlightContext]="player.id">
         <span>{{ playerHandCards }}</span>
       </div>
     </div>
     <div class="resource-display">
       <img class="resource" [src]="'assets/images/reward-markers/marker_card_pile_discard.png'" />
-      <div class="resource-amount">
+      <div class="resource-amount" [valueChangeHighlight]="playerDiscardPileCards" [valueChangeHighlightContext]="player.id">
         <span>{{ playerDiscardPileCards }}</span>
       </div>
     </div>
     <div class="resource-display">
       <img class="resource" [src]="'assets/images/reward-markers/marker_card_pile_deck.png'" />
-      <div class="resource-amount">
+      <div class="resource-amount" [valueChangeHighlight]="playerDeckCards" [valueChangeHighlightContext]="player.id">
         <span>{{ playerDeckCards }}</span>
       </div>
     </div>
     <div class="resource-display">
       <img class="resource dark" [src]="'intrigue' | effectTypePath" />
-      <div class="resource-amount">
+      <div class="resource-amount" [valueChangeHighlight]="playerIntrigues" [valueChangeHighlightContext]="player.id">
         <span>{{ playerIntrigues }}</span>
       </div>
     </div>
@@ -61,20 +61,34 @@
   <div class="resource-area">
     <div class="resource-display">
       <img class="resource" [src]="'solari' | effectTypePath" />
-      <div class="resource-amount">
+      <div
+        class="resource-amount"
+        [valueChangeHighlight]="playerResources?.solari"
+        [valueChangeHighlightContext]="player.id"
+      >
         <span>{{ playerResources?.solari }}</span>
       </div>
     </div>
     <div class="resource-display">
       <img class="resource" [src]="'spice' | effectTypePath" />
-      <div class="resource-amount">
+      <div class="resource-amount" [valueChangeHighlight]="playerResources?.spice" [valueChangeHighlightContext]="player.id">
         <span>{{ playerResources?.spice }}</span>
       </div>
     </div>
     <div class="resource-display">
       <img class="resource" [src]="'water' | effectTypePath" />
-      <div class="resource-amount">
+      <div class="resource-amount" [valueChangeHighlight]="playerResources?.water" [valueChangeHighlightContext]="player.id">
         <span>{{ playerResources?.water }}</span>
+      </div>
+    </div>
+    <div class="resource-display">
+      <img class="resource" [src]="'leader-health' | effectTypePath" />
+      <div
+        class="resource-amount"
+        [valueChangeHighlight]="playerResources?.['leader-health']"
+        [valueChangeHighlightContext]="player.id"
+      >
+        <span>{{ playerResources?.['leader-health'] }}</span>
       </div>
     </div>
   </div>

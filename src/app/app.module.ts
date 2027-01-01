@@ -82,6 +82,7 @@ import { TechTilesComponent } from './components/tech-tiles/tech-tiles.component
 import { TranslationComponent } from './components/translation/translation.component';
 import { TurnInfosComponent } from './components/turn-infos/turn-infos.component';
 import { StopPropagationClickDirective } from './directives/stop-propagation-click';
+import { ValueChangeHighlightDirective } from './directives/value-change-highlight';
 import { AboutComponent } from './pages/about/about.component';
 import { DialogCardEditorComponent } from './pages/card-configurator/dialog-card-editor/dialog-card-editor.component';
 import { EffectSelectorComponent } from './pages/card-configurator/effect-selector/effect-selector.component';
@@ -167,6 +168,7 @@ import { SafeUrlPipe } from './pipes/safe-url';
     PlayerHandComponent,
     ImperiumRowComponent,
     StopPropagationClickDirective,
+    ValueChangeHighlightDirective,
     TechTileConfiguratorComponent,
     DialogTechTileEditorComponent,
     ImperiumCardsPreviewDialogComponent,

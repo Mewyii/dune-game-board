@@ -140,6 +140,44 @@ button:hover {
 
 // Animations
 
+@keyframes value-increased-anim {
+  0% {
+  }
+  25% {
+    color: #45ff45;
+    text-shadow: 0px 0px 6px #1b891b;
+  }
+  75% {
+    color: #45ff45;
+    text-shadow: 0px 0px 6px #1b891b;
+  }
+  100% {
+  }
+}
+
+@keyframes value-decreased-anim {
+  0% {
+  }
+  25% {
+    color: #ff4545;
+    text-shadow: 0px 0px 6px #631c1c;
+  }
+  75% {
+    color: #ff4545;
+    text-shadow: 0px 0px 6px #631c1c;
+  }
+  100% {
+  }
+}
+
+.value-increased {
+  animation: value-increased-anim 2.5s ease-in-out;
+}
+
+.value-decreased {
+  animation: value-decreased-anim 2.5s ease-in-out;
+}
+
 @keyframes marker-anim {
   0% {
     filter: drop-shadow(0px 0px 5px black) brightness(1);
@@ -313,4 +351,3 @@ button:hover {
     filter: drop-shadow(0px 0px 20px rgb(255, 170, 73)) brightness(1.15);
   }
 }
-
